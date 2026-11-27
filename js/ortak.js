@@ -5,6 +5,7 @@
    3. Tarih araçları
    4. Bildirim, yükleniyor ve hata kutuları
    5. Menü, tema düğmesi ve "Panelim" bağlantısı
+   6. Form doğrulama (bütün formlar ortak kullanır)
    Sayfaya özel dosyalar (anasayfa.js, rehber.js ...) bu dosyadan SONRA yüklenir
    ve buradaki fonksiyonları kullanır. */
 
@@ -153,6 +154,16 @@ function gunEkle(metin, gunSayisi) {
   return tarihMetni(tarih);
 }
 
+// Bir tarihe ay ekler: ayEkle("2026-12-01", 3) → "2027-03-01"
+function ayEkle(metin, aySayisi) {
+  const tarih = tarihAyristir(metin);
+  if (!tarih) {
+    return null;
+  }
+  tarih.setMonth(tarih.getMonth() + aySayisi);
+  return tarihMetni(tarih);
+}
+
 // Bugünden kaç gün sonra olduğunu verir (geçmiş tarihler için eksi sayı)
 function gunFarki(metin) {
   const hedef = tarihAyristir(metin);
@@ -189,6 +200,10 @@ function bildirimGoster(mesaj, tur) {
     bildirim.classList.add("bildirim--hata");
   }
   alan.appendChild(bildirim);
+  // Aynı anda en fazla iki bildirim görünsün; eskisi kaldırılır
+  while (alan.children.length > 2) {
+    alan.firstElementChild.remove();
+  }
   setTimeout(function () {
     bildirim.remove();
   }, 4500);
@@ -303,6 +318,143 @@ function panelBaglantisiniAyarla() {
     }
   });
 }
+
+/* ---------- 6. Form doğrulama ----------
+   Bütün formlar burada doğrulanır. Formlarda "novalidate" olduğu için tarayıcı
+   kendi uyarı baloncuklarını göstermez; bu fonksiyonlar HTML'deki nitelikleri
+   (required, minlength, type="email", min, max, pattern) okuyup Türkçe mesaj üretir.
+   Kural: bir alanın hata mesajı, id'si "<alan id'si>-hata" olan <p> etiketine yazılır
+   (radyo düğmelerinde "<name>-hata"). */
+
+function alanHatasiniBul(alan) {
+  const deger = alan.value.trim();
+
+  if (alan.type === "checkbox") {
+    if (alan.required && !alan.checked) {
+      return alan.dataset.zorunluMesaji || "Devam etmek için bu kutuyu işaretleyin.";
+    }
+    return "";
+  }
+  if (alan.type === "radio") {
+    const seciliVarMi = alan.form.querySelector('input[name="' + alan.name + '"]:checked') !== null;
+    return alan.required && !seciliVarMi ? "Lütfen bir seçim yapın." : "";
+  }
+  if (alan.validity.badInput) {
+    return "Geçerli bir değer girin.";
+  }
+  if (alan.required && deger === "") {
+    return alan.tagName === "SELECT" ? "Lütfen bir seçim yapın." : "Bu alan zorunludur.";
+  }
+  if (deger === "") {
+    return ""; // İsteğe bağlı ve boş: sorun yok
+  }
+  if (alan.minLength > 0 && deger.length < alan.minLength) {
+    return "En az " + alan.minLength + " karakter yazın (şu an " + deger.length + ").";
+  }
+  if (alan.type === "email" && alan.validity.typeMismatch) {
+    return "Geçerli bir e-posta adresi yazın (ör. ad@klinik.com).";
+  }
+  if (alan.type === "tel" && telefonuDuzenle(deger) === "") {
+    return "Cep telefonunu 05XX XXX XX XX biçiminde yazın.";
+  }
+  if (alan.validity.rangeOverflow) {
+    if (alan.type === "date") {
+      return alan.dataset.maxMesaji || "Tarih en geç " + tarihGoster(alan.max) + " olabilir.";
+    }
+    return "En fazla " + alan.max + " olabilir.";
+  }
+  if (alan.validity.rangeUnderflow) {
+    if (alan.type === "date") {
+      return "Tarih en erken " + tarihGoster(alan.min) + " olabilir.";
+    }
+    return "En az " + alan.min + " olmalı.";
+  }
+  if (alan.validity.stepMismatch) {
+    return "En fazla iki ondalık basamak yazın.";
+  }
+  if (alan.validity.patternMismatch) {
+    return alan.dataset.desenMesaji || "Yazılan değerin biçimi geçersiz.";
+  }
+  return "";
+}
+
+// Alanı kontrol eder, mesajı altına yazar ve görünümü değiştirir. Geçerliyse true döner.
+function alaniDogrula(alan) {
+  const mesaj = alanHatasiniBul(alan);
+  const hataAnahtari = alan.type === "radio" ? alan.name : alan.id;
+  const hataEtiketi = document.getElementById(hataAnahtari + "-hata");
+  if (hataEtiketi) {
+    hataEtiketi.textContent = mesaj;
+  }
+  const alanKutusu = alan.closest(".alan");
+  if (alanKutusu) {
+    alanKutusu.classList.toggle("alan--hatali", mesaj !== "");
+  }
+  alan.setAttribute("aria-invalid", mesaj !== "" ? "true" : "false");
+  return mesaj === "";
+}
+
+// Formdaki bütün alanları kontrol eder; ilk hatalı alanı döner, hepsi doğruysa null döner.
+// Gizli (hidden) bölümlerdeki alanlar atlanır.
+function formuDogrula(form) {
+  let ilkHataliAlan = null;
+  const bakilanRadyoGruplari = {};
+
+  Array.from(form.elements).forEach(function (alan) {
+    const atlanacakMi = !alan.name || alan.disabled || alan.type === "file" ||
+      alan.type === "submit" || alan.type === "button" || alan.closest("[hidden]") !== null;
+    if (atlanacakMi) {
+      return;
+    }
+    if (alan.type === "radio") {
+      if (bakilanRadyoGruplari[alan.name]) {
+        return;
+      }
+      bakilanRadyoGruplari[alan.name] = true;
+    }
+    const gecerliMi = alaniDogrula(alan);
+    if (!gecerliMi && ilkHataliAlan === null) {
+      ilkHataliAlan = alan;
+    }
+  });
+  return ilkHataliAlan;
+}
+
+function formHatalariniTemizle(form) {
+  form.querySelectorAll(".alan__hata").forEach(function (etiket) {
+    etiket.textContent = "";
+  });
+  form.querySelectorAll(".alan--hatali").forEach(function (kutu) {
+    kutu.classList.remove("alan--hatali");
+  });
+  form.querySelectorAll("[aria-invalid]").forEach(function (alan) {
+    alan.removeAttribute("aria-invalid");
+  });
+}
+
+// Kullanıcı yazdıkça: hatalı işaretlenmiş alan düzeltilince mesaj kaybolur.
+// Dolu bir alandan çıkınca da kontrol edilir (boş alana dokunup çıkana hemen hata gösterilmez).
+function canliDogrulamayiKur(form) {
+  form.addEventListener("input", function (olay) {
+    if (olay.target.getAttribute("aria-invalid") === "true") {
+      alaniDogrula(olay.target);
+    }
+  });
+  form.addEventListener("change", function (olay) {
+    const alan = olay.target;
+    if (alan.type === "radio" || alan.type === "checkbox" || alan.tagName === "SELECT") {
+      alaniDogrula(alan);
+    }
+  });
+  form.addEventListener("focusout", function (olay) {
+    const alan = olay.target;
+    const yaziAlaniMi = alan.tagName === "TEXTAREA" || (alan.tagName === "INPUT" && alan.type !== "checkbox" && alan.type !== "radio" && alan.type !== "file");
+    if (yaziAlaniMi && alan.value.trim() !== "") {
+      alaniDogrula(alan);
+    }
+  });
+}
+
 
 menuyuKur();
 temaDugmesiniKur();
