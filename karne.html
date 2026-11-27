@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/tema.js"></script>
   <script src="js/ortak.js" defer></script>
+  <script src="js/kopru.js" defer></script>
+  <script src="js/karne.js" defer></script>
 </head>
 <body>
   <a class="atla-linki" href="#icerik">İçeriğe geç</a>
@@ -54,20 +56,53 @@
   <main id="icerik">
     <section class="panel-basi" aria-labelledby="sayfa-baslik">
       <div class="kapsayici">
-        <span class="ust-baslik">Paylaşılan karne</span>
+        <span id="karne-ust-baslik" class="ust-baslik">Paylaşılan karne</span>
         <h1 id="sayfa-baslik">Size gönderilen karne</h1>
-        <p class="giris-metni">Bir bağlantıyla gönderilen karne veya klinik kaydı bu sayfada açılır.</p>
+        <p id="karne-aciklama" class="giris-metni">Bir bağlantıyla gönderilen karne veya klinik kaydı bu sayfada açılır.</p>
       </div>
     </section>
 
-    <section class="bolum--ince" aria-labelledby="karne-icerik-baslik">
+    <section class="bolum--ince karne-bolumu" aria-label="Karne içeriği">
       <div class="kapsayici">
-        <article id="karne-icerik" class="yer-tutucu">
-          <h2 id="karne-icerik-baslik">Görüntülenecek karne yok</h2>
-          <p>Bu sayfa, size WhatsApp veya başka bir yolla gönderilen Patikarne bağlantısıyla açıldığında karneyi gösterir.</p>
+        <div id="karne-durum" class="karne-durum" aria-live="polite"></div>
+
+        <article id="karne-icerik" class="karne-sayfasi" aria-labelledby="karne-hayvan-adi" hidden>
+          <header class="karne-sayfasi__ust">
+            <div>
+              <h2 id="karne-hayvan-adi" class="karne-sayfasi__ad"></h2>
+              <p id="karne-hayvan-ozet" class="karne-sayfasi__ozet"></p>
+            </div>
+            <span id="karne-damga" class="damga"></span>
+          </header>
+          <dl id="karne-bilgileri" class="karne-bilgileri"></dl>
+          <table class="cetvel karne-tablosu">
+            <caption class="gorsel-gizli">Sağlık kayıtları</caption>
+            <thead>
+              <tr>
+                <th scope="col">Tür</th>
+                <th scope="col">Uygulama</th>
+                <th scope="col">Tarih</th>
+                <th scope="col">Sonraki</th>
+                <th scope="col">Not</th>
+              </tr>
+            </thead>
+            <tbody id="karne-satirlari"></tbody>
+          </table>
+          <p id="karne-kayit-yok" class="ikincil-metin" hidden>Bu karnede henüz kayıt yok.</p>
+          <footer class="karne-sayfasi__alt">
+            <p>Bu karne Patikarne ile oluşturulmuştur ve resmî belge değildir. Resmî kimlik ve aşı kaydı PETVET sistemindedir. Kesin bilgi için veterinerinize danışın.</p>
+          </footer>
         </article>
-        <aside class="not-kutusu kaynak-notu" aria-label="Gizlilik notu">
-          <p>Karne bilgileri bağlantının içinde taşınır ve hiçbir sunucuya gönderilmez. Bu sayfa resmî belge değildir; resmî kayıt PETVET sistemindedir.</p>
+
+        <div id="karne-eylemleri" class="karne-eylemleri yazdirmada-gizle" hidden></div>
+
+        <article id="karne-bos" class="yer-tutucu">
+          <h2>Görüntülenecek karne yok</h2>
+          <p>Bu sayfa, size WhatsApp veya başka bir yolla gönderilen Patikarne bağlantısıyla açıldığında karneyi gösterir. Kendi karnenizi paylaşmak için <a href="sahip.html">sahip panelindeki</a> "Paylaş" sekmesini kullanın.</p>
+        </article>
+
+        <aside class="not-kutusu kaynak-notu yazdirmada-gizle" aria-label="Gizlilik notu">
+          <p>Karne bilgileri bağlantının içinde taşınır ve hiçbir sunucuya gönderilmez. Bağlantıyı yalnızca güvendiğiniz kişilerle paylaşın.</p>
         </aside>
       </div>
     </section>
