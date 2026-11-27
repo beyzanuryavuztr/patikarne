@@ -32,6 +32,20 @@ function fotoAl(deger) {
   return gecerliBaslangic && deger.length < 400000 ? deger : null;
 }
 
+// Mama takibi: paket kilosu, günlük gram ve paketin açıldığı gün
+function mamaTemizle(ham) {
+  if (!ham || typeof ham !== "object") {
+    return null;
+  }
+  const paketKg = Number(ham.paketKg);
+  const gunlukGram = Number(ham.gunlukGram);
+  const baslangic = tarihAl(ham.baslangic);
+  if (!(paketKg > 0 && paketKg <= 50) || !(gunlukGram >= 5 && gunlukGram <= 2000) || baslangic === null) {
+    return null;
+  }
+  return { paketKg: Math.round(paketKg * 10) / 10, gunlukGram: Math.round(gunlukGram), baslangic: baslangic };
+}
+
 function hayvanTemizle(ham) {
   if (!ham || typeof ham !== "object") {
     return null;
@@ -51,6 +65,7 @@ function hayvanTemizle(ham) {
     mikrocip: /^\d{15}$/.test(ham.mikrocip) ? ham.mikrocip : "",
     alerjiler: metinAl(ham.alerjiler, 120),
     foto: fotoAl(ham.foto),
+    mama: mamaTemizle(ham.mama),
     demo: ham.demo === true
   };
 }
