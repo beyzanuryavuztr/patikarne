@@ -1,0 +1,10 @@
+# Hocanın ödev belgesi (depoya gönderilmez)
+_odev/
+
+# Sistem dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editör ayarları
+.vscode/
