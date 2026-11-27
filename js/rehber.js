@@ -269,7 +269,7 @@ function irkAyrintisiniGoster(irk, ozet) {
   const parcalar = [];
 
   if (ozet.gorsel) {
-    const resim = ogeOlustur("img", "irk-penceresi__foto");
+    const resim = ogeOlustur("img", "pencere__foto");
     resim.src = ozet.gorsel;
     resim.alt = irk.ad + " ırkından bir " + (irk.tur === "kedi" ? "kedi" : "köpek") + " (Vikipedi görseli)";
     resim.loading = "lazy";
