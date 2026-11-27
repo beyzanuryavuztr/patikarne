@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Patikarne logosu">
+  <rect x="1" y="3" width="28" height="28" rx="7" fill="#1f3a33"/>
+  <rect x="20" y="1" width="11" height="7" rx="1.5" fill="#9a5530"/>
+  <ellipse cx="15" cy="21.5" rx="5" ry="4.2" fill="#f6f3ee"/>
+  <circle cx="9.4" cy="15.2" r="2" fill="#f6f3ee"/>
+  <circle cx="13.1" cy="12" r="2.1" fill="#f6f3ee"/>
+  <circle cx="17" cy="12" r="2.1" fill="#f6f3ee"/>
+  <circle cx="20.6" cy="15.2" r="2" fill="#f6f3ee"/>
+</svg>
