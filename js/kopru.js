@@ -7,6 +7,7 @@
    3. Dosya indirme: yedek dosyasını kullanıcının cihazına kaydeder. */
 
 const KAYIT_TIPLERI = ["asi", "ilac", "parazit", "ziyaret", "tartim"];
+const KAYIT_TIP_ADLARI = { asi: "Aşı", ilac: "İlaç", parazit: "Parazit", ziyaret: "Muayene", tartim: "Tartım" };
 
 
 /* ---------- 1. Gelen veriyi temizleme ---------- */
@@ -129,4 +130,222 @@ function dosyaIndir(dosyaAdi, icerik, turu) {
   setTimeout(function () {
     URL.revokeObjectURL(adres);
   }, 1000);
+}
+
+
+/* ---------- 4. Paylaşım bağlantısı (iki paneli bağlayan köprü) ----------
+   Sunucu olmadığı için veri bağlantının içinde taşınır:
+   JSON → sıkıştırma → base64url → karne.html#veri=z.<kod>
+   "#" işaretinden sonraki kısım tarayıcıda kalır, sunucuya hiç gönderilmez.
+   Sıkıştırma tarayıcının kendi CompressionStream özelliğiyle yapılır (kütüphane değildir);
+   desteklenmeyen eski tarayıcılarda sıkıştırmasız biçim kullanılır: #veri=<kod>.
+   (btoa doğrudan metne uygulanamaz: "ş", "ğ" gibi harflerde hata verir; bu yüzden
+   her zaman baytlar üzerinden çalışılır.) */
+
+const BAGLANTI_SINIRI = 1800; // Mesajlaşma uygulamalarında güvenle açılan yaklaşık uzunluk
+
+function baytlariBase64urlYap(baytlar) {
+  let ikiliMetin = "";
+  baytlar.forEach(function (bayt) {
+    ikiliMetin += String.fromCharCode(bayt);
+  });
+  return btoa(ikiliMetin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64urlBaytlaraCevir(kod) {
+  let base64 = kod.replace(/-/g, "+").replace(/_/g, "/");
+  while (base64.length % 4 !== 0) {
+    base64 += "=";
+  }
+  const ikiliMetin = atob(base64);
+  const baytlar = new Uint8Array(ikiliMetin.length);
+  for (let i = 0; i < ikiliMetin.length; i++) {
+    baytlar[i] = ikiliMetin.charCodeAt(i);
+  }
+  return baytlar;
+}
+
+// Metni sıkıştırıp bayt dizisi döner; tarayıcı desteklemiyorsa null döner
+async function sikistir(metin) {
+  if (typeof CompressionStream === "undefined") {
+    return null;
+  }
+  const akis = new Blob([metin]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(akis).arrayBuffer());
+}
+
+async function sikistirmayiAc(baytlar) {
+  const akis = new Blob([baytlar]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return await new Response(akis).text();
+}
+
+// Boş alanlar bağlantıya yazılmaz (bağlantı kısalır); karşı taraf bunları boş kabul eder
+function bosAlanlariAt(nesne) {
+  const sonuc = {};
+  Object.keys(nesne).forEach(function (anahtar) {
+    const deger = nesne[anahtar];
+    if (deger !== null && deger !== undefined && deger !== "") {
+      sonuc[anahtar] = deger;
+    }
+  });
+  return sonuc;
+}
+
+// Paylaşım için yalnızca gerekli alanlar seçilir; fotoğraf hiçbir zaman bağlantıya girmez
+function paylasilacakHayvan(hayvan) {
+  return bosAlanlariAt({
+    id: hayvan.id, ad: hayvan.ad, tur: hayvan.tur, irk: hayvan.irk,
+    dogumTarihi: hayvan.dogumTarihi, cinsiyet: hayvan.cinsiyet,
+    mikrocip: hayvan.mikrocip, alerjiler: hayvan.alerjiler
+  });
+}
+
+function paylasilacakKayit(kayit) {
+  return bosAlanlariAt({
+    id: kayit.id, tip: kayit.tip, baslik: kayit.baslik, tarih: kayit.tarih,
+    sonrakiTarih: kayit.sonrakiTarih, kg: kayit.kg, not: kayit.not,
+    kaynak: kayit.kaynak === "klinik" ? "klinik" : "", klinikAdi: kayit.klinikAdi
+  });
+}
+
+// Sahipten veterinere: karne
+function karneYukuOlustur(hayvan, kayitListesi, sahipAdi, sahipTelefonu) {
+  return {
+    v: 1, tip: "karne", tarih: bugunMetni(),
+    hayvan: paylasilacakHayvan(hayvan),
+    sahip: bosAlanlariAt({ ad: metinAl(sahipAdi, 60), tel: telefonuDuzenle(sahipTelefonu) }),
+    kayitlar: kayitListesi.map(paylasilacakKayit)
+  };
+}
+
+// Veterinerden sahibe: muayenede yapılan işlem
+function islemYukuOlustur(klinik, hayvan, kayitListesi) {
+  return {
+    v: 1, tip: "islem", tarih: bugunMetni(),
+    klinik: bosAlanlariAt({ ad: metinAl(klinik.ad, 80), tel: telefonuDuzenle(klinik.tel || "") }),
+    hayvan: { id: hayvan.id, ad: hayvan.ad, tur: hayvan.tur },
+    kayitlar: kayitListesi.map(paylasilacakKayit)
+  };
+}
+
+async function paylasimLinkiOlustur(yuk) {
+  const karneSayfasi = new URL("karne.html", window.location.href);
+  karneSayfasi.hash = "";
+  const json = JSON.stringify(yuk);
+  let sikistirilmis = null;
+  try {
+    sikistirilmis = await sikistir(json);
+  } catch (hata) {
+    sikistirilmis = null;
+  }
+  if (sikistirilmis) {
+    return karneSayfasi.href + "#veri=z." + baytlariBase64urlYap(sikistirilmis);
+  }
+  return karneSayfasi.href + "#veri=" + baytlariBase64urlYap(new TextEncoder().encode(json));
+}
+
+// Bağlantının # kısmını çözer ve temizler. Bozuksa veya tanınmıyorsa null döner.
+async function paylasimYukunuCoz(hashMetni) {
+  const eslesme = /^#veri=(z\.)?([A-Za-z0-9_-]+)$/.exec(hashMetni);
+  if (!eslesme) {
+    return null;
+  }
+  let ham = null;
+  try {
+    const baytlar = base64urlBaytlaraCevir(eslesme[2]);
+    const metin = eslesme[1] ? await sikistirmayiAc(baytlar) : new TextDecoder().decode(baytlar);
+    if (metin.length > 200000) {
+      return null; // Beklenmedik büyüklükte veri kabul edilmez
+    }
+    ham = JSON.parse(metin);
+  } catch (hata) {
+    return null;
+  }
+  if (!ham || ham.v !== 1 || (ham.tip !== "karne" && ham.tip !== "islem")) {
+    return null;
+  }
+  const hayvan = hayvanTemizle(ham.hayvan);
+  if (hayvan === null) {
+    return null;
+  }
+  hayvan.foto = null;
+  hayvan.demo = false;
+
+  const klinik = ham.klinik && typeof ham.klinik === "object"
+    ? { ad: metinAl(ham.klinik.ad, 80), tel: telefonuDuzenle(ham.klinik.tel || "") }
+    : { ad: "", tel: "" };
+  const sahip = ham.sahip && typeof ham.sahip === "object"
+    ? { ad: metinAl(ham.sahip.ad, 60), tel: telefonuDuzenle(ham.sahip.tel || "") }
+    : { ad: "", tel: "" };
+
+  const hamKayitlar = Array.isArray(ham.kayitlar) ? ham.kayitlar.slice(0, 200) : [];
+  const kayitlar = hamKayitlar.map(kayitTemizle).filter(Boolean).map(function (kayit) {
+    kayit.hayvanId = hayvan.id;
+    kayit.demo = false;
+    if (ham.tip === "islem") {
+      // Klinikten gelen kayıt her zaman "klinik" kaynaklı ve doğrulanmamış olarak işaretlenir
+      kayit.kaynak = "klinik";
+      kayit.klinikAdi = klinik.ad;
+    }
+    return kayit;
+  });
+
+  return { tip: ham.tip, tarih: tarihAl(ham.tarih), hayvan: hayvan, kayitlar: kayitlar, sahip: sahip, klinik: klinik };
+}
+
+
+/* ---------- 5. WhatsApp ve paylaşma ---------- */
+
+// Numara geçerliyse doğrudan o kişiye, değilse kişi seçme ekranına açılır
+function whatsappLinki(telefon, mesaj) {
+  const numara = telefonuDuzenle(telefon || "");
+  return "https://wa.me/" + numara + "?text=" + encodeURIComponent(mesaj);
+}
+
+// Telefonun paylaş menüsünü açar; desteklenmiyorsa bağlantıyı panoya kopyalar.
+// Sonuç: "paylasildi", "kopyalandi", "iptal" veya "basarisiz"
+async function paylasVeyaKopyala(baslik, metin, baglanti) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: baslik, text: metin, url: baglanti });
+      return "paylasildi";
+    } catch (hata) {
+      if (hata.name === "AbortError") {
+        return "iptal"; // Kullanıcı vazgeçti; hata sayılmaz
+      }
+    }
+  }
+  return panoyaKopyala(baglanti);
+}
+
+async function panoyaKopyala(metin) {
+  try {
+    await navigator.clipboard.writeText(metin);
+    return "kopyalandi";
+  } catch (hata) {
+    return "basarisiz";
+  }
+}
+
+
+/* ---------- 6. Yaklaşan tarihler (sahip ve veteriner paneli ortak kullanır) ----------
+   Aynı uygulamanın yalnızca EN SON kaydına bakılır. Böylece geçen yılki kuduz
+   aşısının "sonraki tarihi", aşı bu yıl yapıldıysa artık gösterilmez. */
+
+function yaklasanKayitlariBul(kayitListesi) {
+  const enSonKayitlar = {};
+  kayitListesi.forEach(function (kayit) {
+    const anahtar = kayit.tip + ":" + aramaMetni(kayit.baslik);
+    const mevcut = enSonKayitlar[anahtar];
+    if (!mevcut || kayit.tarih > mevcut.tarih) {
+      enSonKayitlar[anahtar] = kayit;
+    }
+  });
+  const yaklasanlar = Object.values(enSonKayitlar).filter(function (kayit) {
+    return kayit.sonrakiTarih !== null;
+  });
+  yaklasanlar.sort(function (a, b) {
+    return a.sonrakiTarih.localeCompare(b.sonrakiTarih);
+  });
+  return yaklasanlar;
 }
