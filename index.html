@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patikarne — Evcil hayvanınızın sağlık karnesi</title>
+  <meta name="description" content="Aşı, parazit ve muayene kayıtlarını tek yerde tutun; yaklaşan tarihleri kaçırmayın, karnenizi veteriner kliniğinizle bir bağlantıyla paylaşın.">
+  <meta name="theme-color" content="#f6f3ee">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/tema.js"></script>
+  <script src="js/ortak.js" defer></script>
+  <script src="js/anasayfa.js" defer></script>
+</head>
+<body>
+  <a class="atla-linki" href="#icerik">İçeriğe geç</a>
+
+  <header class="ust-bant">
+    <div class="kapsayici ust-bant__ic">
+      <a class="marka" href="index.html">
+        <svg class="marka__isaret" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect class="marka__kutu" x="1" y="3" width="28" height="28" rx="7"/>
+          <rect class="marka__etiket" x="20" y="1" width="11" height="7" rx="1.5"/>
+          <ellipse class="marka__pati" cx="15" cy="21.5" rx="5" ry="4.2"/>
+          <circle class="marka__pati" cx="9.4" cy="15.2" r="2"/>
+          <circle class="marka__pati" cx="13.1" cy="12" r="2.1"/>
+          <circle class="marka__pati" cx="17" cy="12" r="2.1"/>
+          <circle class="marka__pati" cx="20.6" cy="15.2" r="2"/>
+        </svg>
+        <span class="marka__ad">Patikarne</span>
+      </a>
+
+      <button class="menu-dugmesi" type="button" aria-expanded="false" aria-controls="ana-menu">
+        <svg class="ikon-ac" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="ikon-kapat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <span class="gorsel-gizli">Menüyü aç</span>
+      </button>
+
+      <nav id="ana-menu" class="ana-menu" aria-label="Ana menü">
+        <ul class="ana-menu__liste">
+          <li><a href="index.html" aria-current="page">Ana sayfa</a></li>
+          <li><a href="index.html#rol" data-panel-linki>Panelim</a></li>
+          <li><a href="rehber.html">Rehber</a></li>
+          <li><a href="klinikler.html">Klinikler için</a></li>
+        </ul>
+        <button class="tema-dugmesi" type="button" aria-pressed="false">
+          <svg class="ikon-ay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="ikon-gunes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span class="tema-dugmesi__metin">Koyu temaya geç</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="icerik">
+    <!-- Kahraman alanı: değer önerisi ve örnek karne -->
+    <section class="kahraman" aria-labelledby="kahraman-baslik">
+      <div class="kapsayici kahraman__izgara">
+        <div>
+          <span class="ust-baslik">Dijital sağlık karnesi</span>
+          <h1 id="kahraman-baslik" class="kahraman__baslik">Aşı tarihleri artık <em>kâğıtta</em> kaybolmuyor.</h1>
+          <p class="giris-metni">Patikarne; aşı, parazit ve muayene kayıtlarını tek yerde tutar, yaklaşan tarihleri takviminize ekler ve karnenizi veteriner kliniğinizle tek bir bağlantıyla paylaşır.</p>
+          <div class="dugme-grubu">
+            <a class="dugme dugme--birincil" href="#rol">
+              Başlayın
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            <a class="dugme dugme--ikincil" href="#nasil">Nasıl çalışır?</a>
+          </div>
+          <p class="kahraman__not">Ücretsizdir, üyelik gerektirmez. Bilgileriniz yalnızca bu cihazda saklanır.</p>
+        </div>
+
+        <div class="kahraman__gorsel">
+          <img class="kahraman__foto"
+               src="img/fotograflar/ana-kahraman.webp"
+               srcset="img/fotograflar/ana-kahraman-800.webp 800w, img/fotograflar/ana-kahraman.webp 1600w"
+               sizes="(min-width: 64em) 34rem, 100vw"
+               width="1600" height="1067"
+               alt="Pencere ışığı alan, bitkilerle dolu bir odada yatağındaki köpeği okşayan kadın">
+
+          <!-- Sarı aşı karnesinden esinlenen örnek kayıt kartı (dekoratif değil, içerik) -->
+          <article class="ornek-karne kahraman__karne" aria-label="Örnek karne sayfası">
+            <div class="ornek-karne__ust">
+              <h2 class="ornek-karne__baslik">Maya</h2>
+              <span class="ornek-karne__alt-baslik">Shiba inu · 3 yaş</span>
+            </div>
+            <table class="cetvel">
+              <thead>
+                <tr><th scope="col">Uygulama</th><th scope="col">Tarih</th><th scope="col">Sonraki</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Kuduz aşısı</td><td>12.03.2026</td><td><span class="asi-etiketi">Mar 2027</span></td></tr>
+                <tr><td>Karma aşı (DHPPi/L)</td><td>02.02.2026</td><td><span class="asi-etiketi">Şub 2027</span></td></tr>
+                <tr><td>İç parazit</td><td>10.11.2026</td><td><span class="asi-etiketi">Şub 2027</span></td></tr>
+              </tbody>
+            </table>
+            <span class="damga ornek-karne__damga">Takvime eklendi</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rol seçimi -->
+    <section id="rol" class="bolum bolum--cizgili" aria-labelledby="rol-baslik">
+      <div class="kapsayici">
+        <p id="devam-seridi" class="devam-seridi" hidden>
+          <span id="devam-metni"></span>
+          <a id="devam-linki" class="ok-linki" href="index.html#rol">
+            Panelinize devam edin
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </p>
+
+        <header class="bolum-basligi">
+          <span class="ust-baslik">Kimin için</span>
+          <h2 id="rol-baslik">Patikarne'yi nasıl kullanacaksınız?</h2>
+          <p class="giris-metni">Seçiminizi hatırlarız; bir sonraki ziyaretinizde menüdeki "Panelim" bağlantısı sizi doğrudan panelinize götürür. Rolünüzü bu bölümden istediğiniz zaman değiştirebilirsiniz.</p>
+        </header>
+
+        <div class="rol-izgara">
+          <article class="rol-karti">
+            <img class="rol-karti__foto"
+                 src="img/fotograflar/rol-sahip-800.webp"
+                 width="800" height="1000" loading="lazy"
+                 alt="Krem battaniyeli kanepede birinin kucağında uzanan uzun tüylü turuncu-beyaz kedi">
+            <div class="rol-karti__govde">
+              <h3>Hayvan sahibiyim</h3>
+              <p>Kedinizin ya da köpeğinizin karnesini telefonunuzda tutun.</p>
+              <ul class="rol-karti__liste">
+                <li>Aşı, parazit ve muayene kayıtları</li>
+                <li>Yaklaşan tarihler için takvim hatırlatması</li>
+                <li>Veterinere tek bağlantıyla gösterilen, yazdırılabilir karne</li>
+              </ul>
+              <button class="dugme dugme--birincil" type="button" data-rol-sec="sahip">
+                Sahip paneline geç
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="rol-karti">
+            <img class="rol-karti__foto"
+                 src="img/fotograflar/rol-veteriner-800.webp"
+                 width="800" height="1000" loading="lazy"
+                 alt="Muayene masasında bekleyen tekel köpeği; arkada stetoskoplu veteriner hekim">
+            <div class="rol-karti__govde">
+              <h3>Veterinerim</h3>
+              <p>Hastalarınızın aşı takvimini görün, hatırlatmaları tek dokunuşla gönderin.</p>
+              <ul class="rol-karti__liste">
+                <li>Bu hafta aşısı gelen hastalar</li>
+                <li>Hazır WhatsApp hatırlatma mesajları</li>
+                <li>Sahibin paylaştığı karneyi hasta listenize ekleme</li>
+              </ul>
+              <button class="dugme dugme--birincil" type="button" data-rol-sec="veteriner">
+                Klinik paneline geç
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nasıl çalışır -->
+    <section id="nasil" class="bolum bolum--koyu" aria-labelledby="nasil-baslik">
+      <div class="kapsayici">
+        <header class="bolum-basligi">
+          <span class="ust-baslik">Nasıl çalışır</span>
+          <h2 id="nasil-baslik">Üç adımda, kâğıt karnenin yapamadığı her şey.</h2>
+        </header>
+        <ol class="adim-listesi">
+          <li class="adim">
+            <div>
+              <h3>Kaydedin</h3>
+              <p>Hayvanınızı ekleyin, aşı ve parazit uygulamalarını tarihleriyle girin. Bir sonraki dozun tarihini yazmanız yeterli.</p>
+            </div>
+          </li>
+          <li class="adim">
+            <div>
+              <h3>Hatırlayın</h3>
+              <p>Yaklaşan tarihleri tek dokunuşla telefonunuzun takvimine ekleyin. Bildirimi takviminiz gönderir.</p>
+            </div>
+          </li>
+          <li class="adim">
+            <div>
+              <h3>Paylaşın</h3>
+              <p>Karnenizi WhatsApp ile kliniğinize gönderin; klinik yaptığı uygulamayı aynı yoldan size geri yollar.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Klinikler için kısa tanıtım -->
+    <section class="bolum" aria-labelledby="klinik-baslik">
+      <div class="kapsayici yan-yana">
+        <header>
+          <span class="ust-baslik">Klinikler için</span>
+          <h2 id="klinik-baslik">Hastalarınız aşı gününü kaçırmasın.</h2>
+          <p class="giris-metni">Patikarne kliniklere kendi adları ve renkleriyle sunulur. Aşısı yaklaşan hastaları tek listede görür, hatırlatmayı hazır mesajla gönderirsiniz.</p>
+          <a class="ok-linki" href="klinikler.html">
+            Klinikler için ayrıntılar
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </header>
+        <ul class="bilgi-listesi">
+          <li><strong>Kurulum gerektirmez</strong><span>Mevcut klinik yazılımınızı değiştirmeden, tarayıcıdan kullanılır.</span></li>
+          <li><strong>WhatsApp ile uyumlu</strong><span>Hatırlatmalar müşterilerinizin zaten kullandığı kanaldan gider.</span></li>
+          <li><strong>Sizin markanız</strong><span>Sahipler ekranda kliniğinizin adını ve rengini görür.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Gizlilik -->
+    <section id="gizlilik" class="bolum bolum--cizgili" aria-labelledby="gizlilik-baslik">
+      <div class="kapsayici yan-yana">
+        <header>
+          <span class="ust-baslik">Gizlilik</span>
+          <h2 id="gizlilik-baslik">Bilgileriniz bu cihazda kalır.</h2>
+          <p class="giris-metni">Patikarne bir sunucuya veri göndermez. Kayıtlar tarayıcınızın kendi hafızasında tutulur.</p>
+        </header>
+        <ul class="bilgi-listesi">
+          <li><strong>Hesap yok, sunucu yok</strong><span>Ad, telefon ve sağlık kayıtları yalnızca bu tarayıcıda saklanır. Tarayıcı verilerini silerseniz kayıtlar da silinir; bu yüzden panelde yedek indirme seçeneği bulunur.</span></li>
+          <li><strong>Paylaşım sizin kontrolünüzde</strong><span>Karnenizi paylaştığınızda bilgiler bağlantının içine yazılır. Bağlantıyı alan herkes bu bilgileri görebilir; yalnızca güvendiğiniz kişilere gönderin.</span></li>
+          <li><strong>Tıbbi tavsiye değildir</strong><span>Patikarne kayıt tutmanıza yardım eder; teşhis koymaz. Resmî kimlik ve aşı kaydı Tarım ve Orman Bakanlığı'nın PETVET sistemindedir.</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="alt-bant">
+    <div class="kapsayici">
+      <div class="alt-bant__izgara">
+        <div class="alt-bant__marka">
+          <p class="alt-bant__baslik">Patikarne</p>
+          <p class="alt-bant__uyari">Patikarne tıbbi tavsiye vermez. Kesin bilgi için veterinerinize danışın. Resmî kimlik ve aşı kaydı PETVET sistemindedir.</p>
+        </div>
+        <nav aria-label="Alt menü">
+          <p class="alt-bant__baslik">Sayfalar</p>
+          <ul class="alt-bant__liste">
+            <li><a href="index.html">Ana sayfa</a></li>
+            <li><a href="rehber.html">Rehber</a></li>
+            <li><a href="klinikler.html">Klinikler için</a></li>
+          </ul>
+        </nav>
+        <div>
+          <p class="alt-bant__baslik">Hesabınız</p>
+          <ul class="alt-bant__liste">
+            <li><a href="index.html#rol">Rolü değiştir</a></li>
+            <li><a href="index.html#gizlilik">Gizlilik</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="alt-bant__baslik">Kaynaklar</p>
+          <ul class="alt-bant__liste">
+            <li><a href="https://www.wikipedia.org/" rel="noopener">Vikipedi</a></li>
+            <li><a href="https://lucide.dev/license" rel="noopener">Lucide ikonları (ISC)</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="alt-bant__alt">
+        <p>© 2026 Patikarne · Konsept demo</p>
+        <p>Saf HTML, CSS ve JavaScript ile hazırlanmıştır.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
