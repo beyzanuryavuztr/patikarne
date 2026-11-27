@@ -118,6 +118,24 @@
           <div id="yaklasan-listesi" class="yaklasan-listesi"></div>
 
           <div class="ozet-izgara">
+            <!-- Yürüyüş havası (yalnızca köpekler; Open-Meteo API) -->
+            <section id="yuruyus-karti" class="ozet-karti" aria-labelledby="yuruyus-baslik" hidden>
+              <h3 id="yuruyus-baslik" class="ozet-karti__baslik">Yürüyüş havası</h3>
+              <div id="hava-durumu" class="hava-durumu" aria-live="polite"></div>
+              <form id="sehir-formu" class="form sehir-formu" novalidate>
+                <div class="alan">
+                  <label class="alan__etiket" for="sehir-adi">Şehir veya ilçe</label>
+                  <div class="satir-form">
+                    <input class="alan__girdi" id="sehir-adi" name="sehir" type="text" required minlength="2" maxlength="50" autocomplete="address-level2" placeholder="Ör. Rize, Çayeli" aria-describedby="sehir-adi-hata">
+                    <button class="dugme dugme--birincil" type="submit">Getir</button>
+                  </div>
+                  <p class="alan__hata" id="sehir-adi-hata" aria-live="polite"></p>
+                </div>
+                <button id="konum-kullan" class="dugme dugme--sade" type="button">Konumumu kullan</button>
+              </form>
+              <p class="kucuk-metin ikincil-metin hava-kaynak">Hava verisi: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Öneriler geneldir; hayvanınızın durumu için veterinerinize danışın.</p>
+            </section>
+
             <!-- Mama takibi -->
             <section class="ozet-karti" aria-labelledby="mama-baslik">
               <h3 id="mama-baslik" class="ozet-karti__baslik">Mama takibi</h3>

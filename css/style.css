@@ -2796,6 +2796,105 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   color: var(--renk-baslik);
 }
 
+/* Yürüyüş havası kartı */
+.hava-durumu {
+  display: grid;
+  gap: var(--bosluk-3);
+}
+
+.hava-ozet {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-3);
+}
+
+.hava-ozet p {
+  margin: 0;
+}
+
+.hava-ozet__derece {
+  font-family: var(--yazi-baslik);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--renk-baslik);
+}
+
+.hava-ozet__durum {
+  font-weight: 600;
+  color: var(--renk-baslik);
+}
+
+.hava-ozet__detay {
+  font-size: var(--boyut-kucuk);
+  color: var(--renk-metin-ikincil);
+}
+
+.oneri {
+  padding: var(--bosluk-3) var(--bosluk-4);
+  border-radius: var(--kose-kucuk);
+  background-color: var(--renk-basari-acik);
+}
+
+.oneri--dikkat {
+  background-color: var(--renk-uyari-acik);
+}
+
+.oneri--riskli {
+  background-color: var(--renk-hata-acik);
+}
+
+.oneri__baslik {
+  margin: 0 0 var(--bosluk-1);
+  font-weight: 700;
+  color: var(--renk-basari);
+}
+
+.oneri--dikkat .oneri__baslik {
+  color: var(--renk-uyari);
+}
+
+.oneri--riskli .oneri__baslik {
+  color: var(--renk-hata);
+}
+
+.oneri__liste {
+  display: grid;
+  gap: 0.3rem;
+  padding-left: 1.1rem;
+  font-size: 0.9375rem;
+  color: var(--renk-metin);
+}
+
+.hava-degistir {
+  justify-self: start;
+  margin-left: -0.75rem;
+}
+
+.sehir-formu {
+  gap: var(--bosluk-2);
+}
+
+.satir-form {
+  display: flex;
+  gap: var(--bosluk-2);
+}
+
+.satir-form .alan__girdi {
+  flex: 1;
+  min-width: 0;
+}
+
+.sehir-formu #konum-kullan {
+  justify-self: start;
+  margin-left: -0.75rem;
+}
+
+.hava-kaynak {
+  margin: var(--bosluk-3) 0 0;
+}
+
 /* Paneller (geliştirme sürecindeki sayfalar) */
 .panel-basi {
   padding-block: var(--bosluk-6) var(--bosluk-4);

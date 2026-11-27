@@ -6,6 +6,7 @@
    4. Kayıt ekleme formu
    5. Hayvan ekleme / düzenleme penceresi (fotoğraf küçültme dahil)
    5b. Mama takibi ve kilo grafiği (SVG)
+   5c. Yürüyüş havası (Open-Meteo API, yalnızca köpekler)
    6. Veterinerle paylaşma (bağlantı ve WhatsApp)
    7. Örnek veriler, yedekleme ve silme
    Ekrana yazılan her kullanıcı girdisi textContent ile yazılır. */
@@ -146,6 +147,7 @@ function ekraniGuncelle() {
   hayvanCipleriniCiz();
   hayvanKartiniCiz();
   yaklasanlariCiz();
+  yuruyusKartiniCiz();
   mamaDurumunuCiz();
   kiloGrafiginiCiz();
   karneyiCiz();
@@ -985,6 +987,219 @@ function kiloGrafiginiCiz() {
 }
 
 
+/* ---------- 5c. Yürüyüş havası (Open-Meteo, anahtarsız API) ----------
+   Köpekler için anlık hava durumuna göre yürüyüş önerisi verir.
+   Konum iki yoldan alınır: tarayıcının konum izni veya şehir adı araması.
+   Gizlilik için koordinatlar 2 ondalığa (~1 km) yuvarlanır. */
+
+const havaDurumu = document.getElementById("hava-durumu");
+const sehirFormu = document.getElementById("sehir-formu");
+let sonHavaVerisi = null; // { anahtar, veri, zaman } — aynı konum için 15 dakika tekrar istenmez
+
+// Open-Meteo hava kodlarının Türkçe karşılıkları
+function havaKoduMetni(kod) {
+  if (kod === 0) return "Açık";
+  if (kod <= 2) return "Parçalı bulutlu";
+  if (kod === 3) return "Kapalı";
+  if (kod === 45 || kod === 48) return "Sisli";
+  if (kod >= 51 && kod <= 57) return "Çisenti";
+  if (kod >= 61 && kod <= 67) return "Yağmurlu";
+  if (kod >= 71 && kod <= 77) return "Karlı";
+  if (kod >= 80 && kod <= 82) return "Sağanak yağışlı";
+  if (kod === 85 || kod === 86) return "Kar sağanağı";
+  if (kod >= 95) return "Gök gürültülü fırtına";
+  return "Değişken";
+}
+
+// Basık burunlu (brakisefalik) ırklar sıcağa daha hassastır
+const BASIK_BURUNLU_IRKLAR = ["pug", "fransiz buldogu", "bulldog", "shih tzu", "boxer", "boston", "cavalier", "pekin"];
+
+function basikBurunluMu(irk) {
+  const metin = aramaMetni(irk || "");
+  return BASIK_BURUNLU_IRKLAR.some(function (ad) {
+    return metin.indexOf(ad) !== -1;
+  });
+}
+
+// Hava verisinden öneri üretir: seviye (uygun / dikkat / riskli), başlık ve maddeler
+function yuruyusOnerisi(hava, irk) {
+  const hissedilen = hava.apparent_temperature;
+  const seviyeler = ["uygun", "dikkat", "riskli"];
+  let seviye = 0;
+  let baslik = "Yürüyüş için uygun görünüyor";
+  const maddeler = [];
+
+  function yukselt(yeniSeviye, yeniBaslik) {
+    if (yeniSeviye > seviye) {
+      seviye = yeniSeviye;
+      baslik = yeniBaslik;
+    }
+  }
+
+  if (hissedilen >= 30) {
+    yukselt(2, "Sıcak çarpması riski");
+    maddeler.push("Yürüyüşü sabah erken saatlere veya akşam serinliğine bırakın.");
+    maddeler.push("Asfaltı elinizin tersiyle 5 saniye kontrol edin; dayanamıyorsanız patiler de yanar.");
+  } else if (hissedilen >= 25) {
+    yukselt(1, "Sıcak bir gün");
+    maddeler.push("Gölgeli bir rota seçin ve yanınıza su alın.");
+  }
+  if (basikBurunluMu(irk) && hissedilen >= 22) {
+    yukselt(1, "Sıcak bir gün");
+    maddeler.push("Basık burunlu ırklar sıcağı daha zor tolere eder; yürüyüşü kısa tutun.");
+  }
+  if (hissedilen <= -5) {
+    yukselt(2, "Çok soğuk");
+    maddeler.push("Yürüyüşü kısa tutun; kısa tüylü köpekler için mont düşünün.");
+  } else if (hissedilen <= 2) {
+    yukselt(1, "Soğuk bir gün");
+    maddeler.push("Buzlu ve tuzlanmış yollardan sonra patileri ılık suyla silin.");
+  }
+  if (hava.weather_code >= 95) {
+    yukselt(2, "Fırtına var");
+    maddeler.push("Gök gürültüsü birçok köpeği korkutur; yürüyüşü erteleyin.");
+  } else if (hava.precipitation >= 0.5) {
+    yukselt(1, "Yağışlı hava");
+    maddeler.push("Dönüşte patileri ve tüyleri iyice kurulayın.");
+  }
+  if (hava.wind_speed_10m >= 40) {
+    yukselt(1, "Kuvvetli rüzgâr");
+    maddeler.push("Kuvvetli rüzgârda tasmayı sıkı tutun; ürkek köpekler kaçabilir.");
+  }
+  if (hava.is_day === 1 && hava.uv_index >= 7) {
+    maddeler.push("UV yüksek: açık renkli burun ve kulak uçları güneşten etkilenebilir.");
+  }
+  if (maddeler.length === 0) {
+    maddeler.push("Sıcaklık ve rüzgâr makul; keyifli yürüyüşler.");
+  }
+  return { seviye: seviyeler[seviye], baslik: baslik, maddeler: maddeler };
+}
+
+async function havaVerisiniGetir(konum) {
+  const anahtar = konum.lat + "," + konum.lon;
+  if (sonHavaVerisi && sonHavaVerisi.anahtar === anahtar && Date.now() - sonHavaVerisi.zaman < 15 * 60 * 1000) {
+    return sonHavaVerisi.veri;
+  }
+  const adres = "https://api.open-meteo.com/v1/forecast?latitude=" + konum.lat + "&longitude=" + konum.lon +
+    "&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,uv_index,is_day&timezone=auto";
+  const yanit = await fetch(adres);
+  if (!yanit.ok) {
+    throw new Error("Open-Meteo yanıtı: " + yanit.status);
+  }
+  const veri = await yanit.json();
+  if (!veri.current || typeof veri.current.temperature_2m !== "number") {
+    throw new Error("Beklenmeyen hava verisi");
+  }
+  sonHavaVerisi = { anahtar: anahtar, veri: veri.current, zaman: Date.now() };
+  return veri.current;
+}
+
+async function yuruyusKartiniCiz() {
+  const hayvan = seciliHayvan();
+  const kart = document.getElementById("yuruyus-karti");
+  kart.hidden = hayvan.tur !== "kopek";
+  if (kart.hidden) {
+    return;
+  }
+  const konum = depoOku("konum", null);
+  sehirFormu.hidden = konum !== null;
+  if (konum === null) {
+    havaDurumu.replaceChildren(ogeOlustur("p", "ikincil-metin", "Bulunduğunuz yerin hava durumuna göre yürüyüş önerisi alın."));
+    return;
+  }
+
+  yukleniyorGoster(havaDurumu, 1);
+  try {
+    const hava = await havaVerisiniGetir(konum);
+    const oneri = yuruyusOnerisi(hava, hayvan.irk);
+
+    const ust = ogeOlustur("div", "hava-ozet");
+    ust.appendChild(ogeOlustur("p", "hava-ozet__derece", Math.round(hava.temperature_2m) + "°"));
+    const bilgi = ogeOlustur("div", "hava-ozet__bilgi");
+    bilgi.appendChild(ogeOlustur("p", "hava-ozet__durum", havaKoduMetni(hava.weather_code) + " · " + konum.ad));
+    bilgi.appendChild(ogeOlustur("p", "hava-ozet__detay",
+      "Hissedilen " + Math.round(hava.apparent_temperature) + "° · Rüzgâr " + Math.round(hava.wind_speed_10m) + " km/s · UV " +
+      hava.uv_index.toLocaleString("tr-TR", { maximumFractionDigits: 1 })));
+    ust.appendChild(bilgi);
+
+    const kutu = ogeOlustur("div", "oneri oneri--" + oneri.seviye);
+    kutu.appendChild(ogeOlustur("p", "oneri__baslik", oneri.baslik));
+    const liste = ogeOlustur("ul", "oneri__liste");
+    oneri.maddeler.forEach(function (madde) {
+      liste.appendChild(ogeOlustur("li", null, madde));
+    });
+    kutu.appendChild(liste);
+
+    const degistir = ogeOlustur("button", "dugme dugme--sade hava-degistir", "Konumu değiştir");
+    degistir.type = "button";
+    degistir.addEventListener("click", function () {
+      depoSil("konum");
+      yuruyusKartiniCiz();
+      document.getElementById("sehir-adi").focus();
+    });
+
+    havaDurumu.replaceChildren(ust, kutu, degistir);
+    havaDurumu.setAttribute("aria-busy", "false");
+  } catch (hata) {
+    hataKutusuGoster(havaDurumu, "Hava durumu şu anda alınamadı. Bağlantınızı kontrol edip tekrar deneyin.", yuruyusKartiniCiz);
+  }
+}
+
+function konumuKaydet(ad, enlem, boylam) {
+  // ~1 km hassasiyet yeterli; tam konum saklanmaz ve gönderilmez
+  depoYaz("konum", { ad: ad, lat: Math.round(enlem * 100) / 100, lon: Math.round(boylam * 100) / 100 });
+  yuruyusKartiniCiz();
+}
+
+// Şehir adını Open-Meteo'nun anahtarsız konum arama servisinde arar
+sehirFormu.addEventListener("submit", async function (olay) {
+  olay.preventDefault();
+  const alan = sehirFormu.elements.sehir;
+  if (formuDogrula(sehirFormu) !== null) {
+    alan.focus();
+    return;
+  }
+  const hataEtiketi = document.getElementById("sehir-adi-hata");
+  yukleniyorGoster(havaDurumu, 1);
+  try {
+    const adres = "https://geocoding-api.open-meteo.com/v1/search?count=1&language=tr&countryCode=TR&name=" + encodeURIComponent(alan.value.trim());
+    const yanit = await fetch(adres);
+    if (!yanit.ok) {
+      throw new Error("Konum arama yanıtı: " + yanit.status);
+    }
+    const veri = await yanit.json();
+    if (!veri.results || veri.results.length === 0) {
+      havaDurumu.replaceChildren();
+      hataEtiketi.textContent = "Bu adla bir yer bulunamadı. Yazımı kontrol edin.";
+      alan.closest(".alan").classList.add("alan--hatali");
+      alan.setAttribute("aria-invalid", "true");
+      alan.focus();
+      return;
+    }
+    const yer = veri.results[0];
+    const yerAdi = yer.admin1 && yer.admin1 !== yer.name ? yer.name + ", " + yer.admin1 : yer.name;
+    sehirFormu.reset();
+    konumuKaydet(metinAl(yerAdi, 60), yer.latitude, yer.longitude);
+  } catch (hata) {
+    hataKutusuGoster(havaDurumu, "Konum aranamadı. Bağlantınızı kontrol edip tekrar deneyin.", null);
+  }
+});
+
+document.getElementById("konum-kullan").addEventListener("click", function () {
+  if (!navigator.geolocation) {
+    bildirimGoster("Tarayıcınız konum özelliğini desteklemiyor; şehir adını yazın.", "hata");
+    return;
+  }
+  yukleniyorGoster(havaDurumu, 1);
+  navigator.geolocation.getCurrentPosition(function (sonuc) {
+    konumuKaydet("Konumunuz", sonuc.coords.latitude, sonuc.coords.longitude);
+  }, function () {
+    havaDurumu.replaceChildren();
+    bildirimGoster("Konum izni verilmedi; şehir adını yazabilirsiniz.", "hata");
+  }, { timeout: 10000, maximumAge: 600000 });
+});
+
+
 /* ---------- 6. Veterinerle paylaşma ----------
    Karne, kopru.js'deki fonksiyonlarla bir bağlantıya dönüştürülür.
    Adı ve telefonu bir sonraki paylaşımda tekrar yazmamak için saklanır. */
@@ -1202,6 +1417,7 @@ canliDogrulamayiKur(kayitFormu);
 canliDogrulamayiKur(hayvanFormu);
 canliDogrulamayiKur(paylasFormu);
 canliDogrulamayiKur(mamaFormu);
+canliDogrulamayiKur(sehirFormu);
 paylasFormunuHazirla();
 kayitFormunuHazirla();
 irkOnerileriniYukle();
