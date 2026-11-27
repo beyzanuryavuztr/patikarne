@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Klinikler için — Patikarne</title>
+  <meta name="description" content="Aşısı yaklaşan hastalarınızı tek listede görün, hatırlatmayı hazır WhatsApp mesajıyla gönderin. Patikarne kliniğinizin adı ve rengiyle sunulur.">
+  <meta name="theme-color" content="#f6f3ee">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/tema.js"></script>
+  <script src="js/ortak.js" defer></script>
+  <script src="js/klinikler.js" defer></script>
+</head>
+<body>
+  <a class="atla-linki" href="#icerik">İçeriğe geç</a>
+
+  <header class="ust-bant">
+    <div class="kapsayici ust-bant__ic">
+      <a class="marka" href="index.html">
+        <svg class="marka__isaret" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect class="marka__kutu" x="1" y="3" width="28" height="28" rx="7"/>
+          <rect class="marka__etiket" x="20" y="1" width="11" height="7" rx="1.5"/>
+          <ellipse class="marka__pati" cx="15" cy="21.5" rx="5" ry="4.2"/>
+          <circle class="marka__pati" cx="9.4" cy="15.2" r="2"/>
+          <circle class="marka__pati" cx="13.1" cy="12" r="2.1"/>
+          <circle class="marka__pati" cx="17" cy="12" r="2.1"/>
+          <circle class="marka__pati" cx="20.6" cy="15.2" r="2"/>
+        </svg>
+        <span class="marka__ad">Patikarne</span>
+      </a>
+
+      <button class="menu-dugmesi" type="button" aria-expanded="false" aria-controls="ana-menu">
+        <svg class="ikon-ac" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="ikon-kapat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <span class="gorsel-gizli">Menüyü aç</span>
+      </button>
+
+      <nav id="ana-menu" class="ana-menu" aria-label="Ana menü">
+        <ul class="ana-menu__liste">
+          <li><a href="index.html">Ana sayfa</a></li>
+          <li><a href="index.html#rol" data-panel-linki>Panelim</a></li>
+          <li><a href="rehber.html">Rehber</a></li>
+          <li><a href="klinikler.html" aria-current="page">Klinikler için</a></li>
+        </ul>
+        <button class="tema-dugmesi" type="button" aria-pressed="false">
+          <svg class="ikon-ay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="ikon-gunes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span class="tema-dugmesi__metin">Koyu temaya geç</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="icerik">
+    <section class="sayfa-basi" aria-labelledby="sayfa-baslik">
+      <div class="kapsayici sayfa-basi__izgara">
+        <div>
+          <span class="ust-baslik">Veteriner klinikleri için</span>
+          <h1 id="sayfa-baslik">Hastalarınız aşı gününü kaçırmasın.</h1>
+          <p class="giris-metni">Patikarne, kliniğinizin müşterilerine kendi adınız ve renginizle sunduğunuz bir sağlık karnesidir. Sahipler kayıtlarını tutar; siz aşısı yaklaşan hastaları tek listede görür, hatırlatmayı hazır bir mesajla gönderirsiniz.</p>
+          <div class="dugme-grubu">
+            <a class="dugme dugme--birincil" href="#demo">Demo talep edin</a>
+            <a class="dugme dugme--ikincil" href="veteriner.html">Klinik panelini deneyin</a>
+          </div>
+        </div>
+        <img class="sayfa-basi__foto"
+             src="img/fotograflar/klinikler-kahraman.webp"
+             srcset="img/fotograflar/klinikler-kahraman-800.webp 800w, img/fotograflar/klinikler-kahraman.webp 1600w"
+             sizes="(min-width: 64em) 30rem, 100vw"
+             width="1600" height="1067"
+             alt="Aydınlık bir muayene odasında, sahibinin yanında küçük bir köpeği muayene eden veteriner hekim">
+      </div>
+    </section>
+
+    <!-- Klinik ne kazanır -->
+    <section class="bolum" aria-labelledby="kazanim-baslik">
+      <div class="kapsayici yan-yana">
+        <header>
+          <span class="ust-baslik">Kliniğiniz ne kazanır</span>
+          <h2 id="kazanim-baslik">Hatırlatma, gelen hastadır.</h2>
+          <p class="giris-metni">Aşısını unutan bir hasta, hem hayvanın sağlığı hem de kliniğinizin düzenli geliri için bir kayıptır. Patikarne bu kaybı küçültmek için tasarlandı.</p>
+        </header>
+        <ol class="kazanim-listesi">
+          <li class="kazanim">
+            <h3>Haftalık aşı listesi</h3>
+            <p>Bu hafta aşısı ya da parazit uygulaması gelen hastalar tarihe göre sıralı tek ekranda.</p>
+          </li>
+          <li class="kazanim">
+            <h3>Tek dokunuşla hatırlatma</h3>
+            <p>Her hasta için kişiselleştirilmiş WhatsApp mesajı hazır gelir; siz yalnızca gönderirsiniz.</p>
+          </li>
+          <li class="kazanim">
+            <h3>Karne paylaşımı</h3>
+            <p>Sahip, evdeki kayıtlarını bir bağlantıyla size gönderir; hasta listenize tek dokunuşla eklenir.</p>
+          </li>
+          <li class="kazanim">
+            <h3>Kendi markanız</h3>
+            <p>Sahipler ekranda Patikarne'yi değil, kliniğinizin adını ve kurumsal rengini görür.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Bu sürüm / sonraki sürüm -->
+    <section class="bolum bolum--koyu" aria-labelledby="surum-baslik">
+      <div class="kapsayici">
+        <header class="bolum-basligi">
+          <span class="ust-baslik">Konsept demo</span>
+          <h2 id="surum-baslik">Bugün neler var, sırada ne var?</h2>
+          <p class="giris-metni">Bu sürüm sunucu kullanmadan, tamamen tarayıcıda çalışır. Kliniklerle birlikte yürütülecek pilot sürecinden sonra hesaplar ve senkronizasyon eklenecek.</p>
+        </header>
+        <div class="tablo-sarmal">
+          <table class="surum-tablosu">
+            <caption>"Bu sürümde" sütunundaki özellikler şu anda sitede denenebilir.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Özellik</th>
+                <th scope="col">Bu sürümde</th>
+                <th scope="col">Sonraki sürümde</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Hasta kayıtları</th>
+                <td class="durum-var">Bu tarayıcıda saklanır</td>
+                <td class="durum-sonra">Klinik hesabında, tüm cihazlarda</td>
+              </tr>
+              <tr>
+                <th scope="row">Hatırlatmalar</th>
+                <td class="durum-var">Hazır WhatsApp mesajı</td>
+                <td class="durum-sonra">Zamanlanmış, otomatik gönderim</td>
+              </tr>
+              <tr>
+                <th scope="row">Karne paylaşımı</th>
+                <td class="durum-var">Bağlantı ve yedek dosyası</td>
+                <td class="durum-sonra">Anlık senkronizasyon</td>
+              </tr>
+              <tr>
+                <th scope="row">Klinik kaydının doğrulanması</th>
+                <td class="durum-sonra">"Doğrulanmadı" etiketiyle</td>
+                <td class="durum-sonra">Dijital imzalı kayıt</td>
+              </tr>
+              <tr>
+                <th scope="row">Marka</th>
+                <td class="durum-var">Klinik adı ve rengi</td>
+                <td class="durum-sonra">Logo ve özel alan adı</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Planlanan paketler -->
+    <section class="bolum" aria-labelledby="paket-baslik">
+      <div class="kapsayici">
+        <header class="bolum-basligi">
+          <span class="ust-baslik">Planlanan paketler</span>
+          <h2 id="paket-baslik">Önce birlikte deneyelim.</h2>
+          <p class="giris-metni">Fiyatlandırma pilot süreç sonunda kliniklerden gelen geri bildirimle belirlenecek.</p>
+        </header>
+        <div class="paket-izgara">
+          <article class="paket paket--one-cikan">
+            <h3>Pilot</h3>
+            <p class="paket__fiyat">Ücretsiz <span>· ilk 3 ay</span></p>
+            <ul>
+              <li>Klinik paneli ve hatırlatma listesi</li>
+              <li>Kliniğinizin adı ve rengi</li>
+              <li>Kurulum ve kullanım desteği</li>
+            </ul>
+          </article>
+          <article class="paket">
+            <h3>Klinik</h3>
+            <p class="paket__fiyat">Aylık abonelik <span>· pilot sonrası</span></p>
+            <ul>
+              <li>Pilot paketteki her şey</li>
+              <li>Hesap ve cihazlar arası senkronizasyon</li>
+              <li>Otomatik hatırlatma gönderimi</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo talep formu -->
+    <section id="demo" class="bolum bolum--cizgili" aria-labelledby="demo-baslik">
+      <div class="kapsayici yan-yana">
+        <header>
+          <span class="ust-baslik">Demo talebi</span>
+          <h2 id="demo-baslik">Kliniğinizle tanışalım.</h2>
+          <p class="giris-metni">Formu doldurun, kliniğinize uygun bir pilot planıyla size dönelim. Yarım bıraktığınız form bu cihazda saklanır.</p>
+          <div class="not-kutusu">
+            <p>Bu bir konsept demodur: form bilgileri bir sunucuya gönderilmez, yalnızca bu tarayıcıda kaydedilir.</p>
+          </div>
+        </header>
+
+        <div class="form-kutusu">
+          <form id="demo-formu" class="form" novalidate>
+            <div class="form-izgara">
+              <div class="alan">
+                <label class="alan__etiket" for="ad-soyad">Adınız ve soyadınız <span class="alan__zorunlu">(zorunlu)</span></label>
+                <input class="alan__girdi" id="ad-soyad" name="adSoyad" type="text" autocomplete="name" required minlength="3" maxlength="80" aria-describedby="ad-soyad-hata">
+                <p class="alan__hata" id="ad-soyad-hata" aria-live="polite"></p>
+              </div>
+
+              <div class="alan">
+                <label class="alan__etiket" for="klinik-adi">Klinik adı <span class="alan__zorunlu">(zorunlu)</span></label>
+                <input class="alan__girdi" id="klinik-adi" name="klinikAdi" type="text" autocomplete="organization" required minlength="2" maxlength="80" aria-describedby="klinik-adi-hata">
+                <p class="alan__hata" id="klinik-adi-hata" aria-live="polite"></p>
+              </div>
+
+              <div class="alan">
+                <label class="alan__etiket" for="eposta">E-posta <span class="alan__zorunlu">(zorunlu)</span></label>
+                <input class="alan__girdi" id="eposta" name="eposta" type="email" autocomplete="email" inputmode="email" required maxlength="120" placeholder="ad@klinik.com" aria-describedby="eposta-hata">
+                <p class="alan__hata" id="eposta-hata" aria-live="polite"></p>
+              </div>
+
+              <div class="alan">
+                <label class="alan__etiket" for="telefon">Cep telefonu</label>
+                <input class="alan__girdi" id="telefon" name="telefon" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="05XX XXX XX XX" aria-describedby="telefon-ipucu telefon-hata">
+                <p class="alan__ipucu" id="telefon-ipucu">İsteğe bağlı. WhatsApp ile ulaşmamızı isterseniz yazın.</p>
+                <p class="alan__hata" id="telefon-hata" aria-live="polite"></p>
+              </div>
+
+              <div class="alan alan--genis">
+                <label class="alan__etiket" for="sehir">Şehir <span class="alan__zorunlu">(zorunlu)</span></label>
+                <input class="alan__girdi" id="sehir" name="sehir" type="text" autocomplete="address-level1" required minlength="2" maxlength="40" list="sehir-onerileri" aria-describedby="sehir-hata">
+                <datalist id="sehir-onerileri">
+                  <option value="Rize"></option>
+                  <option value="Trabzon"></option>
+                  <option value="İstanbul"></option>
+                  <option value="Ankara"></option>
+                  <option value="İzmir"></option>
+                  <option value="Bursa"></option>
+                  <option value="Antalya"></option>
+                  <option value="Samsun"></option>
+                </datalist>
+                <p class="alan__hata" id="sehir-hata" aria-live="polite"></p>
+              </div>
+
+              <div class="alan alan--genis">
+                <label class="alan__etiket" for="mesaj">Kliniğinizden kısaca bahsedin <span class="alan__zorunlu">(zorunlu)</span></label>
+                <textarea class="alan__girdi" id="mesaj" name="mesaj" required minlength="20" maxlength="600" aria-describedby="mesaj-ipucu mesaj-hata"></textarea>
+                <p class="alan__ipucu" id="mesaj-ipucu">Ör. hekim sayısı, aylık yaklaşık hasta sayısı, şu an hatırlatmaları nasıl yaptığınız.</p>
+                <p class="alan__sayac" id="mesaj-sayac" aria-live="off">0 / 600</p>
+                <p class="alan__hata" id="mesaj-hata" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div class="alan">
+              <div class="onay-kutusu">
+                <input id="aydinlatma-onay" name="aydinlatmaOnay" type="checkbox" required aria-describedby="aydinlatma-hata">
+                <label for="aydinlatma-onay">Aşağıdaki aydınlatma metnini okudum.</label>
+              </div>
+              <p class="alan__hata" id="aydinlatma-hata" aria-live="polite"></p>
+              <details class="aydinlatma">
+                <summary>Aydınlatma metni</summary>
+                <p>Bu formda verdiğiniz ad, klinik adı, e-posta, telefon ve şehir bilgileri yalnızca demo talebinize dönüş yapmak amacıyla kullanılır. Bu konsept sürümde bilgiler hiçbir sunucuya gönderilmez; yalnızca kullandığınız tarayıcının hafızasında saklanır ve tarayıcı verilerini sildiğinizde silinir.</p>
+              </details>
+            </div>
+
+            <div class="dugme-grubu">
+              <button class="dugme dugme--birincil" type="submit">Demo talebini gönder</button>
+            </div>
+          </form>
+
+          <div id="basari-paneli" class="basari-paneli" tabindex="-1" hidden>
+            <h3>Talebiniz alındı</h3>
+            <p id="basari-metni"></p>
+            <button id="yeni-talep" class="dugme dugme--ikincil" type="button">Yeni talep oluştur</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="alt-bant">
+    <div class="kapsayici">
+      <div class="alt-bant__izgara">
+        <div class="alt-bant__marka">
+          <p class="alt-bant__baslik">Patikarne</p>
+          <p class="alt-bant__uyari">Patikarne tıbbi tavsiye vermez. Kesin bilgi için veterinerinize danışın. Resmî kimlik ve aşı kaydı PETVET sistemindedir.</p>
+        </div>
+        <nav aria-label="Alt menü">
+          <p class="alt-bant__baslik">Sayfalar</p>
+          <ul class="alt-bant__liste">
+            <li><a href="index.html">Ana sayfa</a></li>
+            <li><a href="rehber.html">Rehber</a></li>
+            <li><a href="klinikler.html">Klinikler için</a></li>
+          </ul>
+        </nav>
+        <div>
+          <p class="alt-bant__baslik">Hesabınız</p>
+          <ul class="alt-bant__liste">
+            <li><a href="index.html#rol">Rolü değiştir</a></li>
+            <li><a href="index.html#gizlilik">Gizlilik</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="alt-bant__baslik">Kaynaklar</p>
+          <ul class="alt-bant__liste">
+            <li><a href="https://www.wikipedia.org/" rel="noopener">Vikipedi</a></li>
+            <li><a href="https://lucide.dev/license" rel="noopener">Lucide ikonları (ISC)</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="alt-bant__alt">
+        <p>© 2026 Patikarne · Konsept demo</p>
+        <p>Saf HTML, CSS ve JavaScript ile hazırlanmıştır.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
