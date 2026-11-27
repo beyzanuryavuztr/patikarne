@@ -2647,6 +2647,154 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   margin: 0;
 }
 
+/* Özet kartları: mama takibi ve kilo grafiği */
+.ozet-izgara {
+  display: grid;
+  gap: var(--bosluk-3);
+  margin-top: var(--bosluk-4);
+}
+
+.ozet-karti {
+  padding: var(--bosluk-4);
+  border: 1px solid var(--renk-cizgi);
+  border-radius: var(--kose);
+  background-color: var(--renk-yuzey);
+}
+
+.ozet-karti__baslik {
+  margin-bottom: var(--bosluk-3);
+  font-size: 1.25rem;
+}
+
+.mama-durumu {
+  display: grid;
+  gap: var(--bosluk-2);
+}
+
+.mama-durumu p {
+  margin: 0;
+}
+
+.mama-durumu__sayi {
+  font-family: var(--yazi-baslik);
+  font-size: 1.25rem;
+  color: var(--renk-metin-ikincil);
+}
+
+.mama-durumu__sayi strong {
+  font-size: 2.75rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--renk-baslik);
+}
+
+.mama-durumu__bilgi {
+  font-size: 0.9375rem;
+  color: var(--renk-metin-ikincil);
+}
+
+.mama-durumu__dugmeler {
+  margin-top: var(--bosluk-2);
+}
+
+.mama-durumu__dugmeler .dugme {
+  min-height: 40px;
+  font-size: 0.9375rem;
+}
+
+/* Kalan mama çubuğu (<progress>) */
+.mama-cubugu {
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background-color: var(--renk-yuzey-koyu);
+}
+
+.mama-cubugu::-webkit-progress-bar {
+  background-color: var(--renk-yuzey-koyu);
+  border-radius: 999px;
+}
+
+.mama-cubugu::-webkit-progress-value {
+  background-color: var(--renk-vurgu);
+  border-radius: 999px;
+  transition: width var(--gecis);
+}
+
+.mama-cubugu::-moz-progress-bar {
+  background-color: var(--renk-vurgu);
+  border-radius: 999px;
+}
+
+.mama-cubugu--az::-webkit-progress-value {
+  background-color: var(--renk-uyari);
+}
+
+.mama-cubugu--az::-moz-progress-bar {
+  background-color: var(--renk-uyari);
+}
+
+.mama-formu {
+  gap: var(--bosluk-3);
+}
+
+/* Kilo grafiği (SVG): renkler CSS değişkenlerinden gelir, koyu temaya uyar */
+.kilo-grafigi svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.kilo-grafigi__izgara {
+  stroke: var(--renk-cizgi);
+  stroke-width: 1;
+}
+
+.kilo-grafigi__etiket {
+  fill: var(--renk-metin-ikincil);
+  font-family: var(--yazi-govde);
+  font-size: 12px;
+}
+
+.kilo-grafigi__alan {
+  fill: var(--renk-vurgu-acik);
+  opacity: 0.7;
+}
+
+.kilo-grafigi__cizgi {
+  fill: none;
+  stroke: var(--renk-vurgu);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.kilo-grafigi__nokta {
+  fill: var(--renk-yuzey);
+  stroke: var(--renk-vurgu);
+  stroke-width: 2.5;
+  transition: r var(--gecis);
+}
+
+.kilo-grafigi__nokta:hover {
+  r: 7;
+}
+
+.kilo-grafigi__ozet {
+  margin: 0 0 var(--bosluk-2);
+  color: var(--renk-metin-ikincil);
+}
+
+.kilo-grafigi__ozet strong {
+  font-family: var(--yazi-baslik);
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+  color: var(--renk-baslik);
+}
+
 /* Paneller (geliştirme sürecindeki sayfalar) */
 .panel-basi {
   padding-block: var(--bosluk-6) var(--bosluk-4);
@@ -2846,6 +2994,10 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 
   .yedek-izgara {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .form-izgara--uclu {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   /* Tablette kayıtlar tablo satırı gibi: tarih | açıklama | sonraki | sil */

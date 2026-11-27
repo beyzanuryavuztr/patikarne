@@ -5,6 +5,7 @@
    3. Sekmeler
    4. Kayıt ekleme formu
    5. Hayvan ekleme / düzenleme penceresi (fotoğraf küçültme dahil)
+   5b. Mama takibi ve kilo grafiği (SVG)
    6. Veterinerle paylaşma (bağlantı ve WhatsApp)
    7. Örnek veriler, yedekleme ve silme
    Ekrana yazılan her kullanıcı girdisi textContent ile yazılır. */
@@ -145,6 +146,8 @@ function ekraniGuncelle() {
   hayvanCipleriniCiz();
   hayvanKartiniCiz();
   yaklasanlariCiz();
+  mamaDurumunuCiz();
+  kiloGrafiginiCiz();
   karneyiCiz();
 }
 
@@ -626,6 +629,7 @@ hayvanFormu.addEventListener("submit", function (olay) {
     mikrocip: alanlar.mikrocip.value.trim(),
     alerjiler: alanlar.alerjiler.value,
     foto: secilenFoto,
+    mama: eskiHayvan ? eskiHayvan.mama : null, // düzenleme formunda olmayan bilgi korunur
     demo: eskiHayvan ? eskiHayvan.demo : false
   });
 
@@ -721,6 +725,266 @@ async function irkOnerileriniYukle() {
 }
 
 
+/* ---------- 5b. Mama takibi ve kilo grafiği ----------
+   Mama: paket kilosu ve günlük gramdan kalan gün hesaplanır.
+   Kilo: tartım kayıtlarından kütüphane kullanmadan SVG çizgi grafiği çizilir. */
+
+const mamaFormu = document.getElementById("mama-formu");
+const mamaDurumu = document.getElementById("mama-durumu");
+
+// Kalan gramı ve kalan günü hesaplar
+function mamaHesapla(mama) {
+  const paketGram = mama.paketKg * 1000;
+  const gecenGun = Math.max(0, -gunFarki(mama.baslangic));
+  const kalanGram = Math.max(0, paketGram - gecenGun * mama.gunlukGram);
+  const kalanGun = Math.floor(kalanGram / mama.gunlukGram);
+  return { paketGram: paketGram, kalanGram: kalanGram, kalanGun: kalanGun, bitis: gunEkle(bugunMetni(), kalanGun) };
+}
+
+function mamaDugmesi(metin, sinif, eylem) {
+  const dugme = ogeOlustur("button", "dugme " + sinif, metin);
+  dugme.type = "button";
+  dugme.dataset.mamaEylem = eylem;
+  return dugme;
+}
+
+function mamaDurumunuCiz() {
+  const hayvan = seciliHayvan();
+  mamaFormu.hidden = true;
+
+  if (!hayvan.mama) {
+    const aciklama = ogeOlustur("p", "ikincil-metin", "Mama paketinin ne zaman biteceğini hesaplayalım; bitmeden önce takviminize hatırlatma ekleyebilirsiniz.");
+    mamaDurumu.replaceChildren(aciklama, mamaDugmesi("Mama bilgisi ekle", "dugme--ikincil", "ekle"));
+    return;
+  }
+
+  const hesap = mamaHesapla(hayvan.mama);
+  const parcalar = [];
+
+  const sayi = ogeOlustur("p", "mama-durumu__sayi");
+  sayi.appendChild(ogeOlustur("strong", null, String(hesap.kalanGun)));
+  sayi.appendChild(document.createTextNode(" gün"));
+  parcalar.push(sayi);
+
+  let bilgiMetni = "Tahmini bitiş: " + tarihGoster(hesap.bitis) + " · " +
+    hayvan.mama.paketKg.toLocaleString("tr-TR") + " kg paket, günde " + hayvan.mama.gunlukGram + " g";
+  if (hesap.kalanGun === 0) {
+    bilgiMetni = "Hesaba göre paket bitmiş olmalı. Yeni paket açtıysanız aşağıdan güncelleyin.";
+  }
+  parcalar.push(ogeOlustur("p", "mama-durumu__bilgi", bilgiMetni));
+
+  // Kalan mama çubuğu: <progress> öğesi (ekran okuyucu da okur)
+  const cubuk = ogeOlustur("progress", "mama-cubugu");
+  cubuk.max = hesap.paketGram;
+  cubuk.value = hesap.kalanGram;
+  cubuk.textContent = Math.round(hesap.kalanGram / hesap.paketGram * 100) + "%";
+  cubuk.setAttribute("aria-label", "Kalan mama");
+  if (hesap.kalanGun <= 5) {
+    cubuk.classList.add("mama-cubugu--az");
+  }
+  parcalar.push(cubuk);
+
+  const dugmeler = ogeOlustur("div", "dugme-grubu mama-durumu__dugmeler");
+  const hatirlatmaGunu = gunEkle(hesap.bitis, -3);
+  if (hesap.kalanGun > 3) {
+    const takvim = ogeOlustur("a", "dugme dugme--ikincil", "Bitmeden 3 gün önce hatırlat");
+    takvim.href = googleTakvimLinki(hayvan.ad + " — mama azalıyor", hatirlatmaGunu, "Patikarne: mama paketi yaklaşık 3 gün sonra bitecek.");
+    takvim.target = "_blank";
+    takvim.rel = "noopener";
+    dugmeler.appendChild(takvim);
+  }
+  dugmeler.appendChild(mamaDugmesi("Yeni paket açtım", hesap.kalanGun <= 5 ? "dugme--birincil" : "dugme--sade", "yeni"));
+  dugmeler.appendChild(mamaDugmesi("Düzenle", "dugme--sade", "duzenle"));
+  dugmeler.appendChild(mamaDugmesi("Kaldır", "dugme--sade tehlike-metni", "kaldir"));
+  parcalar.push(dugmeler);
+
+  mamaDurumu.replaceChildren(...parcalar);
+}
+
+function mamaBilgisiniKaydet(yeniMama) {
+  const hayvan = seciliHayvan();
+  const oncekiMama = hayvan.mama;
+  hayvan.mama = yeniMama;
+  if (!verileriKaydet()) {
+    hayvan.mama = oncekiMama;
+    return false;
+  }
+  mamaDurumunuCiz();
+  return true;
+}
+
+function mamaFormunuAc() {
+  const hayvan = seciliHayvan();
+  mamaFormu.reset();
+  formHatalariniTemizle(mamaFormu);
+  mamaFormu.elements.baslangic.max = bugunMetni();
+  mamaFormu.elements.baslangic.value = hayvan.mama ? hayvan.mama.baslangic : bugunMetni();
+  if (hayvan.mama) {
+    mamaFormu.elements.paketKg.value = hayvan.mama.paketKg;
+    mamaFormu.elements.gunlukGram.value = hayvan.mama.gunlukGram;
+  }
+  mamaDurumu.replaceChildren();
+  mamaFormu.hidden = false;
+  mamaFormu.elements.paketKg.focus();
+}
+
+mamaDurumu.addEventListener("click", function (olay) {
+  const dugme = olay.target.closest("[data-mama-eylem]");
+  if (!dugme) {
+    return;
+  }
+  const hayvan = seciliHayvan();
+  const eylem = dugme.dataset.mamaEylem;
+  if (eylem === "ekle" || eylem === "duzenle") {
+    mamaFormunuAc();
+  } else if (eylem === "yeni") {
+    mamaBilgisiniKaydet(Object.assign({}, hayvan.mama, { baslangic: bugunMetni() }));
+    bildirimGoster("Yeni paket bugünden itibaren hesaplanıyor.");
+  } else if (eylem === "kaldir" && window.confirm("Mama takibi kaldırılsın mı?")) {
+    mamaBilgisiniKaydet(null);
+  }
+});
+
+mamaFormu.addEventListener("submit", function (olay) {
+  olay.preventDefault();
+  const ilkHataliAlan = formuDogrula(mamaFormu);
+  if (ilkHataliAlan !== null) {
+    ilkHataliAlan.focus();
+    return;
+  }
+  const mama = mamaTemizle({
+    paketKg: mamaFormu.elements.paketKg.value,
+    gunlukGram: mamaFormu.elements.gunlukGram.value,
+    baslangic: mamaFormu.elements.baslangic.value
+  });
+  if (mamaBilgisiniKaydet(mama)) {
+    bildirimGoster("Mama takibi kaydedildi.");
+  }
+});
+
+document.getElementById("mama-vazgec").addEventListener("click", mamaDurumunuCiz);
+
+// Ekran döndürülünce veya pencere boyutu değişince grafik yeni genişliğe göre çizilir
+window.addEventListener("resize", function () {
+  if (!document.getElementById("dolu-panel").hidden) {
+    kiloGrafiginiCiz();
+  }
+});
+
+// --- Kilo grafiği ---
+
+const SVG_ADRESI = "http://www.w3.org/2000/svg";
+
+// SVG öğeleri createElement ile değil createElementNS ile oluşturulur
+function svgOgesi(etiketAdi, nitelikler) {
+  const oge = document.createElementNS(SVG_ADRESI, etiketAdi);
+  Object.keys(nitelikler).forEach(function (ad) {
+    oge.setAttribute(ad, nitelikler[ad]);
+  });
+  return oge;
+}
+
+function kiloGrafiginiCiz() {
+  const alan = document.getElementById("kilo-grafigi");
+  const tartimlar = hayvaninKayitlari(seciliHayvanId).filter(function (kayit) {
+    return kayit.tip === "tartim" && kayit.kg !== null;
+  }).sort(function (a, b) {
+    return a.tarih.localeCompare(b.tarih);
+  });
+
+  if (tartimlar.length < 2) {
+    alan.replaceChildren(ogeOlustur("p", "ikincil-metin", "Grafik için en az iki tartım kaydı gerekir. \"Kayıt ekle\" bölümünden türü \"Tartım\" seçerek ekleyin."));
+    return;
+  }
+
+  // Çizim alanı kutunun gerçek genişliğinde kurulur; böylece yazılar telefonda küçülmez
+  const genislik = Math.max(280, Math.round(alan.clientWidth || 600));
+  const yukseklik = genislik < 480 ? 190 : 220;
+  const kenar = { sol: 48, sag: 20, ust: 18, alt: 34 };
+
+  const kilolar = tartimlar.map(function (t) {
+    return t.kg;
+  });
+  let enAz = Math.min.apply(null, kilolar);
+  let enCok = Math.max.apply(null, kilolar);
+  const pay = Math.max((enCok - enAz) * 0.25, 0.5);
+  enAz = Math.max(0, enAz - pay);
+  enCok = enCok + pay;
+
+  const ilkGun = tarihAyristir(tartimlar[0].tarih).getTime();
+  const sonGun = tarihAyristir(tartimlar[tartimlar.length - 1].tarih).getTime();
+
+  function xKonumu(tarih) {
+    const oran = sonGun === ilkGun ? 0.5 : (tarihAyristir(tarih).getTime() - ilkGun) / (sonGun - ilkGun);
+    return kenar.sol + oran * (genislik - kenar.sol - kenar.sag);
+  }
+  function yKonumu(kg) {
+    return kenar.ust + (enCok - kg) / (enCok - enAz) * (yukseklik - kenar.ust - kenar.alt);
+  }
+  function kisaTarih(tarih) {
+    return tarihAyristir(tarih).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
+  }
+
+  const ilk = tartimlar[0];
+  const son = tartimlar[tartimlar.length - 1];
+  const fark = Math.round((son.kg - ilk.kg) * 10) / 10;
+  const farkMetni = (fark > 0 ? "+" : "") + fark.toLocaleString("tr-TR") + " kg";
+
+  const svg = svgOgesi("svg", {
+    viewBox: "0 0 " + genislik + " " + yukseklik,
+    role: "img",
+    "aria-label": "Kilo grafiği: " + tarihGoster(ilk.tarih) + " tarihinde " + kiloMetni(ilk.kg) + ", " +
+      tarihGoster(son.tarih) + " tarihinde " + kiloMetni(son.kg) + " (" + farkMetni + ")."
+  });
+
+  // Yatay kılavuz çizgileri ve kilo etiketleri
+  for (let i = 0; i <= 2; i++) {
+    const deger = enAz + (enCok - enAz) * i / 2;
+    const y = yKonumu(deger);
+    svg.appendChild(svgOgesi("line", { x1: kenar.sol, x2: genislik - kenar.sag, y1: y, y2: y, class: "kilo-grafigi__izgara" }));
+    const etiket = svgOgesi("text", { x: kenar.sol - 8, y: y + 4, "text-anchor": "end", class: "kilo-grafigi__etiket" });
+    etiket.textContent = deger.toLocaleString("tr-TR", { maximumFractionDigits: 1 });
+    svg.appendChild(etiket);
+  }
+
+  // Çizginin altındaki dolgu alanı ve çizgi
+  const noktalar = tartimlar.map(function (t) {
+    return xKonumu(t.tarih).toFixed(1) + "," + yKonumu(t.kg).toFixed(1);
+  });
+  const tabanY = yukseklik - kenar.alt;
+  svg.appendChild(svgOgesi("polygon", {
+    points: xKonumu(ilk.tarih).toFixed(1) + "," + tabanY + " " + noktalar.join(" ") + " " + xKonumu(son.tarih).toFixed(1) + "," + tabanY,
+    class: "kilo-grafigi__alan"
+  }));
+  svg.appendChild(svgOgesi("polyline", { points: noktalar.join(" "), class: "kilo-grafigi__cizgi" }));
+
+  // Noktalar: üzerine gelince tarih ve kilo görünür (<title>)
+  tartimlar.forEach(function (t) {
+    const nokta = svgOgesi("circle", { cx: xKonumu(t.tarih), cy: yKonumu(t.kg), r: 5, class: "kilo-grafigi__nokta" });
+    const baslik = svgOgesi("title", {});
+    baslik.textContent = tarihGoster(t.tarih) + ": " + kiloMetni(t.kg);
+    nokta.appendChild(baslik);
+    svg.appendChild(nokta);
+  });
+
+  // İlk ve son tarih etiketleri
+  [ilk, son].forEach(function (t, sira) {
+    const etiket = svgOgesi("text", {
+      x: xKonumu(t.tarih), y: yukseklik - 10,
+      "text-anchor": sira === 0 ? "start" : "end",
+      class: "kilo-grafigi__etiket"
+    });
+    etiket.textContent = kisaTarih(t.tarih);
+    svg.appendChild(etiket);
+  });
+
+  const ozet = ogeOlustur("p", "kilo-grafigi__ozet");
+  ozet.appendChild(ogeOlustur("strong", null, kiloMetni(son.kg)));
+  ozet.appendChild(document.createTextNode(" · ilk tartıma göre " + farkMetni + " (" + tartimlar.length + " tartım)"));
+  alan.replaceChildren(ozet, svg);
+}
+
+
 /* ---------- 6. Veterinerle paylaşma ----------
    Karne, kopru.js'deki fonksiyonlarla bir bağlantıya dönüştürülür.
    Adı ve telefonu bir sonraki paylaşımda tekrar yazmamak için saklanır. */
@@ -794,7 +1058,8 @@ paylasBaglantisi.addEventListener("focus", function () {
 
 function ornekVerileriYukle() {
   const bugun = bugunMetni();
-  const maya = hayvanTemizle({ id: kimlikUret(), ad: "Maya", tur: "kopek", irk: "Shiba inu", dogumTarihi: gunEkle(bugun, -1150), cinsiyet: "disi", demo: true });
+  const maya = hayvanTemizle({ id: kimlikUret(), ad: "Maya", tur: "kopek", irk: "Shiba inu", dogumTarihi: gunEkle(bugun, -1150), cinsiyet: "disi", demo: true,
+    mama: { paketKg: 7.5, gunlukGram: 180, baslangic: gunEkle(bugun, -12) } });
   const pamuk = hayvanTemizle({ id: kimlikUret(), ad: "Pamuk", tur: "kedi", irk: "Van kedisi", dogumTarihi: gunEkle(bugun, -800), cinsiyet: "disi", alerjiler: "Tavuk proteinine hassasiyet", demo: true });
 
   // gunOnce: kaç gün önce yapıldı, sonrakiGun: bugünden kaç gün sonra (null: yok)
@@ -936,6 +1201,7 @@ if (depoOku("rol", null) === null) {
 canliDogrulamayiKur(kayitFormu);
 canliDogrulamayiKur(hayvanFormu);
 canliDogrulamayiKur(paylasFormu);
+canliDogrulamayiKur(mamaFormu);
 paylasFormunuHazirla();
 kayitFormunuHazirla();
 irkOnerileriniYukle();
