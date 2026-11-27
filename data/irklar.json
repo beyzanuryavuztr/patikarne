@@ -1,0 +1,421 @@
+{
+  "kaynak": "Açıklama ve görseller Vikipedi'den canlı olarak alınır.",
+  "irklar": [
+    {
+      "id": "kangal",
+      "ad": "Kangal",
+      "tur": "kopek",
+      "koken": "Türkiye",
+      "boyut": "buyuk",
+      "tuy": "kisa",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Kangal köpeği"
+      },
+      "not": "Sivas yöresinden bir çoban köpeği; sakin ve koruyucudur, geniş alan ve düzenli egzersiz ister."
+    },
+    {
+      "id": "akbas",
+      "ad": "Akbaş",
+      "tur": "kopek",
+      "koken": "Türkiye",
+      "boyut": "buyuk",
+      "tuy": "orta",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Akbaş (köpek ırkı)"
+      },
+      "not": "Beyaz tüylü bir sürü koruma köpeği; bağımsız yapılıdır, geniş alanda yaşamaya uygundur."
+    },
+    {
+      "id": "van-kedisi",
+      "ad": "Van Kedisi",
+      "tur": "kedi",
+      "koken": "Türkiye",
+      "boyut": "orta",
+      "tuy": "orta",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Van kedisi"
+      },
+      "not": "Van Gölü çevresine özgüdür; çoğunlukla beyaz tüylüdür, bazılarında göz renkleri farklıdır."
+    },
+    {
+      "id": "ankara-kedisi",
+      "ad": "Ankara Kedisi",
+      "tur": "kedi",
+      "koken": "Türkiye",
+      "boyut": "orta",
+      "tuy": "uzun",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Ankara kedisi"
+      },
+      "not": "İnce yapılı, uzun tüylü bir Türk ırkı; hareketli ve meraklı bir mizaca sahiptir."
+    },
+    {
+      "id": "alman-coban-kopegi",
+      "ad": "Alman Çoban Köpeği",
+      "tur": "kopek",
+      "koken": "Almanya",
+      "boyut": "buyuk",
+      "tuy": "orta",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Alman çoban köpeği"
+      },
+      "not": "Çalışkan ve dikkatli bir ırk; zihinsel uğraş ve düzenli eğitimden hoşlanır."
+    },
+    {
+      "id": "avrupa-kisa-tuylusu",
+      "ad": "Avrupa Kısa Tüylüsü",
+      "tur": "kedi",
+      "koken": "Avrupa",
+      "boyut": "orta",
+      "tuy": "kisa",
+      "wiki": {
+        "dil": "en",
+        "baslik": "European Shorthair"
+      },
+      "not": "Sağlam yapılı, kısa tüylü bir ırk. Tekir bir ırk değil, tüy desenidir."
+    },
+    {
+      "id": "beagle",
+      "ad": "Beagle",
+      "tur": "kopek",
+      "koken": "Birleşik Krallık",
+      "boyut": "orta",
+      "tuy": "kisa",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Beagle (köpek ırkı)"
+      },
+      "not": "Koku takibiyle bilinen bir av köpeği; meraklı ve sosyaldir, uzun yürüyüşleri sever."
+    },
+    {
+      "id": "bengal-kedisi",
+      "ad": "Bengal Kedisi",
+      "tur": "kedi",
+      "koken": "ABD",
+      "boyut": "orta",
+      "tuy": "kisa",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Bengal kedisi"
+      },
+      "not": "Benekli, parlak tüylü ve çok hareketli bir ırk; oyun ve tırmanma alanı ister."
+    },
+    {
+      "id": "border-collie",
+      "ad": "Border Collie",
+      "tur": "kopek",
+      "koken": "Birleşik Krallık",
+      "boyut": "orta",
+      "tuy": "orta",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Border collie"
+      },
+      "not": "Sürü gütmek için geliştirilmiş çok enerjik bir ırk; zihinsel ve fiziksel uğraş ister."
+    },
+    {
+      "id": "british-shorthair",
+      "ad": "British Shorthair",
+      "tur": "kedi",
+      "koken": "Birleşik Krallık",
+      "boyut": "orta",
+      "tuy": "kisa",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "British Shorthair"
+      },
+      "not": "Yoğun kısa tüylü, iri yapılı ve sakin bir ırk; en bilinen rengi mavi-gridir."
+    },
+    {
+      "id": "cavalier-king-charles-spaniel",
+      "ad": "Cavalier King Charles Spaniel",
+      "tur": "kopek",
+      "koken": "Birleşik Krallık",
+      "boyut": "kucuk",
+      "tuy": "orta",
+      "wiki": {
+        "dil": "en",
+        "baslik": "Cavalier King Charles Spaniel"
+      },
+      "not": "Uyumlu ve sakin bir arkadaş köpeği; uzun kulak tüyleri düzenli bakım ister."
+    },
+    {
+      "id": "chihuahua",
+      "ad": "Chihuahua",
+      "tur": "kopek",
+      "koken": "Meksika",
+      "boyut": "kucuk",
+      "tuy": "kisa",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Chihuahua (köpek ırkı)"
+      },
+      "not": "Dünyanın en küçük köpek ırklarından biri; uzun ve kısa tüylü çeşitleri vardır."
+    },
+    {
+      "id": "doberman",
+      "ad": "Doberman",
+      "tur": "kopek",
+      "koken": "Almanya",
+      "boyut": "buyuk",
+      "tuy": "kisa",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Doberman"
+      },
+      "not": "Atletik ve dikkatli bir ırk; yüksek egzersiz ve eğitim ihtiyacı vardır."
+    },
+    {
+      "id": "fransiz-buldogu",
+      "ad": "Fransız Buldoğu",
+      "tur": "kopek",
+      "koken": "Fransa",
+      "boyut": "kucuk",
+      "tuy": "kisa",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Fransız buldoğu"
+      },
+      "not": "Yarasa kulaklarıyla tanınan kompakt bir ırk; sıcak havada yoğun egzersizden kaçınılmalıdır."
+    },
+    {
+      "id": "golden-retriever",
+      "ad": "Golden Retriever",
+      "tur": "kopek",
+      "koken": "İskoçya",
+      "boyut": "buyuk",
+      "tuy": "uzun",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Golden Retriever"
+      },
+      "not": "Av köpeği olarak geliştirilmiştir; uyumlu ve eğitime yatkındır, günlük egzersiz ister."
+    },
+    {
+      "id": "iran-kedisi",
+      "ad": "İran Kedisi",
+      "tur": "kedi",
+      "koken": "İran",
+      "boyut": "orta",
+      "tuy": "uzun",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "İran kedisi"
+      },
+      "not": "Uzun tüylü ve basık yüzlü bir ırk; tüyleri günlük tarama ister."
+    },
+    {
+      "id": "jack-russell-terrier",
+      "ad": "Jack Russell Terrier",
+      "tur": "kopek",
+      "koken": "İngiltere",
+      "boyut": "kucuk",
+      "tuy": "kisa",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Jack Russell teriyer"
+      },
+      "not": "Tilki avı için geliştirilmiş enerjik bir teriyer; günlük hareket ve oyun ister."
+    },
+    {
+      "id": "kanis",
+      "ad": "Kaniş (Poodle)",
+      "tur": "kopek",
+      "koken": "Fransa / Almanya",
+      "boyut": "orta",
+      "tuy": "orta",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Kaniş"
+      },
+      "not": "Toy, minyatür ve standart boyları vardır; kıvırcık tüyü düzenli kesim ister."
+    },
+    {
+      "id": "labrador-retriever",
+      "ad": "Labrador Retriever",
+      "tur": "kopek",
+      "koken": "Kanada / Birleşik Krallık",
+      "boyut": "buyuk",
+      "tuy": "kisa",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Labrador retriever"
+      },
+      "not": "Enerjik ve sosyal bir ırk; yüzmeyi sever, rehber ve yardım köpeği olarak da çalışır."
+    },
+    {
+      "id": "maine-coon",
+      "ad": "Maine Coon",
+      "tur": "kedi",
+      "koken": "ABD",
+      "boyut": "buyuk",
+      "tuy": "uzun",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Maine Coon"
+      },
+      "not": "En iri evcil kedi ırklarından biri; yarı uzun tüylüdür, sosyal bir mizaca sahiptir."
+    },
+    {
+      "id": "maltese",
+      "ad": "Maltese",
+      "tur": "kopek",
+      "koken": "Akdeniz (Malta)",
+      "boyut": "kucuk",
+      "tuy": "uzun",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Maltese (köpek ırkı)"
+      },
+      "not": "Beyaz, uzun tüylü bir arkadaş köpeği; tüyleri düzenli taranmalıdır."
+    },
+    {
+      "id": "pomeranian",
+      "ad": "Pomeranian",
+      "tur": "kopek",
+      "koken": "Almanya / Polonya (Pomeranya)",
+      "boyut": "kucuk",
+      "tuy": "uzun",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Pomeranian"
+      },
+      "not": "Spitz grubundan küçük bir ırk; kabarık çift kat tüyü düzenli tarama ister."
+    },
+    {
+      "id": "pug",
+      "ad": "Pug",
+      "tur": "kopek",
+      "koken": "Çin",
+      "boyut": "kucuk",
+      "tuy": "kisa",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Pug"
+      },
+      "not": "Kısa burunlu, kompakt bir ırk; sakin bir yaşama uyum sağlar, sıcak havaya dikkat edilmelidir."
+    },
+    {
+      "id": "ragdoll",
+      "ad": "Ragdoll",
+      "tur": "kedi",
+      "koken": "ABD",
+      "boyut": "buyuk",
+      "tuy": "uzun",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Ragdoll"
+      },
+      "not": "İri yapılı, mavi gözlü ve sakin bir ırk; yarı uzun tüyleri düzenli tarama ister."
+    },
+    {
+      "id": "rottweiler",
+      "ad": "Rottweiler",
+      "tur": "kopek",
+      "koken": "Almanya",
+      "boyut": "buyuk",
+      "tuy": "kisa",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Rottweiler"
+      },
+      "not": "Güçlü yapılı bir çalışma köpeği; erken sosyalleşme ve tutarlı eğitim önemlidir."
+    },
+    {
+      "id": "rus-mavisi",
+      "ad": "Rus Mavisi",
+      "tur": "kedi",
+      "koken": "Rusya",
+      "boyut": "orta",
+      "tuy": "kisa",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Mavi Rus kedisi"
+      },
+      "not": "Gümüşi mavi, yoğun tüylü ve yeşil gözlü bir ırk; sakin ve çekingen olabilir."
+    },
+    {
+      "id": "scottish-fold",
+      "ad": "Scottish Fold",
+      "tur": "kedi",
+      "koken": "İskoçya",
+      "boyut": "orta",
+      "tuy": "kisa",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Scottish Fold"
+      },
+      "not": "Öne doğru katlanmış kulaklarıyla tanınır; uzun ve kısa tüylü çeşitleri vardır."
+    },
+    {
+      "id": "shih-tzu",
+      "ad": "Shih Tzu",
+      "tur": "kopek",
+      "koken": "Çin",
+      "boyut": "kucuk",
+      "tuy": "uzun",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Shih tzu"
+      },
+      "not": "Uzun tüylü bir arkadaş köpeği; tüylerinin düzenli taranması ve kesimi gerekir."
+    },
+    {
+      "id": "sibirya-kurdu",
+      "ad": "Sibirya Kurdu (Husky)",
+      "tur": "kopek",
+      "koken": "Rusya (Sibirya)",
+      "boyut": "orta",
+      "tuy": "orta",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Sibirya kurdu"
+      },
+      "not": "Kızak köpeği olarak yetiştirilmiştir; dayanıklıdır, yüksek egzersiz ihtiyacı vardır."
+    },
+    {
+      "id": "siyam-kedisi",
+      "ad": "Siyam Kedisi",
+      "tur": "kedi",
+      "koken": "Tayland",
+      "boyut": "orta",
+      "tuy": "kisa",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Siyam kedisi"
+      },
+      "not": "Koyu renkli yüz, kulak ve patileriyle tanınır; sesli ve insan odaklı bir ırktır."
+    },
+    {
+      "id": "sphynx",
+      "ad": "Sphynx",
+      "tur": "kedi",
+      "koken": "Kanada",
+      "boyut": "orta",
+      "tuy": "tuysuz",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Sphynx kedisi"
+      },
+      "not": "Tüysüz görünümlü bir ırk; derisi düzenli temizlik ister, soğuktan korunmalıdır."
+    },
+    {
+      "id": "yorkshire-terrier",
+      "ad": "Yorkshire Terrier",
+      "tur": "kopek",
+      "koken": "İngiltere",
+      "boyut": "kucuk",
+      "tuy": "uzun",
+      "wiki": {
+        "dil": "tr",
+        "baslik": "Yorkshire teriyeri"
+      },
+      "not": "Uzun, ipeksi tüylü küçük bir teriyer; tüyleri düzenli bakım ister."
+    }
+  ]
+}

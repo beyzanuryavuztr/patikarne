@@ -1,0 +1,511 @@
+{
+  "guncelleme": "2026-11",
+  "uyari": "Bu liste genel bilgi içindir ve eksiksiz değildir. Hayvanınız şüpheli bir şey yediyse vakit kaybetmeden veterinerinizi arayın.",
+  "kaynaklar": [
+    {
+      "id": "aspca",
+      "ad": "ASPCA Animal Poison Control – People Foods to Avoid Feeding Your Pets",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/people-foods-avoid-feeding-your-pets"
+    },
+    {
+      "id": "pph-zambak",
+      "ad": "Pet Poison Helpline – Lilies",
+      "url": "https://www.petpoisonhelpline.com/poison/lilies/"
+    },
+    {
+      "id": "pph-parasetamol",
+      "ad": "Pet Poison Helpline – Acetaminophen",
+      "url": "https://www.petpoisonhelpline.com/poison/acetaminophen/"
+    },
+    {
+      "id": "pph-ibuprofen",
+      "ad": "Pet Poison Helpline – Ibuprofen",
+      "url": "https://www.petpoisonhelpline.com/poison/ibuprofen/"
+    },
+    {
+      "id": "pph-mantar",
+      "ad": "Pet Poison Helpline – Mushrooms",
+      "url": "https://www.petpoisonhelpline.com/poison/mushrooms/"
+    },
+    {
+      "id": "pph-cekirdek",
+      "ad": "Pet Poison Helpline – Peach Pits",
+      "url": "https://www.petpoisonhelpline.com/poison/peach-pits/"
+    },
+    {
+      "id": "akc-muskat",
+      "ad": "American Kennel Club – Can My Dog Eat Nutmeg?",
+      "url": "https://www.akc.org/expert-advice/nutrition/can-my-dog-eat-nutmeg/"
+    },
+    {
+      "id": "msd-sari-yag",
+      "ad": "MSD (Merck) Veterinary Manual – Yellow Fat Disease in Cats",
+      "url": "https://www.msdvetmanual.com/musculoskeletal-system/myopathies-in-small-animals/yellow-fat-disease-in-cats-and-other-animals"
+    },
+    {
+      "id": "vca-taurin",
+      "ad": "VCA Animal Hospitals – Taurine in Cats",
+      "url": "https://vcahospitals.com/know-your-pet/taurine-in-cats"
+    },
+    {
+      "id": "fda-kemik",
+      "ad": "FDA kemik ödülleri uyarısı (NPR haberi, 2017)",
+      "url": "https://www.npr.org/sections/thetwo-way/2017/11/30/567446485/fda-says-stay-away-from-bone-treats"
+    }
+  ],
+  "besinler": [
+    {
+      "id": "alkol",
+      "ad": "Alkol",
+      "esAnlamlilar": [
+        "bira",
+        "şarap",
+        "rakı",
+        "alkollü içecek",
+        "likör"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "yuksek",
+      "neden": "Alkol küçük miktarlarda bile kedi ve köpeklerde ciddi zehirlenmeye yol açabilir.",
+      "belirtiler": "Kusma, ishal, koordinasyon kaybı, halsizlik, solunum güçlüğü, titreme.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "cig-hamur",
+      "ad": "Çiğ hamur (mayalı)",
+      "esAnlamlilar": [
+        "maya",
+        "ekmek hamuru",
+        "pizza hamuru",
+        "mayalı hamur"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "yuksek",
+      "neden": "Mide içinde kabaran maya gaz oluşturur ve mideyi şişirir; mayalanma sırasında alkol de açığa çıkar.",
+      "belirtiler": "Karında şişlik ve ağrı, öğürme, halsizlik, koordinasyon kaybı.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "cikolata",
+      "ad": "Çikolata",
+      "esAnlamlilar": [
+        "kakao",
+        "bitter çikolata",
+        "sütlü çikolata",
+        "beyaz çikolata",
+        "kakaolu kek",
+        "gofret"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "yuksek",
+      "neden": "Teobromin ve kafein gibi metilksantinler içerir; bitter ve pişirme çikolatasında miktar daha yüksektir.",
+      "belirtiler": "Kusma, ishal, aşırı su içme, huzursuzluk, kalp ritminde düzensizlik, titreme, nöbet.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "insan-agri-kesicileri",
+      "ad": "İnsan ağrı kesicileri",
+      "esAnlamlilar": [
+        "parasetamol",
+        "ibuprofen",
+        "ağrı kesici",
+        "ateş düşürücü",
+        "grip ilacı",
+        "soğuk algınlığı ilacı"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "yuksek",
+      "neden": "Parasetamol özellikle kediler için çok tehlikelidir; ibuprofen kedi ve köpeklerde mide ve böbreklere zarar verebilir.",
+      "belirtiler": "Kusma, iştahsızlık, halsizlik, solunum güçlüğü, karaciğer ve böbrek sorunlarına bağlı belirtiler.",
+      "kaynak": "pph-parasetamol"
+    },
+    {
+      "id": "kafein",
+      "ad": "Kafein (kahve, çay, enerji içecekleri)",
+      "esAnlamlilar": [
+        "kahve",
+        "çay",
+        "türk kahvesi",
+        "enerji içeceği",
+        "kola",
+        "kahve çekirdeği"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "yuksek",
+      "neden": "Çikolatadaki gibi metilksantin grubundandır ve sinir sistemi ile kalbi etkiler.",
+      "belirtiler": "Huzursuzluk, kusma, hızlı soluma, kalp ritminde hızlanma, titreme, nöbet.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "ksilitol",
+      "ad": "Ksilitol",
+      "esAnlamlilar": [
+        "sakız",
+        "şekersiz sakız",
+        "şekersiz şeker",
+        "diyet ürünler",
+        "tatlandırıcı",
+        "xylitol"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "yuksek",
+      "neden": "Şekersiz sakız ve ürünlerde bulunan bu tatlandırıcı kan şekerini hızla düşürebilir ve karaciğere zarar verebilir.",
+      "belirtiler": "Kusma, halsizlik, koordinasyon kaybı, nöbet; ilerleyen saatlerde karaciğer hasarı.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "pirasa",
+      "ad": "Pırasa ve frenk soğanı",
+      "esAnlamlilar": [
+        "pırasa",
+        "frenk soğanı",
+        "taze soğan",
+        "pırasalı yemek"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "yuksek",
+      "neden": "Soğan ve sarımsakla aynı aileden bitkilerdir; kırmızı kan hücrelerine zarar verebilir. Kediler daha hassastır.",
+      "belirtiler": "Kusma, ishal, halsizlik, solgun diş eti, nefes darlığı.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "sarimsak",
+      "ad": "Sarımsak",
+      "esAnlamlilar": [
+        "sarımsak tozu",
+        "sarımsaklı yemek",
+        "sarımsaklı ekmek",
+        "sarımsaklı sos"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "yuksek",
+      "neden": "Kırmızı kan hücrelerine zarar vererek kansızlığa yol açabilir. Kediler daha hassastır.",
+      "belirtiler": "Kusma, ishal, halsizlik, solgun diş eti, idrar renginde koyulaşma.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "sogan",
+      "ad": "Soğan",
+      "esAnlamlilar": [
+        "kuru soğan",
+        "soğan tozu",
+        "kızarmış soğan",
+        "soğanlı yemek"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "yuksek",
+      "neden": "Çiğ, pişmiş ya da toz hâlde kırmızı kan hücrelerine zarar vererek kansızlığa yol açabilir. Kediler daha hassastır.",
+      "belirtiler": "Kusma, ishal, halsizlik, solgun diş eti, hızlı soluma.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "uzum",
+      "ad": "Üzüm ve kuru üzüm",
+      "esAnlamlilar": [
+        "kuru üzüm",
+        "kuş üzümü",
+        "üzümlü kek"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "yuksek",
+      "neden": "Özellikle köpeklerde böbrek hasarıyla ilişkilidir; az miktarda bile risk oluşturabilir.",
+      "belirtiler": "Kusma, ishal, iştahsızlık, halsizlik, idrar miktarında azalma.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "yabani-mantar",
+      "ad": "Yabani mantar",
+      "esAnlamlilar": [
+        "mantar",
+        "orman mantarı",
+        "bahçe mantarı"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "yuksek",
+      "neden": "Zehirli türleri ayırt etmek zordur; uzman tanımlaması yoksa yenen her yabani mantar zehirli kabul edilmelidir.",
+      "belirtiler": "Kusma, ishal, sendeleme, titreme, nöbet; bazı türlerde karaciğer ya da böbrek hasarı.",
+      "kaynak": "pph-mantar"
+    },
+    {
+      "id": "zambak",
+      "ad": "Zambak (bitki)",
+      "esAnlamlilar": [
+        "lilyum",
+        "lilium",
+        "zambak çiçeği",
+        "çiçek buketi"
+      ],
+      "turler": [
+        "kedi"
+      ],
+      "risk": "yuksek",
+      "neden": "Yaprak, çiçek, polen ve vazo suyu dahil bitkinin tüm kısımları kediler için zehirlidir; küçük bir miktar yeterlidir.",
+      "belirtiler": "Kusma, iştahsızlık, halsizlik, karın ağrısı; böbrek yetmezliği gelişebilir.",
+      "kaynak": "pph-zambak"
+    },
+    {
+      "id": "cig-et-balik",
+      "ad": "Çiğ et ve çiğ balık",
+      "esAnlamlilar": [
+        "çiğ et",
+        "çiğ balık",
+        "çiğ tavuk",
+        "çiğ köfte",
+        "kıyma"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "orta",
+      "neden": "Salmonella ve E. coli gibi bakteriler taşıyabilir; bu bakteriler hem hayvana hem de evdeki insanlara bulaşabilir.",
+      "belirtiler": "Kusma, ishal, iştahsızlık, halsizlik.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "makadamya",
+      "ad": "Makadamya fıstığı",
+      "esAnlamlilar": [
+        "makadamya",
+        "makadamyalı kurabiye"
+      ],
+      "turler": [
+        "kopek"
+      ],
+      "risk": "orta",
+      "neden": "Köpeklerde zehirlenmeye yol açar; belirtiler genellikle yedikten sonraki 12 saat içinde başlar.",
+      "belirtiler": "Halsizlik, arka bacaklarda güçsüzlük, kusma, titreme, vücut ısısında artış.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "meyve-cekirdekleri",
+      "ad": "Meyve çekirdekleri",
+      "esAnlamlilar": [
+        "kayısı çekirdeği",
+        "kiraz çekirdeği",
+        "şeftali çekirdeği",
+        "erik çekirdeği",
+        "vişne çekirdeği"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "orta",
+      "neden": "Kırılan çekirdekler siyanür bileşikleri açığa çıkarabilir; bütün yutulan çekirdek bağırsak tıkanmasına yol açabilir.",
+      "belirtiler": "Kusma, iştahsızlık, karın ağrısı, solunum güçlüğü, büyümüş göz bebekleri.",
+      "kaynak": "pph-cekirdek"
+    },
+    {
+      "id": "muskat",
+      "ad": "Muskat",
+      "esAnlamlilar": [
+        "muskat cevizi",
+        "küçük hindistan cevizi",
+        "baharat"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "orta",
+      "neden": "Miristisin içerir; özellikle fazla miktarda alındığında sinir sistemini etkileyebilir.",
+      "belirtiler": "Kusma, ishal, kalp atışında hızlanma, şaşkınlık, titreme, nöbet.",
+      "kaynak": "akc-muskat"
+    },
+    {
+      "id": "pismis-kemik",
+      "ad": "Pişmiş kemik",
+      "esAnlamlilar": [
+        "tavuk kemiği",
+        "kemik",
+        "pirzola kemiği",
+        "balık kılçığı",
+        "hindi kemiği"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "orta",
+      "neden": "Pişmiş kemik kolayca kırılıp sivri parçalara ayrılabilir; ağız ve sindirim kanalında yaralanma ya da tıkanma yapabilir.",
+      "belirtiler": "Öğürme, kusma, ishal, ağızda yara, karın ağrısı, dışkılama güçlüğü.",
+      "kaynak": "fda-kemik"
+    },
+    {
+      "id": "tuzlu-yiyecekler",
+      "ad": "Tuzlu yiyecekler",
+      "esAnlamlilar": [
+        "tuz",
+        "cips",
+        "kraker",
+        "tuzlu kuruyemiş",
+        "turşu",
+        "salamura"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "orta",
+      "neden": "Fazla tuz susuzluk ve vücuttaki tuz dengesinin bozulmasına yol açabilir.",
+      "belirtiler": "Aşırı su içme ve idrara çıkma, kusma, ishal, halsizlik, titreme.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "yagli-yiyecekler",
+      "ad": "Yağlı yiyecekler ve kuruyemişler",
+      "esAnlamlilar": [
+        "kızartma",
+        "et yağı",
+        "ceviz",
+        "badem",
+        "fındık",
+        "kavurma"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "orta",
+      "neden": "Yüksek yağ içeriği mideyi bozabilir ve pankreas iltihabı (pankreatit) riskini artırabilir.",
+      "belirtiler": "Kusma, ishal, karın ağrısı, iştahsızlık.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "avokado",
+      "ad": "Avokado",
+      "esAnlamlilar": [
+        "avokado çekirdeği",
+        "guacamole"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "dusuk",
+      "neden": "Kuşlar, tavşanlar ve atlarda ciddi kalp sorunlarına yol açabilir; kedi ve köpeklere de verilmemesi önerilir.",
+      "belirtiler": "Kusma, ishal; kuş ve tavşanlarda solunum güçlüğü.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "cig-yumurta",
+      "ad": "Çiğ yumurta",
+      "esAnlamlilar": [
+        "yumurta",
+        "çiğ yumurta akı"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "dusuk",
+      "neden": "Çiğ yumurta akındaki bir enzim biyotin (B vitamini) emilimini engelleyebilir; uzun vadede deri ve tüy sorunları görülebilir.",
+      "belirtiler": "Uzun süreli tüketimde tüy dökülmesi, kuru ve donuk tüy, deri sorunları.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "kopek-mamasi-kedilere",
+      "ad": "Köpek maması (kedilere sürekli)",
+      "esAnlamlilar": [
+        "köpek maması",
+        "mama değişimi"
+      ],
+      "turler": [
+        "kedi"
+      ],
+      "risk": "dusuk",
+      "neden": "Köpek maması kedilerin ihtiyaç duyduğu taurini yeterli miktarda içermez; sürekli verildiğinde eksiklik gelişebilir.",
+      "belirtiler": "Uzun vadede görme sorunları ve kalp sorunlarına bağlı halsizlik.",
+      "kaynak": "vca-taurin"
+    },
+    {
+      "id": "sut-urunleri",
+      "ad": "Süt ve süt ürünleri",
+      "esAnlamlilar": [
+        "süt",
+        "peynir",
+        "yoğurt",
+        "dondurma",
+        "krema",
+        "laktoz"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "dusuk",
+      "neden": "Kedi ve köpeklerin çoğunda laktozu sindiren enzim azdır; süt ürünleri sindirim sorunlarına yol açabilir.",
+      "belirtiler": "İshal, gaz, karında şişkinlik, kusma.",
+      "kaynak": "aspca"
+    },
+    {
+      "id": "ton-baligi",
+      "ad": "Ton balığı konservesi (kedilere sürekli)",
+      "esAnlamlilar": [
+        "ton balığı",
+        "konserve balık",
+        "balık konservesi"
+      ],
+      "turler": [
+        "kedi"
+      ],
+      "risk": "dusuk",
+      "neden": "Ağırlıklı balıkla beslenme, E vitamini eksikliğiyle birlikte yağ dokusunda iltihaba (sarı yağ hastalığı) yol açabilir.",
+      "belirtiler": "İştahsızlık, halsizlik, hareket etmekte isteksizlik, deri altında hassas şişlikler, ateş.",
+      "kaynak": "msd-sari-yag"
+    },
+    {
+      "id": "turuncgiller",
+      "ad": "Turunçgiller",
+      "esAnlamlilar": [
+        "limon",
+        "portakal",
+        "mandalina",
+        "greyfurt",
+        "limon kabuğu"
+      ],
+      "turler": [
+        "kedi",
+        "kopek"
+      ],
+      "risk": "dusuk",
+      "neden": "Sitrik asit ve uçucu yağlar içerir; kabuk ve yaprak gibi kısımlar fazla tüketildiğinde tahrişe yol açabilir.",
+      "belirtiler": "Mide bulantısı, kusma, ishal; büyük miktarda halsizlik.",
+      "kaynak": "aspca"
+    }
+  ]
+}

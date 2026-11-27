@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rehber — Tehlikeli besinler ve ırklar · Patikarne</title>
+  <meta name="description" content="Kedi ve köpekler için tehlikeli besinleri arayın; Türkiye'de yaygın kedi ve köpek ırkları hakkında kısa bilgiler edinin.">
+  <meta name="theme-color" content="#f6f3ee">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/tema.js"></script>
+  <script src="js/ortak.js" defer></script>
+  <script src="js/rehber.js" defer></script>
+</head>
+<body>
+  <a class="atla-linki" href="#icerik">İçeriğe geç</a>
+
+  <header class="ust-bant">
+    <div class="kapsayici ust-bant__ic">
+      <a class="marka" href="index.html">
+        <svg class="marka__isaret" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect class="marka__kutu" x="1" y="3" width="28" height="28" rx="7"/>
+          <rect class="marka__etiket" x="20" y="1" width="11" height="7" rx="1.5"/>
+          <ellipse class="marka__pati" cx="15" cy="21.5" rx="5" ry="4.2"/>
+          <circle class="marka__pati" cx="9.4" cy="15.2" r="2"/>
+          <circle class="marka__pati" cx="13.1" cy="12" r="2.1"/>
+          <circle class="marka__pati" cx="17" cy="12" r="2.1"/>
+          <circle class="marka__pati" cx="20.6" cy="15.2" r="2"/>
+        </svg>
+        <span class="marka__ad">Patikarne</span>
+      </a>
+
+      <button class="menu-dugmesi" type="button" aria-expanded="false" aria-controls="ana-menu">
+        <svg class="ikon-ac" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="ikon-kapat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <span class="gorsel-gizli">Menüyü aç</span>
+      </button>
+
+      <nav id="ana-menu" class="ana-menu" aria-label="Ana menü">
+        <ul class="ana-menu__liste">
+          <li><a href="index.html">Ana sayfa</a></li>
+          <li><a href="index.html#rol" data-panel-linki>Panelim</a></li>
+          <li><a href="rehber.html" aria-current="page">Rehber</a></li>
+          <li><a href="klinikler.html">Klinikler için</a></li>
+        </ul>
+        <button class="tema-dugmesi" type="button" aria-pressed="false">
+          <svg class="ikon-ay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="ikon-gunes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span class="tema-dugmesi__metin">Koyu temaya geç</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="icerik">
+    <section class="sayfa-basi" aria-labelledby="sayfa-baslik">
+      <div class="kapsayici">
+        <span class="ust-baslik">Rehber</span>
+        <h1 id="sayfa-baslik">Bilmek, önlemenin ilk adımı.</h1>
+        <p class="giris-metni">Kedi ve köpekler için tehlikeli olabilecek besinleri arayın, Türkiye'de sık görülen ırklar hakkında kısa bilgiler edinin.</p>
+        <nav class="sayfa-ici-menu" aria-label="Bu sayfada">
+          <a class="ok-linki" href="#besinler">Tehlikeli besinler</a>
+          <a class="ok-linki" href="#irklar">Irk rehberi</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Tehlikeli besinler: data/besinler.json dosyasından okunur -->
+    <section id="besinler" class="bolum" aria-labelledby="besin-baslik">
+      <div class="kapsayici">
+        <header class="bolum-basligi">
+          <span class="ust-baslik">Tehlikeli besinler</span>
+          <h2 id="besin-baslik">Bu yiyecek ona zarar verir mi?</h2>
+        </header>
+
+        <div class="not-kutusu not-kutusu--uyari besin-uyarisi">
+          <p><strong>Acil durumda listeye bakarak zaman kaybetmeyin.</strong> Hayvanınız şüpheli bir şey yediyse hemen veterinerinizi arayın. Bu liste genel bilgi içindir ve eksiksiz değildir.</p>
+        </div>
+
+        <div class="rehber-arac-cubugu">
+          <div class="alan">
+            <label class="alan__etiket" for="besin-arama">Besin ara</label>
+            <div class="arama-kutusu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input class="alan__girdi" id="besin-arama" type="search" placeholder="Ör. üzüm, çikolata, soğan" autocomplete="off" aria-describedby="besin-sonuc-sayisi">
+            </div>
+          </div>
+          <div class="cip-grubu" role="group" aria-label="Türe göre filtrele" data-filtre="besin">
+            <button class="cip secili" type="button" data-tur="hepsi" aria-pressed="true">Tümü</button>
+            <button class="cip" type="button" data-tur="kedi" aria-pressed="false">Kedi</button>
+            <button class="cip" type="button" data-tur="kopek" aria-pressed="false">Köpek</button>
+          </div>
+        </div>
+
+        <p id="besin-sonuc-sayisi" class="sonuc-sayisi" aria-live="polite"></p>
+        <div id="besin-listesi" class="besin-listesi" aria-busy="true">
+          <p class="ikincil-metin">Liste yükleniyor…</p>
+        </div>
+        <p id="besin-kaynaklari" class="kucuk-metin ikincil-metin kaynak-notu"></p>
+      </div>
+    </section>
+
+    <!-- Irk rehberi: liste data/irklar.json, açıklamalar Vikipedi API'sinden -->
+    <section id="irklar" class="bolum bolum--koyu" aria-labelledby="irk-baslik">
+      <div class="kapsayici">
+        <header class="bolum-basligi">
+          <span class="ust-baslik">Irk rehberi</span>
+          <h2 id="irk-baslik">Türkiye'de sık görülen kedi ve köpek ırkları</h2>
+          <p class="giris-metni">Bir ırka dokunun; açıklama ve fotoğraf Vikipedi'den anlık olarak getirilir. Irk özellikleri genel eğilimlerdir, her hayvan kendine özgüdür.</p>
+        </header>
+
+        <div class="rehber-arac-cubugu">
+          <div class="alan">
+            <label class="alan__etiket" for="irk-arama">Irk ara</label>
+            <div class="arama-kutusu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input class="alan__girdi" id="irk-arama" type="search" placeholder="Ör. Kangal, Van kedisi" autocomplete="off" aria-describedby="irk-sonuc-sayisi">
+            </div>
+          </div>
+          <div class="cip-grubu" role="group" aria-label="Türe göre filtrele" data-filtre="irk">
+            <button class="cip secili" type="button" data-tur="hepsi" aria-pressed="true">Tümü</button>
+            <button class="cip" type="button" data-tur="kedi" aria-pressed="false">Kedi</button>
+            <button class="cip" type="button" data-tur="kopek" aria-pressed="false">Köpek</button>
+          </div>
+        </div>
+
+        <p id="irk-sonuc-sayisi" class="sonuc-sayisi" aria-live="polite"></p>
+        <div id="irk-listesi" class="irk-listesi" aria-busy="true">
+          <p class="ikincil-metin">Liste yükleniyor…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Irk ayrıntısı penceresi -->
+    <dialog id="irk-penceresi" class="irk-penceresi" aria-labelledby="irk-penceresi-baslik">
+      <article class="irk-penceresi__ic">
+        <header class="irk-penceresi__ust">
+          <div>
+            <h2 id="irk-penceresi-baslik" class="irk-penceresi__baslik"></h2>
+            <p id="irk-penceresi-ozet" class="kucuk-metin ikincil-metin"></p>
+          </div>
+          <button id="irk-penceresi-kapat" class="menu-dugmesi irk-penceresi__kapat" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            <span class="gorsel-gizli">Pencereyi kapat</span>
+          </button>
+        </header>
+        <div id="irk-penceresi-icerik" class="irk-penceresi__icerik" aria-live="polite"></div>
+      </article>
+    </dialog>
+  </main>
+
+  <footer class="alt-bant">
+    <div class="kapsayici">
+      <div class="alt-bant__izgara">
+        <div class="alt-bant__marka">
+          <p class="alt-bant__baslik">Patikarne</p>
+          <p class="alt-bant__uyari">Patikarne tıbbi tavsiye vermez. Kesin bilgi için veterinerinize danışın. Resmî kimlik ve aşı kaydı PETVET sistemindedir.</p>
+        </div>
+        <nav aria-label="Alt menü">
+          <p class="alt-bant__baslik">Sayfalar</p>
+          <ul class="alt-bant__liste">
+            <li><a href="index.html">Ana sayfa</a></li>
+            <li><a href="rehber.html">Rehber</a></li>
+            <li><a href="klinikler.html">Klinikler için</a></li>
+          </ul>
+        </nav>
+        <div>
+          <p class="alt-bant__baslik">Hesabınız</p>
+          <ul class="alt-bant__liste">
+            <li><a href="index.html#rol">Rolü değiştir</a></li>
+            <li><a href="index.html#gizlilik">Gizlilik</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="alt-bant__baslik">Kaynaklar</p>
+          <ul class="alt-bant__liste">
+            <li><a href="https://www.wikipedia.org/" rel="noopener">Vikipedi</a></li>
+            <li><a href="https://lucide.dev/license" rel="noopener">Lucide ikonları (ISC)</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="alt-bant__alt">
+        <p>© 2026 Patikarne · Konsept demo</p>
+        <p>Saf HTML, CSS ve JavaScript ile hazırlanmıştır.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
