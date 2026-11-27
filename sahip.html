@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/tema.js"></script>
   <script src="js/ortak.js" defer></script>
+  <script src="js/kopru.js" defer></script>
+  <script src="js/sahip.js" defer></script>
 </head>
 <body>
   <a class="atla-linki" href="#icerik">İçeriğe geç</a>
@@ -55,19 +57,269 @@
     <section class="panel-basi" aria-labelledby="sayfa-baslik">
       <div class="kapsayici">
         <span class="ust-baslik">Sahip paneli</span>
-        <h1 id="sayfa-baslik">Sağlık karnem</h1>
-        <p class="giris-metni">Hayvanlarınızın kayıtları, yaklaşan tarihler ve paylaşım seçenekleri bu sayfada toplanacak.</p>
+        <h1 id="sayfa-baslik">Sağlık karnesi</h1>
+        <div id="hayvan-secici" class="hayvan-secici" role="group" aria-label="Hayvan seçimi" hidden>
+          <div id="hayvan-cipleri" class="cip-grubu"></div>
+          <button class="dugme dugme--sade" type="button" data-hayvan-ekle>+ Hayvan ekle</button>
+        </div>
       </div>
     </section>
 
-    <section class="bolum--ince" aria-labelledby="hazirlik-baslik">
+    <!-- Hiç hayvan yokken görünen karşılama -->
+    <section id="bos-panel" class="bolum--ince" aria-labelledby="bos-baslik" hidden>
       <div class="kapsayici">
-        <article class="yer-tutucu">
-          <h2 id="hazirlik-baslik">Panel hazırlanıyor</h2>
-          <p>Hayvan ekleme, karne, hatırlatma ve paylaşım bölümleri bir sonraki geliştirme adımında bu sayfaya eklenecek. Bu sırada <a href="rehber.html">rehbere</a> göz atabilirsiniz.</p>
+        <article class="bos-karsilama">
+          <img class="bos-karsilama__foto"
+               src="img/fotograflar/bos-durum-800.webp"
+               width="800" height="800" loading="lazy"
+               alt="Örgü battaniyenin yanında yatakta dinlenen turuncu tekir kedi">
+          <div class="bos-karsilama__metin">
+            <h2 id="bos-baslik">İlk kaydınızı oluşturun</h2>
+            <p class="giris-metni">Kedinizi ya da köpeğinizi ekleyin; aşı, parazit ve muayene kayıtlarını tarihleriyle tutmaya başlayın. Yalnızca adı ve türü zorunludur.</p>
+            <div class="dugme-grubu">
+              <button class="dugme dugme--birincil" type="button" data-hayvan-ekle>Hayvan ekle</button>
+              <button id="ornek-yukle" class="dugme dugme--ikincil" type="button">Örnek verilerle deneyin</button>
+            </div>
+            <p class="kucuk-metin ikincil-metin">Örnek veriler "Yedekle" bölümünden tek dokunuşla kaldırılabilir. Daha önce yedek aldıysanız <label class="metin-dugmesi" for="yedek-dosyasi-bos">yedekten geri yükleyin</label>.</p>
+            <input id="yedek-dosyasi-bos" class="gorsel-gizli" type="file" accept=".json,application/json" data-yedek-yukle>
+          </div>
         </article>
       </div>
     </section>
+
+    <!-- Hayvan seçiliyken görünen panel -->
+    <div id="dolu-panel" class="kapsayici panel-izgara" hidden>
+      <aside class="hayvan-paneli" aria-labelledby="hayvan-adi">
+        <div id="hayvan-gorseli" class="hayvan-paneli__gorsel"></div>
+        <h2 id="hayvan-adi" class="hayvan-paneli__ad"></h2>
+        <p id="hayvan-ozet" class="hayvan-paneli__ozet"></p>
+        <dl id="hayvan-bilgileri" class="hayvan-bilgileri"></dl>
+        <div class="dugme-grubu hayvan-paneli__dugmeler">
+          <button id="hayvan-duzenle" class="dugme dugme--ikincil" type="button">Bilgileri düzenle</button>
+          <button id="hayvan-sil" class="dugme dugme--sade tehlike-metni" type="button">Sil</button>
+        </div>
+      </aside>
+
+      <div class="panel-icerik">
+        <div class="sekmeler" role="group" aria-label="Panel bölümleri">
+          <button class="sekme secili" type="button" data-sekme="ozet" aria-pressed="true" aria-controls="sekme-ozet">Özet</button>
+          <button class="sekme" type="button" data-sekme="karne" aria-pressed="false" aria-controls="sekme-karne">Karne</button>
+          <button class="sekme" type="button" data-sekme="ekle" aria-pressed="false" aria-controls="sekme-ekle">Kayıt ekle</button>
+          <button class="sekme" type="button" data-sekme="yedek" aria-pressed="false" aria-controls="sekme-yedek">Yedekle</button>
+        </div>
+
+        <!-- Özet: yaklaşan tarihler -->
+        <section id="sekme-ozet" class="sekme-paneli" aria-labelledby="ozet-baslik">
+          <header class="sekme-paneli__ust">
+            <h2 id="ozet-baslik">Yaklaşan tarihler</h2>
+            <button class="dugme dugme--sade" type="button" data-sekmeye-git="ekle">+ Kayıt ekle</button>
+          </header>
+          <div id="yaklasan-listesi" class="yaklasan-listesi"></div>
+          <p class="not-kutusu kaynak-notu">"Takvime ekle" bağlantısı tarihi Google Takvim'e ekler; bildirimi takviminiz gönderir. Aşı ve ilaç tarihleri için kesin bilgiyi veterinerinizden alın.</p>
+        </section>
+
+        <!-- Karne: bütün kayıtlar, arama ve filtre -->
+        <section id="sekme-karne" class="sekme-paneli" aria-labelledby="karne-baslik" hidden>
+          <header class="sekme-paneli__ust">
+            <h2 id="karne-baslik">Karne</h2>
+            <button class="dugme dugme--sade" type="button" data-sekmeye-git="ekle">+ Kayıt ekle</button>
+          </header>
+          <div class="karne-arac-cubugu">
+            <div class="alan">
+              <label class="gorsel-gizli" for="kayit-arama">Kayıtlarda ara</label>
+              <div class="arama-kutusu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input class="alan__girdi" id="kayit-arama" type="search" placeholder="Kayıtlarda ara: kuduz, parazit…" autocomplete="off" aria-describedby="kayit-sonuc-sayisi">
+              </div>
+            </div>
+            <div id="kayit-filtresi" class="cip-grubu" role="group" aria-label="Kayıt türüne göre filtrele">
+              <button class="cip secili" type="button" data-tip="hepsi" aria-pressed="true">Tümü</button>
+              <button class="cip" type="button" data-tip="asi" aria-pressed="false">Aşı</button>
+              <button class="cip" type="button" data-tip="parazit" aria-pressed="false">Parazit</button>
+              <button class="cip" type="button" data-tip="ilac" aria-pressed="false">İlaç</button>
+              <button class="cip" type="button" data-tip="ziyaret" aria-pressed="false">Muayene</button>
+              <button class="cip" type="button" data-tip="tartim" aria-pressed="false">Tartım</button>
+            </div>
+          </div>
+          <p id="kayit-sonuc-sayisi" class="sonuc-sayisi" aria-live="polite"></p>
+          <div id="kayit-listesi" class="kayit-listesi"></div>
+        </section>
+
+        <!-- Yeni kayıt formu -->
+        <section id="sekme-ekle" class="sekme-paneli" aria-labelledby="ekle-baslik" hidden>
+          <header class="sekme-paneli__ust">
+            <h2 id="ekle-baslik">Yeni kayıt</h2>
+          </header>
+          <form id="kayit-formu" class="form form-kutusu" novalidate>
+            <div class="form-izgara">
+              <div class="alan">
+                <label class="alan__etiket" for="kayit-tip">Kayıt türü <span class="alan__zorunlu">(zorunlu)</span></label>
+                <select class="alan__girdi" id="kayit-tip" name="tip" required aria-describedby="kayit-tip-hata">
+                  <option value="">Seçin</option>
+                  <option value="asi">Aşı</option>
+                  <option value="parazit">Parazit uygulaması</option>
+                  <option value="ilac">İlaç</option>
+                  <option value="ziyaret">Muayene</option>
+                  <option value="tartim">Tartım</option>
+                </select>
+                <p class="alan__hata" id="kayit-tip-hata" aria-live="polite"></p>
+              </div>
+
+              <div class="alan">
+                <label class="alan__etiket" for="kayit-baslik">Uygulama adı <span class="alan__zorunlu">(zorunlu)</span></label>
+                <input class="alan__girdi" id="kayit-baslik" name="baslik" type="text" required minlength="2" maxlength="60" list="baslik-onerileri" autocomplete="off" aria-describedby="kayit-baslik-hata">
+                <datalist id="baslik-onerileri"></datalist>
+                <p class="alan__hata" id="kayit-baslik-hata" aria-live="polite"></p>
+              </div>
+
+              <div class="alan">
+                <label class="alan__etiket" for="kayit-tarih">Uygulama tarihi <span class="alan__zorunlu">(zorunlu)</span></label>
+                <input class="alan__girdi" id="kayit-tarih" name="tarih" type="date" required data-max-mesaji="Uygulama tarihi bugünden sonra olamaz." aria-describedby="kayit-tarih-hata">
+                <p class="alan__hata" id="kayit-tarih-hata" aria-live="polite"></p>
+              </div>
+
+              <div class="alan" id="kg-alani" hidden>
+                <label class="alan__etiket" for="kayit-kg">Kilo (kg) <span class="alan__zorunlu">(zorunlu)</span></label>
+                <input class="alan__girdi" id="kayit-kg" name="kg" type="number" inputmode="decimal" required min="0.1" max="150" step="0.01" aria-describedby="kayit-kg-hata">
+                <p class="alan__hata" id="kayit-kg-hata" aria-live="polite"></p>
+              </div>
+
+              <div class="alan" id="sonraki-alani">
+                <label class="alan__etiket" for="kayit-sonraki">Sonraki tarih</label>
+                <input class="alan__girdi" id="kayit-sonraki" name="sonrakiTarih" type="date" aria-describedby="kayit-sonraki-ipucu kayit-sonraki-hata">
+                <div class="hizli-sureler" role="group" aria-label="Sonraki tarihi hızlıca seç">
+                  <button class="cip cip--kucuk" type="button" data-sure-ay="1">+1 ay</button>
+                  <button class="cip cip--kucuk" type="button" data-sure-ay="3">+3 ay</button>
+                  <button class="cip cip--kucuk" type="button" data-sure-ay="12">+1 yıl</button>
+                </div>
+                <p class="alan__ipucu" id="kayit-sonraki-ipucu">Veterinerinizin söylediği bir sonraki doz veya kontrol tarihi. Hatırlatmalar bu tarihten oluşur.</p>
+                <p class="alan__hata" id="kayit-sonraki-hata" aria-live="polite"></p>
+              </div>
+
+              <div class="alan alan--genis">
+                <label class="alan__etiket" for="kayit-not">Not</label>
+                <textarea class="alan__girdi alan__girdi--kisa" id="kayit-not" name="not" maxlength="300" aria-describedby="kayit-not-hata"></textarea>
+                <p class="alan__hata" id="kayit-not-hata" aria-live="polite"></p>
+              </div>
+            </div>
+            <div class="dugme-grubu">
+              <button class="dugme dugme--birincil" type="submit">Kaydı ekle</button>
+              <button class="dugme dugme--ikincil" type="reset">Temizle</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Yedekleme ve veri yönetimi -->
+        <section id="sekme-yedek" class="sekme-paneli" aria-labelledby="yedek-baslik" hidden>
+          <header class="sekme-paneli__ust">
+            <h2 id="yedek-baslik">Yedekle ve geri yükle</h2>
+          </header>
+          <div class="yedek-izgara">
+            <article class="yedek-karti">
+              <h3>Yedek indir</h3>
+              <p>Kayıtlarınız yalnızca bu tarayıcıda durur. Telefon değiştirdiğinizde veya tarayıcı verilerini sildiğinizde kaybolmaması için ara sıra yedek alın.</p>
+              <button id="yedek-indir" class="dugme dugme--birincil" type="button">Yedeği indir (.json)</button>
+            </article>
+            <article class="yedek-karti">
+              <h3>Yedekten geri yükle</h3>
+              <p>Daha önce indirdiğiniz Patikarne yedek dosyasını seçin. Bu cihazdaki mevcut kayıtların yerini alır.</p>
+              <label class="dugme dugme--ikincil" for="yedek-dosyasi">Dosya seç</label>
+              <input id="yedek-dosyasi" class="gorsel-gizli" type="file" accept=".json,application/json" data-yedek-yukle>
+            </article>
+          </div>
+          <div class="tehlike-alani">
+            <h3>Verileri kaldır</h3>
+            <div class="dugme-grubu">
+              <button id="ornekleri-kaldir" class="dugme dugme--ikincil" type="button">Örnek verileri kaldır</button>
+              <button id="hepsini-sil" class="dugme dugme--sade tehlike-metni" type="button">Bu cihazdaki bütün kayıtları sil</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Hayvan ekleme / düzenleme penceresi -->
+    <dialog id="hayvan-penceresi" class="pencere" aria-labelledby="hayvan-penceresi-baslik">
+      <form id="hayvan-formu" class="pencere__ic form" novalidate>
+        <header class="pencere__ust">
+          <h2 id="hayvan-penceresi-baslik" class="pencere__baslik">Yeni hayvan</h2>
+          <button class="menu-dugmesi pencere__kapat" type="button" data-pencere-kapat>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            <span class="gorsel-gizli">Pencereyi kapat</span>
+          </button>
+        </header>
+
+        <div class="form-izgara">
+          <div class="alan">
+            <label class="alan__etiket" for="hayvan-ad">Adı <span class="alan__zorunlu">(zorunlu)</span></label>
+            <input class="alan__girdi" id="hayvan-ad" name="ad" type="text" required minlength="2" maxlength="30" autocomplete="off" aria-describedby="hayvan-ad-hata">
+            <p class="alan__hata" id="hayvan-ad-hata" aria-live="polite"></p>
+          </div>
+
+          <fieldset class="alan secim-grubu">
+            <legend class="alan__etiket">Türü <span class="alan__zorunlu">(zorunlu)</span></legend>
+            <div class="secim-grubu__secenekler">
+              <label class="secim"><input type="radio" name="tur" value="kedi" required aria-describedby="tur-hata"> Kedi</label>
+              <label class="secim"><input type="radio" name="tur" value="kopek" required aria-describedby="tur-hata"> Köpek</label>
+            </div>
+            <p class="alan__hata" id="tur-hata" aria-live="polite"></p>
+          </fieldset>
+
+          <div class="alan">
+            <label class="alan__etiket" for="hayvan-irk">Irkı</label>
+            <input class="alan__girdi" id="hayvan-irk" name="irk" type="text" maxlength="40" list="irk-onerileri" autocomplete="off" placeholder="Ör. Van kedisi, Melez" aria-describedby="hayvan-irk-hata">
+            <datalist id="irk-onerileri"></datalist>
+            <p class="alan__hata" id="hayvan-irk-hata" aria-live="polite"></p>
+          </div>
+
+          <div class="alan">
+            <label class="alan__etiket" for="hayvan-dogum">Doğum tarihi</label>
+            <input class="alan__girdi" id="hayvan-dogum" name="dogumTarihi" type="date" min="1990-01-01" data-max-mesaji="Doğum tarihi bugünden sonra olamaz." aria-describedby="hayvan-dogum-hata">
+            <p class="alan__hata" id="hayvan-dogum-hata" aria-live="polite"></p>
+          </div>
+
+          <div class="alan">
+            <label class="alan__etiket" for="hayvan-cinsiyet">Cinsiyeti</label>
+            <select class="alan__girdi" id="hayvan-cinsiyet" name="cinsiyet">
+              <option value="">Belirtilmedi</option>
+              <option value="disi">Dişi</option>
+              <option value="erkek">Erkek</option>
+            </select>
+          </div>
+
+          <div class="alan">
+            <label class="alan__etiket" for="hayvan-mikrocip">Mikroçip numarası</label>
+            <input class="alan__girdi" id="hayvan-mikrocip" name="mikrocip" type="text" inputmode="numeric" pattern="\d{15}" maxlength="15" autocomplete="off" data-desen-mesaji="Mikroçip numarası 15 rakamdan oluşur." aria-describedby="hayvan-mikrocip-hata">
+            <p class="alan__hata" id="hayvan-mikrocip-hata" aria-live="polite"></p>
+          </div>
+
+          <div class="alan alan--genis">
+            <label class="alan__etiket" for="hayvan-alerji">Alerjiler veya sürekli kullanılan ilaçlar</label>
+            <input class="alan__girdi" id="hayvan-alerji" name="alerjiler" type="text" maxlength="120" autocomplete="off" aria-describedby="hayvan-alerji-hata">
+            <p class="alan__hata" id="hayvan-alerji-hata" aria-live="polite"></p>
+          </div>
+
+          <div class="alan alan--genis">
+            <span class="alan__etiket">Fotoğraf</span>
+            <div class="foto-secici">
+              <div id="foto-onizleme" class="foto-secici__onizleme"></div>
+              <div class="foto-secici__dugmeler">
+                <label class="dugme dugme--ikincil" for="hayvan-foto">Fotoğraf seç</label>
+                <input id="hayvan-foto" class="gorsel-gizli" type="file" accept="image/*" aria-describedby="hayvan-foto-hata">
+                <button id="foto-kaldir" class="dugme dugme--sade" type="button" hidden>Fotoğrafı kaldır</button>
+                <p class="alan__ipucu">İsteğe bağlı. Fotoğraf küçültülerek yalnızca bu cihazda saklanır, paylaşım bağlantılarına eklenmez.</p>
+              </div>
+            </div>
+            <p class="alan__hata" id="hayvan-foto-hata" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="dugme-grubu">
+          <button class="dugme dugme--birincil" type="submit">Kaydet</button>
+          <button class="dugme dugme--ikincil" type="button" data-pencere-kapat>Vazgeç</button>
+        </div>
+      </form>
+    </dialog>
   </main>
 
   <footer class="alt-bant">

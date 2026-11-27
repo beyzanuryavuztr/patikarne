@@ -1,0 +1,884 @@
+/* sahip.js
+   Hayvan sahibi paneli (sahip.html):
+   1. Veriler ve yardımcılar: hayvanlar ve kayıtlar localStorage'da tutulur.
+   2. Ekranı çizme: hayvan seçici, hayvan kartı, yaklaşan tarihler, karne listesi.
+   3. Sekmeler
+   4. Kayıt ekleme formu
+   5. Hayvan ekleme / düzenleme penceresi (fotoğraf küçültme dahil)
+   6. Örnek veriler, yedekleme ve silme
+   Ekrana yazılan her kullanıcı girdisi textContent ile yazılır. */
+
+
+/* ---------- 1. Veriler ve yardımcılar ---------- */
+
+const TUR_AD = { kedi: "Kedi", kopek: "Köpek" };
+const CINSIYET_AD = { disi: "Dişi", erkek: "Erkek" };
+
+// Her kayıt türünün görünen adı ve "Uygulama adı" alanı için öneriler
+const TIP_BILGILERI = {
+  asi: { ad: "Aşı", oneriler: ["Kuduz aşısı", "Karma aşı (DHPPi/L)", "Karma aşı (FVRCP)", "Lösemi aşısı (FeLV)", "Bordetella aşısı", "Lyme aşısı"] },
+  parazit: { ad: "Parazit", oneriler: ["İç parazit uygulaması", "Dış parazit uygulaması", "İç ve dış parazit uygulaması"] },
+  ilac: { ad: "İlaç", oneriler: ["Antibiyotik tedavisi", "Göz damlası", "Kulak damlası", "Cilt tedavisi"] },
+  ziyaret: { ad: "Muayene", oneriler: ["Genel muayene", "Kontrol muayenesi", "Diş kontrolü", "Kan tahlili", "Kısırlaştırma operasyonu"] },
+  tartim: { ad: "Tartım", oneriler: ["Tartım"] }
+};
+
+// Depodan okunan veri de temizlenir (elle bozulmuş kayıtlar ekranı bozmasın)
+let hayvanlar = depoOku("hayvanlar", []).map(hayvanTemizle).filter(Boolean);
+let kayitlar = depoOku("kayitlar", []).map(kayitTemizle).filter(Boolean);
+let seciliHayvanId = depoOku("seciliHayvan", null);
+
+let duzenlenenHayvanId = null; // null ise pencere yeni hayvan eklemek için açılmıştır
+let secilenFoto = null;        // pencerede seçilen fotoğrafın küçültülmüş hâli
+const karneFiltresi = { arama: "", tip: "hepsi" };
+
+// Değişiklikleri kaydeder. Hafıza doluysa false döner ve kullanıcıyı uyarır.
+function verileriKaydet() {
+  const basariliMi = depoYaz("hayvanlar", hayvanlar) && depoYaz("kayitlar", kayitlar);
+  if (!basariliMi) {
+    bildirimGoster("Kaydedilemedi: tarayıcı hafızası dolu. Fotoğrafı kaldırmayı ya da yedek alıp eski kayıtları silmeyi deneyin.", "hata");
+  }
+  return basariliMi;
+}
+
+function seciliHayvan() {
+  return hayvanlar.find(function (hayvan) {
+    return hayvan.id === seciliHayvanId;
+  });
+}
+
+function hayvaninKayitlari(hayvanId) {
+  return kayitlar.filter(function (kayit) {
+    return kayit.hayvanId === hayvanId;
+  });
+}
+
+// Yeniden eskiye sıralama için karşılaştırma ("YYYY-AA-GG" metinleri alfabetik sıralanabilir)
+function yenidenEskiye(a, b) {
+  return b.tarih.localeCompare(a.tarih);
+}
+
+function sonKilo(hayvanId) {
+  const tartimlar = hayvaninKayitlari(hayvanId).filter(function (kayit) {
+    return kayit.tip === "tartim" && kayit.kg !== null;
+  });
+  tartimlar.sort(yenidenEskiye);
+  return tartimlar.length > 0 ? tartimlar[0].kg : null;
+}
+
+// Doğum tarihinden "8 aylık" veya "3 yaş" metni üretir
+function yasMetni(dogumTarihi) {
+  const dogum = tarihAyristir(dogumTarihi);
+  if (!dogum) {
+    return "";
+  }
+  const bugun = new Date();
+  let ay = (bugun.getFullYear() - dogum.getFullYear()) * 12 + (bugun.getMonth() - dogum.getMonth());
+  if (bugun.getDate() < dogum.getDate()) {
+    ay = ay - 1;
+  }
+  if (ay < 1) {
+    return "1 aylıktan küçük";
+  }
+  if (ay < 12) {
+    return ay + " aylık";
+  }
+  return Math.floor(ay / 12) + " yaş";
+}
+
+// Sonraki tarihin durumunu rozet metni ve rengi olarak verir
+function sonrakiDurumu(tarih) {
+  const kalanGun = gunFarki(tarih);
+  if (kalanGun < 0) {
+    return { metin: Math.abs(kalanGun) + " gün gecikti", sinif: "yuksek" };
+  }
+  if (kalanGun === 0) {
+    return { metin: "Bugün", sinif: "orta" };
+  }
+  if (kalanGun <= 7) {
+    return { metin: kalanGun + " gün sonra", sinif: "orta" };
+  }
+  return { metin: kalanGun + " gün sonra", sinif: "dusuk" };
+}
+
+function kiloMetni(kg) {
+  return kg.toLocaleString("tr-TR") + " kg";
+}
+
+// Boş durum kutusu oluşturur; isteğe bağlı olarak bir düğme ekler
+function bosDurumOlustur(baslik, aciklama, dugmeMetni, dugmeSekmesi) {
+  const kutu = ogeOlustur("div", "bos-durum");
+  kutu.appendChild(ogeOlustur("p", "bos-durum__baslik", baslik));
+  kutu.appendChild(ogeOlustur("p", null, aciklama));
+  if (dugmeMetni) {
+    const dugme = ogeOlustur("button", "dugme dugme--ikincil", dugmeMetni);
+    dugme.type = "button";
+    dugme.dataset.sekmeyeGit = dugmeSekmesi;
+    kutu.appendChild(dugme);
+  }
+  return kutu;
+}
+
+
+/* ---------- 2. Ekranı çizme ---------- */
+
+function ekraniGuncelle() {
+  const hayvanVarMi = hayvanlar.length > 0;
+  document.getElementById("bos-panel").hidden = hayvanVarMi;
+  document.getElementById("dolu-panel").hidden = !hayvanVarMi;
+  document.getElementById("hayvan-secici").hidden = !hayvanVarMi;
+  document.getElementById("ornekleri-kaldir").hidden = !hayvanlar.some(function (hayvan) {
+    return hayvan.demo;
+  });
+
+  if (!hayvanVarMi) {
+    return;
+  }
+  // Seçili hayvan silinmişse ilk hayvanı seç
+  if (!seciliHayvan()) {
+    seciliHayvanId = hayvanlar[0].id;
+    depoYaz("seciliHayvan", seciliHayvanId);
+  }
+  hayvanCipleriniCiz();
+  hayvanKartiniCiz();
+  yaklasanlariCiz();
+  karneyiCiz();
+}
+
+function hayvanCipleriniCiz() {
+  const kapsayici = document.getElementById("hayvan-cipleri");
+  const cipler = hayvanlar.map(function (hayvan) {
+    const cip = ogeOlustur("button", "cip", hayvan.ad);
+    cip.type = "button";
+    cip.dataset.hayvanId = hayvan.id;
+    const seciliMi = hayvan.id === seciliHayvanId;
+    cip.classList.toggle("secili", seciliMi);
+    cip.setAttribute("aria-pressed", String(seciliMi));
+    return cip;
+  });
+  kapsayici.replaceChildren(...cipler);
+}
+
+function hayvanKartiniCiz() {
+  const hayvan = seciliHayvan();
+
+  // Fotoğraf varsa fotoğraf, yoksa adın baş harfi
+  const gorselAlani = document.getElementById("hayvan-gorseli");
+  if (hayvan.foto) {
+    const resim = ogeOlustur("img", "hayvan-paneli__foto");
+    resim.src = hayvan.foto;
+    resim.alt = hayvan.ad + " adlı " + (hayvan.tur === "kedi" ? "kedinin" : "köpeğin") + " fotoğrafı";
+    gorselAlani.replaceChildren(resim);
+  } else {
+    const monogram = ogeOlustur("span", "hayvan-paneli__monogram", hayvan.ad.charAt(0).toLocaleUpperCase("tr"));
+    monogram.setAttribute("aria-hidden", "true");
+    gorselAlani.replaceChildren(monogram);
+  }
+
+  document.getElementById("hayvan-adi").textContent = hayvan.ad;
+  const ozetParcalari = [TUR_AD[hayvan.tur], hayvan.irk, yasMetni(hayvan.dogumTarihi)].filter(Boolean);
+  document.getElementById("hayvan-ozet").textContent = ozetParcalari.join(" · ");
+
+  // Bilgi listesi: yalnızca dolu alanlar gösterilir
+  const kilo = sonKilo(hayvan.id);
+  const satirlar = [
+    ["Son kilo", kilo !== null ? kiloMetni(kilo) : "Henüz tartım yok"],
+    ["Doğum tarihi", tarihGoster(hayvan.dogumTarihi)],
+    ["Cinsiyet", CINSIYET_AD[hayvan.cinsiyet] || ""],
+    ["Mikroçip", hayvan.mikrocip],
+    ["Alerji / sürekli ilaç", hayvan.alerjiler]
+  ];
+  const tanimlar = [];
+  satirlar.forEach(function (satir) {
+    if (satir[1]) {
+      tanimlar.push(ogeOlustur("dt", null, satir[0]));
+      tanimlar.push(ogeOlustur("dd", null, satir[1]));
+    }
+  });
+  if (hayvan.demo) {
+    tanimlar.push(ogeOlustur("dt", null, "Kaynak"));
+    const dd = ogeOlustur("dd");
+    dd.appendChild(ogeOlustur("span", "rozet", "Örnek veri"));
+    tanimlar.push(dd);
+  }
+  document.getElementById("hayvan-bilgileri").replaceChildren(...tanimlar);
+}
+
+// Yaklaşan tarihler: aynı uygulamanın yalnızca EN SON kaydına bakılır.
+// (Geçen yılki kuduz aşısının "sonraki tarihi" bu yıl yapıldıysa artık gösterilmez.)
+function yaklasanKayitlar(hayvanId) {
+  const enSonKayitlar = {};
+  hayvaninKayitlari(hayvanId).forEach(function (kayit) {
+    const anahtar = kayit.tip + ":" + aramaMetni(kayit.baslik);
+    const mevcut = enSonKayitlar[anahtar];
+    if (!mevcut || kayit.tarih > mevcut.tarih) {
+      enSonKayitlar[anahtar] = kayit;
+    }
+  });
+  const yaklasanlar = Object.values(enSonKayitlar).filter(function (kayit) {
+    return kayit.sonrakiTarih !== null;
+  });
+  yaklasanlar.sort(function (a, b) {
+    return a.sonrakiTarih.localeCompare(b.sonrakiTarih);
+  });
+  return yaklasanlar;
+}
+
+function yaklasanOgesiOlustur(hayvan, kayit) {
+  const oge = ogeOlustur("article", "yaklasan");
+
+  // Takvim yaprağı görünümlü tarih bloğu
+  const tarih = tarihAyristir(kayit.sonrakiTarih);
+  const tarihBlogu = ogeOlustur("div", "tarih-blogu");
+  tarihBlogu.setAttribute("aria-hidden", "true");
+  tarihBlogu.appendChild(ogeOlustur("span", "tarih-blogu__gun", String(tarih.getDate())));
+  tarihBlogu.appendChild(ogeOlustur("span", "tarih-blogu__ay", tarih.toLocaleDateString("tr-TR", { month: "short" })));
+  oge.appendChild(tarihBlogu);
+
+  const govde = ogeOlustur("div", "yaklasan__govde");
+  govde.appendChild(ogeOlustur("h3", "yaklasan__baslik", kayit.baslik));
+  const durum = sonrakiDurumu(kayit.sonrakiTarih);
+  const bilgi = ogeOlustur("p", "yaklasan__bilgi", TIP_BILGILERI[kayit.tip].ad + " · " + tarihGoster(kayit.sonrakiTarih) + " ");
+  bilgi.appendChild(ogeOlustur("span", "rozet rozet--" + durum.sinif, durum.metin));
+  govde.appendChild(bilgi);
+  oge.appendChild(govde);
+
+  if (gunFarki(kayit.sonrakiTarih) >= 0) {
+    const takvimLinki = ogeOlustur("a", "ok-linki yaklasan__link", "Takvime ekle");
+    takvimLinki.href = googleTakvimLinki(
+      hayvan.ad + " — " + kayit.baslik,
+      kayit.sonrakiTarih,
+      "Patikarne hatırlatması. Kesin bilgi için veterinerinize danışın."
+    );
+    takvimLinki.target = "_blank";
+    takvimLinki.rel = "noopener";
+    takvimLinki.setAttribute("aria-label", kayit.baslik + " tarihini Google Takvim'e ekle (yeni sekmede açılır)");
+    oge.appendChild(takvimLinki);
+  } else {
+    oge.appendChild(ogeOlustur("p", "yaklasan__uyari", "Tarih geçti; veterinerinizle görüşün."));
+  }
+  return oge;
+}
+
+function yaklasanlariCiz() {
+  const hayvan = seciliHayvan();
+  const liste = document.getElementById("yaklasan-listesi");
+  const yaklasanlar = yaklasanKayitlar(hayvan.id);
+
+  if (yaklasanlar.length === 0) {
+    liste.replaceChildren(bosDurumOlustur(
+      "Yaklaşan bir tarih yok",
+      "Kayıt eklerken \"Sonraki tarih\" alanını doldurduğunuzda bir sonraki doz veya kontrol burada görünür.",
+      "Kayıt ekle", "ekle"
+    ));
+    return;
+  }
+  const ogeler = yaklasanlar.map(function (kayit) {
+    return yaklasanOgesiOlustur(hayvan, kayit);
+  });
+  liste.replaceChildren(...ogeler);
+}
+
+function kayitEslesiyorMu(kayit) {
+  if (karneFiltresi.tip !== "hepsi" && kayit.tip !== karneFiltresi.tip) {
+    return false;
+  }
+  const aranacakMetin = aramaMetni(kayit.baslik + " " + kayit.not + " " + TIP_BILGILERI[kayit.tip].ad);
+  return aranacakMetin.indexOf(karneFiltresi.arama) !== -1;
+}
+
+function kayitOgesiOlustur(kayit) {
+  const oge = ogeOlustur("article", "kayit kayit--" + kayit.tip);
+
+  oge.appendChild(ogeOlustur("p", "kayit__tarih", tarihGoster(kayit.tarih)));
+
+  const govde = ogeOlustur("div", "kayit__govde");
+  govde.appendChild(ogeOlustur("p", "kayit__tip", TIP_BILGILERI[kayit.tip].ad));
+  govde.appendChild(ogeOlustur("h3", "kayit__baslik", kayit.baslik));
+  if (kayit.kg !== null) {
+    govde.appendChild(ogeOlustur("p", "kayit__kilo", kiloMetni(kayit.kg)));
+  }
+  if (kayit.not) {
+    govde.appendChild(ogeOlustur("p", "kayit__not", kayit.not));
+  }
+  if (kayit.kaynak === "klinik") {
+    const kaynakMetni = "Klinikten" + (kayit.klinikAdi ? " (" + kayit.klinikAdi + ")" : "") + " · doğrulanmadı";
+    govde.appendChild(ogeOlustur("span", "rozet", kaynakMetni));
+  }
+  oge.appendChild(govde);
+
+  const sonraki = ogeOlustur("div", "kayit__sonraki");
+  if (kayit.sonrakiTarih) {
+    sonraki.appendChild(ogeOlustur("span", "kayit__etiket", "Sonraki"));
+    sonraki.appendChild(ogeOlustur("span", null, tarihGoster(kayit.sonrakiTarih)));
+  }
+  oge.appendChild(sonraki);
+
+  const silDugmesi = ogeOlustur("button", "dugme dugme--sade kayit__sil", "Sil");
+  silDugmesi.type = "button";
+  silDugmesi.dataset.kayitId = kayit.id;
+  silDugmesi.setAttribute("aria-label", kayit.baslik + " kaydını sil");
+  oge.appendChild(silDugmesi);
+  return oge;
+}
+
+function karneyiCiz() {
+  const hayvan = seciliHayvan();
+  const liste = document.getElementById("kayit-listesi");
+  const sonucSayisi = document.getElementById("kayit-sonuc-sayisi");
+  const tumKayitlar = hayvaninKayitlari(hayvan.id);
+
+  if (tumKayitlar.length === 0) {
+    liste.replaceChildren(bosDurumOlustur(
+      "Henüz kayıt yok",
+      hayvan.ad + " için ilk aşı, parazit veya muayene kaydını ekleyin.",
+      "İlk kaydı ekle", "ekle"
+    ));
+    sonucSayisi.textContent = "";
+    return;
+  }
+
+  const eslesenler = tumKayitlar.filter(kayitEslesiyorMu).sort(yenidenEskiye);
+  if (eslesenler.length === 0) {
+    liste.replaceChildren(bosDurumOlustur("Eşleşen kayıt yok", "Arama metnini veya türü değiştirmeyi deneyin."));
+    sonucSayisi.textContent = "Sonuç yok.";
+    return;
+  }
+  liste.replaceChildren(...eslesenler.map(kayitOgesiOlustur));
+  sonucSayisi.textContent = tumKayitlar.length + " kayıttan " + eslesenler.length + " tanesi gösteriliyor.";
+}
+
+
+/* ---------- 3. Sekmeler ---------- */
+
+function sekmeyiAc(sekmeAdi) {
+  document.querySelectorAll(".sekme").forEach(function (dugme) {
+    const seciliMi = dugme.dataset.sekme === sekmeAdi;
+    dugme.classList.toggle("secili", seciliMi);
+    dugme.setAttribute("aria-pressed", String(seciliMi));
+  });
+  document.querySelectorAll(".sekme-paneli").forEach(function (panel) {
+    panel.hidden = panel.id !== "sekme-" + sekmeAdi;
+  });
+}
+
+// Sekme düğmeleri ve sayfadaki "Kayıt ekle" gibi kısayol düğmeleri
+document.getElementById("dolu-panel").addEventListener("click", function (olay) {
+  const sekmeDugmesi = olay.target.closest("[data-sekme]");
+  const kisayol = olay.target.closest("[data-sekmeye-git]");
+  if (sekmeDugmesi) {
+    sekmeyiAc(sekmeDugmesi.dataset.sekme);
+  } else if (kisayol) {
+    sekmeyiAc(kisayol.dataset.sekmeyeGit);
+    if (kisayol.dataset.sekmeyeGit === "ekle") {
+      document.getElementById("kayit-tip").focus();
+    }
+  }
+});
+
+
+/* ---------- 4. Kayıt ekleme formu ---------- */
+
+const kayitFormu = document.getElementById("kayit-formu");
+const tipSecimi = document.getElementById("kayit-tip");
+const baslikAlani = document.getElementById("kayit-baslik");
+const tarihAlani = document.getElementById("kayit-tarih");
+const sonrakiAlani = document.getElementById("kayit-sonraki");
+
+// Kayıt türüne göre önerileri ve görünen alanları ayarlar
+function tipeGoreFormuAyarla() {
+  const tip = tipSecimi.value;
+  const tartimMi = tip === "tartim";
+  document.getElementById("kg-alani").hidden = !tartimMi;
+  document.getElementById("sonraki-alani").hidden = tartimMi;
+
+  const oneriler = tip ? TIP_BILGILERI[tip].oneriler : [];
+  const secenekler = oneriler.map(function (oneri) {
+    const secenek = document.createElement("option");
+    secenek.value = oneri;
+    return secenek;
+  });
+  document.getElementById("baslik-onerileri").replaceChildren(...secenekler);
+
+  if (tartimMi && baslikAlani.value.trim() === "") {
+    baslikAlani.value = "Tartım";
+  } else if (!tartimMi && baslikAlani.value === "Tartım") {
+    baslikAlani.value = "";
+  }
+}
+
+function kayitFormunuHazirla() {
+  tarihAlani.max = bugunMetni();
+  tarihAlani.value = bugunMetni();
+  tipeGoreFormuAyarla();
+}
+
+// Sonraki tarih alanına özel kural: uygulama tarihinden sonra olmalı
+function sonrakiTarihHatasiGoster(mesaj) {
+  document.getElementById("kayit-sonraki-hata").textContent = mesaj;
+  sonrakiAlani.closest(".alan").classList.add("alan--hatali");
+  sonrakiAlani.setAttribute("aria-invalid", "true");
+}
+
+function kayitFormunuGonder(olay) {
+  olay.preventDefault();
+
+  let ilkHataliAlan = formuDogrula(kayitFormu);
+  const tartimMi = tipSecimi.value === "tartim";
+  const sonrakiTarih = tartimMi ? "" : sonrakiAlani.value;
+
+  if (sonrakiTarih !== "" && tarihAlani.value !== "" && sonrakiTarih <= tarihAlani.value) {
+    sonrakiTarihHatasiGoster("Sonraki tarih, uygulama tarihinden sonra olmalı.");
+    if (ilkHataliAlan === null) {
+      ilkHataliAlan = sonrakiAlani;
+    }
+  }
+  if (ilkHataliAlan !== null) {
+    ilkHataliAlan.focus();
+    bildirimGoster("Lütfen işaretli alanları düzeltin.", "hata");
+    return;
+  }
+
+  const yeniKayit = kayitTemizle({
+    id: kimlikUret(),
+    hayvanId: seciliHayvanId,
+    tip: tipSecimi.value,
+    baslik: baslikAlani.value,
+    tarih: tarihAlani.value,
+    sonrakiTarih: sonrakiTarih,
+    kg: tartimMi ? document.getElementById("kayit-kg").value : null,
+    not: document.getElementById("kayit-not").value,
+    kaynak: "sahip"
+  });
+
+  kayitlar.push(yeniKayit);
+  if (!verileriKaydet()) {
+    kayitlar.pop(); // Kaydedilemediyse ekrandaki listeye de eklenmesin
+    return;
+  }
+  kayitFormu.reset();
+  formHatalariniTemizle(kayitFormu);
+  kayitFormunuHazirla();
+  ekraniGuncelle();
+  sekmeyiAc("karne");
+  bildirimGoster(yeniKayit.baslik + " kaydı eklendi.");
+}
+
+kayitFormu.addEventListener("submit", kayitFormunuGonder);
+tipSecimi.addEventListener("change", tipeGoreFormuAyarla);
+
+// "Temizle" düğmesi: tarayıcı formu sıfırladıktan sonra varsayılanları geri koy
+kayitFormu.addEventListener("reset", function () {
+  setTimeout(function () {
+    formHatalariniTemizle(kayitFormu);
+    kayitFormunuHazirla();
+  }, 0);
+});
+
+// +1 ay / +3 ay / +1 yıl düğmeleri: uygulama tarihine göre sonraki tarihi doldurur
+document.querySelector(".hizli-sureler").addEventListener("click", function (olay) {
+  const dugme = olay.target.closest("[data-sure-ay]");
+  if (!dugme) {
+    return;
+  }
+  const baslangic = tarihAyristir(tarihAlani.value) ? tarihAlani.value : bugunMetni();
+  sonrakiAlani.value = ayEkle(baslangic, Number(dugme.dataset.sureAy));
+  alaniDogrula(sonrakiAlani);
+});
+
+// Karne arama ve tür filtresi
+document.getElementById("kayit-arama").addEventListener("input", function (olay) {
+  karneFiltresi.arama = aramaMetni(olay.target.value);
+  karneyiCiz();
+});
+
+document.getElementById("kayit-filtresi").addEventListener("click", function (olay) {
+  const cip = olay.target.closest(".cip");
+  if (!cip) {
+    return;
+  }
+  karneFiltresi.tip = cip.dataset.tip;
+  this.querySelectorAll(".cip").forEach(function (digerCip) {
+    const seciliMi = digerCip === cip;
+    digerCip.classList.toggle("secili", seciliMi);
+    digerCip.setAttribute("aria-pressed", String(seciliMi));
+  });
+  karneyiCiz();
+});
+
+// Kayıt silme (liste dinamik olduğu için tek dinleyici kapsayıcıya eklenir)
+document.getElementById("kayit-listesi").addEventListener("click", function (olay) {
+  const silDugmesi = olay.target.closest(".kayit__sil");
+  if (!silDugmesi) {
+    return;
+  }
+  const kayit = kayitlar.find(function (k) {
+    return k.id === silDugmesi.dataset.kayitId;
+  });
+  if (!kayit || !window.confirm("\"" + kayit.baslik + "\" kaydı silinsin mi?")) {
+    return;
+  }
+  kayitlar = kayitlar.filter(function (k) {
+    return k.id !== kayit.id;
+  });
+  verileriKaydet();
+  ekraniGuncelle();
+  bildirimGoster("Kayıt silindi.");
+});
+
+
+/* ---------- 5. Hayvan ekleme / düzenleme penceresi ---------- */
+
+const hayvanPenceresi = document.getElementById("hayvan-penceresi");
+const hayvanFormu = document.getElementById("hayvan-formu");
+const fotoGirdisi = document.getElementById("hayvan-foto");
+
+function fotoOnizlemesiniGuncelle() {
+  const onizleme = document.getElementById("foto-onizleme");
+  if (secilenFoto) {
+    const resim = ogeOlustur("img");
+    resim.src = secilenFoto;
+    resim.alt = "Seçilen fotoğrafın önizlemesi";
+    onizleme.replaceChildren(resim);
+  } else {
+    const bos = ogeOlustur("span", null, "Fotoğraf yok");
+    onizleme.replaceChildren(bos);
+  }
+  document.getElementById("foto-kaldir").hidden = !secilenFoto;
+}
+
+function hayvanPenceresiniAc(hayvan) {
+  hayvanFormu.reset();
+  formHatalariniTemizle(hayvanFormu);
+  document.getElementById("hayvan-foto-hata").textContent = "";
+  document.getElementById("hayvan-dogum").max = bugunMetni();
+
+  if (hayvan) {
+    duzenlenenHayvanId = hayvan.id;
+    document.getElementById("hayvan-penceresi-baslik").textContent = hayvan.ad + " · bilgileri düzenle";
+    const alanlar = hayvanFormu.elements;
+    alanlar.ad.value = hayvan.ad;
+    alanlar.tur.value = hayvan.tur;
+    alanlar.irk.value = hayvan.irk;
+    alanlar.dogumTarihi.value = hayvan.dogumTarihi || "";
+    alanlar.cinsiyet.value = hayvan.cinsiyet;
+    alanlar.mikrocip.value = hayvan.mikrocip;
+    alanlar.alerjiler.value = hayvan.alerjiler;
+    secilenFoto = hayvan.foto;
+  } else {
+    duzenlenenHayvanId = null;
+    document.getElementById("hayvan-penceresi-baslik").textContent = "Yeni hayvan";
+    secilenFoto = null;
+  }
+  fotoOnizlemesiniGuncelle();
+  hayvanPenceresi.showModal();
+  hayvanFormu.elements.ad.focus();
+}
+
+// Fotoğrafı en uzun kenarı 480 piksel olacak şekilde küçültüp JPEG veri adresine çevirir.
+// Telefon fotoğrafları birkaç MB olduğundan küçültmeden saklamak tarayıcı hafızasını doldurur.
+async function fotografiKucult(dosya) {
+  const resim = await createImageBitmap(dosya);
+  const enUzunKenar = 480;
+  const oran = Math.min(1, enUzunKenar / Math.max(resim.width, resim.height));
+  const tuval = document.createElement("canvas");
+  tuval.width = Math.round(resim.width * oran);
+  tuval.height = Math.round(resim.height * oran);
+  tuval.getContext("2d").drawImage(resim, 0, 0, tuval.width, tuval.height);
+  return tuval.toDataURL("image/jpeg", 0.8);
+}
+
+fotoGirdisi.addEventListener("change", async function () {
+  const dosya = fotoGirdisi.files[0];
+  const hataEtiketi = document.getElementById("hayvan-foto-hata");
+  hataEtiketi.textContent = "";
+  if (!dosya) {
+    return;
+  }
+  if (dosya.type.indexOf("image/") !== 0) {
+    hataEtiketi.textContent = "Lütfen bir fotoğraf dosyası seçin.";
+    return;
+  }
+  if (dosya.size > 20 * 1024 * 1024) {
+    hataEtiketi.textContent = "Fotoğraf 20 MB'tan büyük olamaz.";
+    return;
+  }
+  try {
+    secilenFoto = await fotografiKucult(dosya);
+    fotoOnizlemesiniGuncelle();
+  } catch (hata) {
+    hataEtiketi.textContent = "Bu fotoğraf açılamadı. Başka bir fotoğraf deneyin.";
+  }
+  fotoGirdisi.value = ""; // Aynı dosya tekrar seçilebilsin
+});
+
+document.getElementById("foto-kaldir").addEventListener("click", function () {
+  secilenFoto = null;
+  fotoOnizlemesiniGuncelle();
+});
+
+hayvanFormu.addEventListener("submit", function (olay) {
+  olay.preventDefault();
+  const ilkHataliAlan = formuDogrula(hayvanFormu);
+  if (ilkHataliAlan !== null) {
+    ilkHataliAlan.focus();
+    return;
+  }
+
+  const alanlar = hayvanFormu.elements;
+  const eskiHayvan = hayvanlar.find(function (h) {
+    return h.id === duzenlenenHayvanId;
+  });
+  const hayvan = hayvanTemizle({
+    id: duzenlenenHayvanId || kimlikUret(),
+    ad: alanlar.ad.value,
+    tur: alanlar.tur.value,
+    irk: alanlar.irk.value,
+    dogumTarihi: alanlar.dogumTarihi.value,
+    cinsiyet: alanlar.cinsiyet.value,
+    mikrocip: alanlar.mikrocip.value.trim(),
+    alerjiler: alanlar.alerjiler.value,
+    foto: secilenFoto,
+    demo: eskiHayvan ? eskiHayvan.demo : false
+  });
+
+  const oncekiListe = hayvanlar.slice();
+  if (eskiHayvan) {
+    hayvanlar = hayvanlar.map(function (h) {
+      return h.id === hayvan.id ? hayvan : h;
+    });
+  } else {
+    hayvanlar.push(hayvan);
+  }
+  if (!verileriKaydet()) {
+    hayvanlar = oncekiListe; // Kaydedilemediyse değişikliği geri al
+    return;
+  }
+  seciliHayvanId = hayvan.id;
+  depoYaz("seciliHayvan", seciliHayvanId);
+  hayvanPenceresi.close();
+  ekraniGuncelle();
+  bildirimGoster(eskiHayvan ? hayvan.ad + " güncellendi." : hayvan.ad + " eklendi.");
+});
+
+// Pencereyi kapatan düğmeler ve pencere dışına tıklama
+hayvanPenceresi.addEventListener("click", function (olay) {
+  if (olay.target === hayvanPenceresi || olay.target.closest("[data-pencere-kapat]")) {
+    hayvanPenceresi.close();
+  }
+});
+
+// "Hayvan ekle" düğmeleri (boş ekranda ve hayvan seçicide)
+document.querySelectorAll("[data-hayvan-ekle]").forEach(function (dugme) {
+  dugme.addEventListener("click", function () {
+    hayvanPenceresiniAc(null);
+  });
+});
+
+document.getElementById("hayvan-duzenle").addEventListener("click", function () {
+  hayvanPenceresiniAc(seciliHayvan());
+});
+
+document.getElementById("hayvan-sil").addEventListener("click", function () {
+  const hayvan = seciliHayvan();
+  const kayitSayisi = hayvaninKayitlari(hayvan.id).length;
+  const soru = hayvan.ad + " ve ona ait " + kayitSayisi + " kayıt bu cihazdan silinsin mi? Bu işlem geri alınamaz.";
+  if (!window.confirm(soru)) {
+    return;
+  }
+  hayvanlar = hayvanlar.filter(function (h) {
+    return h.id !== hayvan.id;
+  });
+  kayitlar = kayitlar.filter(function (k) {
+    return k.hayvanId !== hayvan.id;
+  });
+  verileriKaydet();
+  sekmeyiAc("ozet");
+  ekraniGuncelle();
+  bildirimGoster(hayvan.ad + " silindi.");
+});
+
+// Hayvan seçici çipleri
+document.getElementById("hayvan-cipleri").addEventListener("click", function (olay) {
+  const cip = olay.target.closest("[data-hayvan-id]");
+  if (!cip) {
+    return;
+  }
+  seciliHayvanId = cip.dataset.hayvanId;
+  depoYaz("seciliHayvan", seciliHayvanId);
+  ekraniGuncelle();
+});
+
+// Irk alanı için öneriler data/irklar.json dosyasından gelir.
+// Dosya okunamazsa alan yine çalışır, yalnızca öneri gösterilmez.
+async function irkOnerileriniYukle() {
+  try {
+    const yanit = await fetch("data/irklar.json");
+    if (!yanit.ok) {
+      throw new Error("Sunucu yanıtı: " + yanit.status);
+    }
+    const veri = await yanit.json();
+    const adlar = veri.irklar.map(function (irk) {
+      return irk.ad;
+    });
+    adlar.push("Melez");
+    const secenekler = adlar.map(function (ad) {
+      const secenek = document.createElement("option");
+      secenek.value = ad;
+      return secenek;
+    });
+    document.getElementById("irk-onerileri").replaceChildren(...secenekler);
+  } catch (hata) {
+    // Öneriler yalnızca kolaylık içindir; hata kullanıcıya gösterilmez
+  }
+}
+
+
+/* ---------- 6. Örnek veriler, yedekleme ve silme ---------- */
+
+function ornekVerileriYukle() {
+  const bugun = bugunMetni();
+  const maya = hayvanTemizle({ id: kimlikUret(), ad: "Maya", tur: "kopek", irk: "Shiba inu", dogumTarihi: gunEkle(bugun, -1150), cinsiyet: "disi", demo: true });
+  const pamuk = hayvanTemizle({ id: kimlikUret(), ad: "Pamuk", tur: "kedi", irk: "Van kedisi", dogumTarihi: gunEkle(bugun, -800), cinsiyet: "disi", alerjiler: "Tavuk proteinine hassasiyet", demo: true });
+
+  // gunOnce: kaç gün önce yapıldı, sonrakiGun: bugünden kaç gün sonra (null: yok)
+  function ornekKayit(hayvan, tip, baslik, gunOnce, sonrakiGun, kg, not) {
+    return kayitTemizle({
+      id: kimlikUret(), hayvanId: hayvan.id, tip: tip, baslik: baslik,
+      tarih: gunEkle(bugun, -gunOnce),
+      sonrakiTarih: sonrakiGun === null ? null : gunEkle(bugun, sonrakiGun),
+      kg: kg, not: not || "", kaynak: "sahip", demo: true
+    });
+  }
+
+  const ornekKayitlar = [
+    ornekKayit(maya, "asi", "Kuduz aşısı", 715, -350),
+    ornekKayit(maya, "asi", "Kuduz aşısı", 350, 15),
+    ornekKayit(maya, "asi", "Karma aşı (DHPPi/L)", 330, 35),
+    ornekKayit(maya, "parazit", "İç parazit uygulaması", 85, 5),
+    ornekKayit(maya, "parazit", "Dış parazit uygulaması", 25, 5),
+    ornekKayit(maya, "ziyaret", "Genel muayene", 120, 62, null, "Diş taşı başlangıcı; altı ay sonra diş kontrolü önerildi."),
+    ornekKayit(maya, "tartim", "Tartım", 200, null, 9.4),
+    ornekKayit(maya, "tartim", "Tartım", 85, null, 9.8),
+    ornekKayit(maya, "tartim", "Tartım", 10, null, 10.1),
+    ornekKayit(pamuk, "asi", "Karma aşı (FVRCP)", 368, -3),
+    ornekKayit(pamuk, "parazit", "İç parazit uygulaması", 60, 30),
+    ornekKayit(pamuk, "tartim", "Tartım", 60, null, 3.9)
+  ];
+
+  hayvanlar = hayvanlar.concat([maya, pamuk]);
+  kayitlar = kayitlar.concat(ornekKayitlar);
+  if (!verileriKaydet()) {
+    return;
+  }
+  seciliHayvanId = maya.id;
+  depoYaz("seciliHayvan", seciliHayvanId);
+  ekraniGuncelle();
+  bildirimGoster("Örnek veriler yüklendi: Maya ve Pamuk.");
+}
+
+function ornekVerileriKaldir() {
+  hayvanlar = hayvanlar.filter(function (hayvan) {
+    return !hayvan.demo;
+  });
+  kayitlar = kayitlar.filter(function (kayit) {
+    return !kayit.demo;
+  });
+  verileriKaydet();
+  ekraniGuncelle();
+  bildirimGoster("Örnek veriler kaldırıldı.");
+}
+
+function yedegiIndir() {
+  const yedek = {
+    uygulama: "patikarne",
+    surum: 1,
+    olusturma: bugunMetni(),
+    hayvanlar: hayvanlar,
+    kayitlar: kayitlar
+  };
+  dosyaIndir("patikarne-yedek-" + bugunMetni() + ".json", JSON.stringify(yedek, null, 2), "application/json");
+  bildirimGoster("Yedek dosyası indirildi.");
+}
+
+async function yedektenYukle(dosyaGirdisi) {
+  const dosya = dosyaGirdisi.files[0];
+  dosyaGirdisi.value = ""; // Aynı dosya tekrar seçilebilsin
+  if (!dosya) {
+    return;
+  }
+  if (dosya.size > 10 * 1024 * 1024) {
+    bildirimGoster("Dosya çok büyük; bu bir Patikarne yedeği değil gibi görünüyor.", "hata");
+    return;
+  }
+
+  let temizVeri = null;
+  try {
+    const metin = await dosya.text();
+    temizVeri = yedekVerisiniTemizle(JSON.parse(metin));
+  } catch (hata) {
+    temizVeri = null;
+  }
+  if (temizVeri === null || temizVeri.hayvanlar.length === 0) {
+    bildirimGoster("Dosya okunamadı: geçerli bir Patikarne yedeği seçin.", "hata");
+    return;
+  }
+
+  const soru = "Yedekte " + temizVeri.hayvanlar.length + " hayvan ve " + temizVeri.kayitlar.length +
+    " kayıt var. Bu cihazdaki mevcut kayıtların yerini alsın mı?";
+  if (hayvanlar.length > 0 && !window.confirm(soru)) {
+    return;
+  }
+  const oncekiHayvanlar = hayvanlar;
+  const oncekiKayitlar = kayitlar;
+  hayvanlar = temizVeri.hayvanlar;
+  kayitlar = temizVeri.kayitlar;
+  if (!verileriKaydet()) {
+    hayvanlar = oncekiHayvanlar;
+    kayitlar = oncekiKayitlar;
+    return;
+  }
+  seciliHayvanId = hayvanlar[0].id;
+  depoYaz("seciliHayvan", seciliHayvanId);
+  sekmeyiAc("ozet");
+  ekraniGuncelle();
+  bildirimGoster(hayvanlar.length + " hayvan ve " + kayitlar.length + " kayıt geri yüklendi.");
+}
+
+function tumVerileriSil() {
+  if (!window.confirm("Bu cihazdaki bütün hayvanlar ve kayıtlar silinsin mi? Yedeğiniz yoksa bu işlem geri alınamaz.")) {
+    return;
+  }
+  hayvanlar = [];
+  kayitlar = [];
+  verileriKaydet();
+  depoSil("seciliHayvan");
+  sekmeyiAc("ozet");
+  ekraniGuncelle();
+  bildirimGoster("Bütün kayıtlar silindi.");
+}
+
+document.getElementById("ornek-yukle").addEventListener("click", ornekVerileriYukle);
+document.getElementById("ornekleri-kaldir").addEventListener("click", ornekVerileriKaldir);
+document.getElementById("yedek-indir").addEventListener("click", yedegiIndir);
+document.getElementById("hepsini-sil").addEventListener("click", tumVerileriSil);
+document.querySelectorAll("[data-yedek-yukle]").forEach(function (girdi) {
+  girdi.addEventListener("change", function () {
+    yedektenYukle(girdi);
+  });
+});
+
+
+/* ---------- Başlat ---------- */
+
+// Sahip paneline doğrudan gelen kullanıcının rolü hatırlanır
+if (depoOku("rol", null) === null) {
+  depoYaz("rol", "sahip");
+  panelBaglantisiniAyarla();
+}
+
+canliDogrulamayiKur(kayitFormu);
+canliDogrulamayiKur(hayvanFormu);
+kayitFormunuHazirla();
+irkOnerileriniYukle();
+ekraniGuncelle();
