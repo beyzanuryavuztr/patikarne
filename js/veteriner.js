@@ -444,7 +444,8 @@ islemPenceresi.addEventListener("click", function (olay) {
 
 const klinikFormu = document.getElementById("klinik-formu");
 const renkGirdisi = document.getElementById("klinik-renk");
-const ACIK_ZEMIN = "#f6f3ee";
+const ACIK_ZEMIN = "#f6f8f7";
+const VARSAYILAN_RENK = "#14523f"; // Patikarne çam yeşili
 
 // Seçilen rengin açık zemindeki okunabilirliğini kullanıcıya gösterir
 function renkBilgisiniGuncelle() {
@@ -459,7 +460,7 @@ function klinikFormunuDoldur() {
   const klinik = klinikBilgisi();
   klinikFormu.elements.ad.value = klinik.ad || "";
   klinikFormu.elements.tel.value = klinik.tel || "";
-  renkGirdisi.value = klinik.renk || "#9a5530";
+  renkGirdisi.value = klinik.renk || VARSAYILAN_RENK;
   document.getElementById("ayar-uyari").hidden = Boolean(klinik.ad);
   renkBilgisiniGuncelle();
   basligiGuncelle();
@@ -508,7 +509,7 @@ klinikFormu.addEventListener("submit", function (olay) {
 });
 
 document.getElementById("renk-sifirla").addEventListener("click", function () {
-  renkGirdisi.value = "#9a5530";
+  renkGirdisi.value = VARSAYILAN_RENK;
   renkBilgisiniGuncelle();
   const klinik = klinikBilgisi();
   klinik.renk = "";

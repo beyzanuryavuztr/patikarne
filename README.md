@@ -23,7 +23,7 @@ Evcil hayvan sahipleri ile veteriner kliniklerini buluşturan iki panelli dijita
 ## Kullanılan dış kaynaklar
 
 - **Vikipedi REST API** (`/api/rest_v1/page/summary/`): anahtarsız; ırk açıklamaları ve görselleri. Metin CC BY-SA 4.0.
-- **Yazı tipleri:** Fraunces ve Instrument Sans (SIL Open Font License 1.1), `fonts/` klasöründen sunulur.
+- **Yazı tipleri:** Bricolage Grotesque ve Onest (SIL Open Font License 1.1), `fonts/` klasöründen sunulur.
 - **İkonlar:** Lucide (ISC lisansı), SVG olarak sayfalara eklenmiştir.
 - **Fotoğraflar:** Unsplash ve Pexels lisanslı; ayrıntılar `img/fotograflar/kaynaklar.md` dosyasında.
 - **Tehlikeli besinler verisi:** ASPCA, Pet Poison Helpline ve diğer kaynaklar; ayrıntılar `data/besinler.json` içinde.
