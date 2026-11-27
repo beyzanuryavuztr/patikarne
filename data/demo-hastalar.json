@@ -1,0 +1,679 @@
+{
+  "aciklama": "Demo verisidir. Tarihler bugüne göre hesaplanır: gunOnce = kaç gün önce yapıldı, sonrakiGun = kaç gün sonra tekrar gerekli.",
+  "hastalar": [
+    {
+      "id": "demo-h01",
+      "ad": "Pamuk",
+      "tur": "kedi",
+      "irk": "Van Kedisi",
+      "cinsiyet": "disi",
+      "yasAy": 26,
+      "kg": 4.2,
+      "sahipAd": "Elif K.",
+      "alerjiler": "",
+      "kayitlar": [
+        {
+          "id": "demo-k003",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 400,
+          "sonrakiGun": null,
+          "kg": 3.8,
+          "not": ""
+        },
+        {
+          "id": "demo-k001",
+          "tip": "asi",
+          "baslik": "Karma aşı (FVRCP)",
+          "gunOnce": 360,
+          "sonrakiGun": 5,
+          "not": ""
+        },
+        {
+          "id": "demo-k002",
+          "tip": "parazit",
+          "baslik": "İç parazit uygulaması",
+          "gunOnce": 85,
+          "sonrakiGun": 5,
+          "not": ""
+        },
+        {
+          "id": "demo-k004",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 85,
+          "sonrakiGun": null,
+          "kg": 4.1,
+          "not": ""
+        },
+        {
+          "id": "demo-k005",
+          "tip": "ziyaret",
+          "baslik": "Genel muayene",
+          "gunOnce": 20,
+          "sonrakiGun": null,
+          "not": "Rutin kontrol."
+        },
+        {
+          "id": "demo-k006",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 20,
+          "sonrakiGun": null,
+          "kg": 4.2,
+          "not": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-h02",
+      "ad": "Karamel",
+      "tur": "kopek",
+      "irk": "Golden Retriever",
+      "cinsiyet": "erkek",
+      "yasAy": 40,
+      "kg": 31.5,
+      "sahipAd": "Murat D.",
+      "alerjiler": "",
+      "kayitlar": [
+        {
+          "id": "demo-k007",
+          "tip": "asi",
+          "baslik": "Kuduz aşısı",
+          "gunOnce": 362,
+          "sonrakiGun": 3,
+          "not": ""
+        },
+        {
+          "id": "demo-k008",
+          "tip": "asi",
+          "baslik": "Karma aşı (DHPPi/L)",
+          "gunOnce": 362,
+          "sonrakiGun": 3,
+          "not": ""
+        },
+        {
+          "id": "demo-k010",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 362,
+          "sonrakiGun": null,
+          "kg": 30.2,
+          "not": ""
+        },
+        {
+          "id": "demo-k011",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 180,
+          "sonrakiGun": null,
+          "kg": 31.0,
+          "not": ""
+        },
+        {
+          "id": "demo-k009",
+          "tip": "parazit",
+          "baslik": "Dış parazit uygulaması",
+          "gunOnce": 28,
+          "sonrakiGun": 2,
+          "not": ""
+        },
+        {
+          "id": "demo-k012",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 28,
+          "sonrakiGun": null,
+          "kg": 31.5,
+          "not": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-h03",
+      "ad": "Duman",
+      "tur": "kedi",
+      "irk": "British Shorthair",
+      "cinsiyet": "erkek",
+      "yasAy": 54,
+      "kg": 5.6,
+      "sahipAd": "Zeynep A.",
+      "alerjiler": "",
+      "kayitlar": [
+        {
+          "id": "demo-k013",
+          "tip": "asi",
+          "baslik": "Lösemi aşısı (FeLV)",
+          "gunOnce": 358,
+          "sonrakiGun": 7,
+          "not": ""
+        },
+        {
+          "id": "demo-k014",
+          "tip": "ziyaret",
+          "baslik": "Genel muayene",
+          "gunOnce": 358,
+          "sonrakiGun": null,
+          "not": ""
+        },
+        {
+          "id": "demo-k015",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 358,
+          "sonrakiGun": null,
+          "kg": 5.9,
+          "not": ""
+        },
+        {
+          "id": "demo-k016",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 120,
+          "sonrakiGun": null,
+          "kg": 5.7,
+          "not": "Kilo takibi yapılıyor."
+        },
+        {
+          "id": "demo-k017",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 30,
+          "sonrakiGun": null,
+          "kg": 5.6,
+          "not": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-h04",
+      "ad": "Boncuk",
+      "tur": "kopek",
+      "irk": "Melez",
+      "cinsiyet": "disi",
+      "yasAy": 18,
+      "kg": 12.4,
+      "sahipAd": "Ayşe T.",
+      "alerjiler": "Tavuk proteinine hassasiyet",
+      "kayitlar": [
+        {
+          "id": "demo-k018",
+          "tip": "asi",
+          "baslik": "Kuduz aşısı",
+          "gunOnce": 200,
+          "sonrakiGun": 165,
+          "not": ""
+        },
+        {
+          "id": "demo-k020",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 200,
+          "sonrakiGun": null,
+          "kg": 11.0,
+          "not": ""
+        },
+        {
+          "id": "demo-k019",
+          "tip": "ziyaret",
+          "baslik": "Kısırlaştırma operasyonu",
+          "gunOnce": 9,
+          "sonrakiGun": 1,
+          "not": "Dikiş kontrolü için tekrar gelinecek."
+        },
+        {
+          "id": "demo-k021",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 9,
+          "sonrakiGun": null,
+          "kg": 12.4,
+          "not": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-h05",
+      "ad": "Fıstık",
+      "tur": "kopek",
+      "irk": "Pomeranian",
+      "cinsiyet": "erkek",
+      "yasAy": 30,
+      "kg": 2.8,
+      "sahipAd": "Can Y.",
+      "alerjiler": "",
+      "kayitlar": [
+        {
+          "id": "demo-k022",
+          "tip": "asi",
+          "baslik": "Bordetella (kennel öksürüğü) aşısı",
+          "gunOnce": 358,
+          "sonrakiGun": 0,
+          "not": ""
+        },
+        {
+          "id": "demo-k025",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 358,
+          "sonrakiGun": null,
+          "kg": 2.6,
+          "not": ""
+        },
+        {
+          "id": "demo-k024",
+          "tip": "ziyaret",
+          "baslik": "Diş taşı temizliği",
+          "gunOnce": 150,
+          "sonrakiGun": null,
+          "not": ""
+        },
+        {
+          "id": "demo-k026",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 150,
+          "sonrakiGun": null,
+          "kg": 2.7,
+          "not": ""
+        },
+        {
+          "id": "demo-k023",
+          "tip": "parazit",
+          "baslik": "İç parazit uygulaması",
+          "gunOnce": 85,
+          "sonrakiGun": 5,
+          "not": ""
+        },
+        {
+          "id": "demo-k027",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 85,
+          "sonrakiGun": null,
+          "kg": 2.8,
+          "not": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-h06",
+      "ad": "Zeytin",
+      "tur": "kedi",
+      "irk": "Melez",
+      "cinsiyet": "disi",
+      "yasAy": 72,
+      "kg": 4.6,
+      "sahipAd": "Selin B.",
+      "alerjiler": "",
+      "kayitlar": [
+        {
+          "id": "demo-k028",
+          "tip": "asi",
+          "baslik": "Karma aşı (FVRCP)",
+          "gunOnce": 345,
+          "sonrakiGun": 20,
+          "not": ""
+        },
+        {
+          "id": "demo-k030",
+          "tip": "ziyaret",
+          "baslik": "Genel muayene",
+          "gunOnce": 345,
+          "sonrakiGun": null,
+          "not": ""
+        },
+        {
+          "id": "demo-k031",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 345,
+          "sonrakiGun": null,
+          "kg": 4.4,
+          "not": ""
+        },
+        {
+          "id": "demo-k029",
+          "tip": "parazit",
+          "baslik": "Dış parazit uygulaması",
+          "gunOnce": 20,
+          "sonrakiGun": 10,
+          "not": ""
+        },
+        {
+          "id": "demo-k032",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 20,
+          "sonrakiGun": null,
+          "kg": 4.6,
+          "not": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-h07",
+      "ad": "Paşa",
+      "tur": "kopek",
+      "irk": "Kangal",
+      "cinsiyet": "erkek",
+      "yasAy": 60,
+      "kg": 52.0,
+      "sahipAd": "Hasan Ö.",
+      "alerjiler": "",
+      "kayitlar": [
+        {
+          "id": "demo-k033",
+          "tip": "asi",
+          "baslik": "Kuduz aşısı",
+          "gunOnce": 340,
+          "sonrakiGun": 25,
+          "not": ""
+        },
+        {
+          "id": "demo-k034",
+          "tip": "asi",
+          "baslik": "Karma aşı (DHPPi/L)",
+          "gunOnce": 340,
+          "sonrakiGun": 25,
+          "not": ""
+        },
+        {
+          "id": "demo-k036",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 340,
+          "sonrakiGun": null,
+          "kg": 50.5,
+          "not": ""
+        },
+        {
+          "id": "demo-k035",
+          "tip": "parazit",
+          "baslik": "İç parazit uygulaması",
+          "gunOnce": 70,
+          "sonrakiGun": 20,
+          "not": ""
+        },
+        {
+          "id": "demo-k037",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 70,
+          "sonrakiGun": null,
+          "kg": 52.0,
+          "not": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-h08",
+      "ad": "Mia",
+      "tur": "kedi",
+      "irk": "Siyam Kedisi",
+      "cinsiyet": "disi",
+      "yasAy": 36,
+      "kg": 3.4,
+      "sahipAd": "Deniz Ş.",
+      "alerjiler": "",
+      "kayitlar": [
+        {
+          "id": "demo-k040",
+          "tip": "ziyaret",
+          "baslik": "Kısırlaştırma kontrolü",
+          "gunOnce": 400,
+          "sonrakiGun": null,
+          "not": ""
+        },
+        {
+          "id": "demo-k039",
+          "tip": "asi",
+          "baslik": "Karma aşı (FVRCP)",
+          "gunOnce": 200,
+          "sonrakiGun": 165,
+          "not": ""
+        },
+        {
+          "id": "demo-k038",
+          "tip": "parazit",
+          "baslik": "İç parazit uygulaması",
+          "gunOnce": 75,
+          "sonrakiGun": 15,
+          "not": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-h09",
+      "ad": "Rocky",
+      "tur": "kopek",
+      "irk": "Beagle",
+      "cinsiyet": "erkek",
+      "yasAy": 48,
+      "kg": 14.8,
+      "sahipAd": "Emre K.",
+      "alerjiler": "",
+      "kayitlar": [
+        {
+          "id": "demo-k041",
+          "tip": "asi",
+          "baslik": "Kuduz aşısı",
+          "gunOnce": 369,
+          "sonrakiGun": -4,
+          "not": ""
+        },
+        {
+          "id": "demo-k042",
+          "tip": "asi",
+          "baslik": "Karma aşı (DHPPi/L)",
+          "gunOnce": 369,
+          "sonrakiGun": -4,
+          "not": ""
+        },
+        {
+          "id": "demo-k044",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 369,
+          "sonrakiGun": null,
+          "kg": 14.2,
+          "not": ""
+        },
+        {
+          "id": "demo-k045",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 180,
+          "sonrakiGun": null,
+          "kg": 14.6,
+          "not": ""
+        },
+        {
+          "id": "demo-k043",
+          "tip": "ziyaret",
+          "baslik": "Genel muayene",
+          "gunOnce": 60,
+          "sonrakiGun": null,
+          "not": ""
+        },
+        {
+          "id": "demo-k046",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 60,
+          "sonrakiGun": null,
+          "kg": 14.8,
+          "not": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-h10",
+      "ad": "Tarçın",
+      "tur": "kopek",
+      "irk": "Melez",
+      "cinsiyet": "disi",
+      "yasAy": 96,
+      "kg": 22.5,
+      "sahipAd": "Gülay M.",
+      "alerjiler": "",
+      "kayitlar": [
+        {
+          "id": "demo-k047",
+          "tip": "asi",
+          "baslik": "Kuduz aşısı",
+          "gunOnce": 120,
+          "sonrakiGun": 245,
+          "not": ""
+        },
+        {
+          "id": "demo-k048",
+          "tip": "asi",
+          "baslik": "Karma aşı (DHPPi/L)",
+          "gunOnce": 120,
+          "sonrakiGun": 245,
+          "not": ""
+        },
+        {
+          "id": "demo-k049",
+          "tip": "ziyaret",
+          "baslik": "Diş taşı temizliği",
+          "gunOnce": 45,
+          "sonrakiGun": null,
+          "not": ""
+        },
+        {
+          "id": "demo-k050",
+          "tip": "ziyaret",
+          "baslik": "Genel muayene",
+          "gunOnce": 45,
+          "sonrakiGun": null,
+          "not": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-h11",
+      "ad": "Lokum",
+      "tur": "kedi",
+      "irk": "İran Kedisi",
+      "cinsiyet": "disi",
+      "yasAy": 14,
+      "kg": 3.6,
+      "sahipAd": "Burak S.",
+      "alerjiler": "",
+      "kayitlar": [
+        {
+          "id": "demo-k051",
+          "tip": "asi",
+          "baslik": "Karma aşı (FVRCP)",
+          "gunOnce": 150,
+          "sonrakiGun": 215,
+          "not": ""
+        },
+        {
+          "id": "demo-k052",
+          "tip": "asi",
+          "baslik": "Lösemi aşısı (FeLV)",
+          "gunOnce": 150,
+          "sonrakiGun": 215,
+          "not": ""
+        },
+        {
+          "id": "demo-k054",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 150,
+          "sonrakiGun": null,
+          "kg": 3.1,
+          "not": ""
+        },
+        {
+          "id": "demo-k053",
+          "tip": "parazit",
+          "baslik": "İç parazit uygulaması",
+          "gunOnce": 40,
+          "sonrakiGun": 50,
+          "not": ""
+        },
+        {
+          "id": "demo-k055",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 40,
+          "sonrakiGun": null,
+          "kg": 3.6,
+          "not": ""
+        }
+      ]
+    },
+    {
+      "id": "demo-h12",
+      "ad": "Max",
+      "tur": "kopek",
+      "irk": "Labrador Retriever",
+      "cinsiyet": "erkek",
+      "yasAy": 84,
+      "kg": 33.0,
+      "sahipAd": "Oğuz T.",
+      "alerjiler": "",
+      "kayitlar": [
+        {
+          "id": "demo-k056",
+          "tip": "asi",
+          "baslik": "Kuduz aşısı",
+          "gunOnce": 100,
+          "sonrakiGun": 265,
+          "not": ""
+        },
+        {
+          "id": "demo-k057",
+          "tip": "ziyaret",
+          "baslik": "Genel muayene",
+          "gunOnce": 100,
+          "sonrakiGun": null,
+          "not": "Kulak kontrolü yapıldı."
+        },
+        {
+          "id": "demo-k058",
+          "tip": "ilac",
+          "baslik": "Kulak damlası (reçeteli)",
+          "gunOnce": 100,
+          "sonrakiGun": null,
+          "not": "Kullanım veteriner talimatına göre."
+        },
+        {
+          "id": "demo-k059",
+          "tip": "tartim",
+          "baslik": "Tartım",
+          "gunOnce": 100,
+          "sonrakiGun": null,
+          "kg": 33.0,
+          "not": ""
+        }
+      ]
+    }
+  ],
+  "randevular": [
+    {
+      "hastaId": "demo-h05",
+      "saat": "09:30",
+      "neden": "Bordetella aşısı"
+    },
+    {
+      "hastaId": "demo-h01",
+      "saat": "10:30",
+      "neden": "Aşı kontrolü"
+    },
+    {
+      "hastaId": "demo-h04",
+      "saat": "14:00",
+      "neden": "Dikiş kontrolü"
+    },
+    {
+      "hastaId": "demo-h09",
+      "saat": "16:15",
+      "neden": "Geciken aşılar"
+    }
+  ]
+}

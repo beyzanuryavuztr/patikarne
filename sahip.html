@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sağlık karnem — Patikarne</title>
+  <meta name="description" content="Evcil hayvanınızın aşı, parazit ve muayene kayıtlarını tutun; yaklaşan tarihleri takviminize ekleyin.">
+  <meta name="theme-color" content="#f6f3ee">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/tema.js"></script>
+  <script src="js/ortak.js" defer></script>
+</head>
+<body>
+  <a class="atla-linki" href="#icerik">İçeriğe geç</a>
+
+  <header class="ust-bant">
+    <div class="kapsayici ust-bant__ic">
+      <a class="marka" href="index.html">
+        <svg class="marka__isaret" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect class="marka__kutu" x="1" y="3" width="28" height="28" rx="7"/>
+          <rect class="marka__etiket" x="20" y="1" width="11" height="7" rx="1.5"/>
+          <ellipse class="marka__pati" cx="15" cy="21.5" rx="5" ry="4.2"/>
+          <circle class="marka__pati" cx="9.4" cy="15.2" r="2"/>
+          <circle class="marka__pati" cx="13.1" cy="12" r="2.1"/>
+          <circle class="marka__pati" cx="17" cy="12" r="2.1"/>
+          <circle class="marka__pati" cx="20.6" cy="15.2" r="2"/>
+        </svg>
+        <span class="marka__ad">Patikarne</span>
+      </a>
+
+      <button class="menu-dugmesi" type="button" aria-expanded="false" aria-controls="ana-menu">
+        <svg class="ikon-ac" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="ikon-kapat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <span class="gorsel-gizli">Menüyü aç</span>
+      </button>
+
+      <nav id="ana-menu" class="ana-menu" aria-label="Ana menü">
+        <ul class="ana-menu__liste">
+          <li><a href="index.html">Ana sayfa</a></li>
+          <li><a href="index.html#rol" data-panel-linki aria-current="page">Panelim</a></li>
+          <li><a href="rehber.html">Rehber</a></li>
+          <li><a href="klinikler.html">Klinikler için</a></li>
+        </ul>
+        <button class="tema-dugmesi" type="button" aria-pressed="false">
+          <svg class="ikon-ay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="ikon-gunes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span class="tema-dugmesi__metin">Koyu temaya geç</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="icerik">
+    <section class="panel-basi" aria-labelledby="sayfa-baslik">
+      <div class="kapsayici">
+        <span class="ust-baslik">Sahip paneli</span>
+        <h1 id="sayfa-baslik">Sağlık karnem</h1>
+        <p class="giris-metni">Hayvanlarınızın kayıtları, yaklaşan tarihler ve paylaşım seçenekleri bu sayfada toplanacak.</p>
+      </div>
+    </section>
+
+    <section class="bolum--ince" aria-labelledby="hazirlik-baslik">
+      <div class="kapsayici">
+        <article class="yer-tutucu">
+          <h2 id="hazirlik-baslik">Panel hazırlanıyor</h2>
+          <p>Hayvan ekleme, karne, hatırlatma ve paylaşım bölümleri bir sonraki geliştirme adımında bu sayfaya eklenecek. Bu sırada <a href="rehber.html">rehbere</a> göz atabilirsiniz.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="alt-bant">
+    <div class="kapsayici">
+      <div class="alt-bant__izgara">
+        <div class="alt-bant__marka">
+          <p class="alt-bant__baslik">Patikarne</p>
+          <p class="alt-bant__uyari">Patikarne tıbbi tavsiye vermez. Kesin bilgi için veterinerinize danışın. Resmî kimlik ve aşı kaydı PETVET sistemindedir.</p>
+        </div>
+        <nav aria-label="Alt menü">
+          <p class="alt-bant__baslik">Sayfalar</p>
+          <ul class="alt-bant__liste">
+            <li><a href="index.html">Ana sayfa</a></li>
+            <li><a href="rehber.html">Rehber</a></li>
+            <li><a href="klinikler.html">Klinikler için</a></li>
+          </ul>
+        </nav>
+        <div>
+          <p class="alt-bant__baslik">Hesabınız</p>
+          <ul class="alt-bant__liste">
+            <li><a href="index.html#rol">Rolü değiştir</a></li>
+            <li><a href="index.html#gizlilik">Gizlilik</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="alt-bant__baslik">Kaynaklar</p>
+          <ul class="alt-bant__liste">
+            <li><a href="https://www.wikipedia.org/" rel="noopener">Vikipedi</a></li>
+            <li><a href="https://lucide.dev/license" rel="noopener">Lucide ikonları (ISC)</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="alt-bant__alt">
+        <p>© 2026 Patikarne · Konsept demo</p>
+        <p>Saf HTML, CSS ve JavaScript ile hazırlanmıştır.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
