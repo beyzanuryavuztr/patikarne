@@ -5,7 +5,8 @@
    3. Sekmeler
    4. Kayıt ekleme formu
    5. Hayvan ekleme / düzenleme penceresi (fotoğraf küçültme dahil)
-   6. Örnek veriler, yedekleme ve silme
+   6. Veterinerle paylaşma (bağlantı ve WhatsApp)
+   7. Örnek veriler, yedekleme ve silme
    Ekrana yazılan her kullanıcı girdisi textContent ile yazılır. */
 
 
@@ -139,6 +140,8 @@ function ekraniGuncelle() {
     seciliHayvanId = hayvanlar[0].id;
     depoYaz("seciliHayvan", seciliHayvanId);
   }
+  // Başka hayvana geçilince eski paylaşım bağlantısı gizlenir
+  document.getElementById("paylas-sonuc").hidden = true;
   hayvanCipleriniCiz();
   hayvanKartiniCiz();
   yaklasanlariCiz();
@@ -204,24 +207,8 @@ function hayvanKartiniCiz() {
   document.getElementById("hayvan-bilgileri").replaceChildren(...tanimlar);
 }
 
-// Yaklaşan tarihler: aynı uygulamanın yalnızca EN SON kaydına bakılır.
-// (Geçen yılki kuduz aşısının "sonraki tarihi" bu yıl yapıldıysa artık gösterilmez.)
 function yaklasanKayitlar(hayvanId) {
-  const enSonKayitlar = {};
-  hayvaninKayitlari(hayvanId).forEach(function (kayit) {
-    const anahtar = kayit.tip + ":" + aramaMetni(kayit.baslik);
-    const mevcut = enSonKayitlar[anahtar];
-    if (!mevcut || kayit.tarih > mevcut.tarih) {
-      enSonKayitlar[anahtar] = kayit;
-    }
-  });
-  const yaklasanlar = Object.values(enSonKayitlar).filter(function (kayit) {
-    return kayit.sonrakiTarih !== null;
-  });
-  yaklasanlar.sort(function (a, b) {
-    return a.sonrakiTarih.localeCompare(b.sonrakiTarih);
-  });
-  return yaklasanlar;
+  return yaklasanKayitlariBul(hayvaninKayitlari(hayvanId));
 }
 
 function yaklasanOgesiOlustur(hayvan, kayit) {
@@ -734,7 +721,76 @@ async function irkOnerileriniYukle() {
 }
 
 
-/* ---------- 6. Örnek veriler, yedekleme ve silme ---------- */
+/* ---------- 6. Veterinerle paylaşma ----------
+   Karne, kopru.js'deki fonksiyonlarla bir bağlantıya dönüştürülür.
+   Adı ve telefonu bir sonraki paylaşımda tekrar yazmamak için saklanır. */
+
+const paylasFormu = document.getElementById("paylas-formu");
+const paylasSonucu = document.getElementById("paylas-sonuc");
+const paylasBaglantisi = document.getElementById("paylas-baglanti");
+
+function paylasFormunuHazirla() {
+  const sahipBilgisi = depoOku("sahipBilgisi", { ad: "", tel: "" });
+  paylasFormu.elements.sahipAd.value = sahipBilgisi.ad || "";
+  paylasFormu.elements.sahipTel.value = sahipBilgisi.tel || "";
+}
+
+paylasFormu.addEventListener("submit", async function (olay) {
+  olay.preventDefault();
+  const ilkHataliAlan = formuDogrula(paylasFormu);
+  if (ilkHataliAlan !== null) {
+    ilkHataliAlan.focus();
+    return;
+  }
+  const sahipAdi = paylasFormu.elements.sahipAd.value.trim();
+  const sahipTelefonu = paylasFormu.elements.sahipTel.value.trim();
+  depoYaz("sahipBilgisi", { ad: sahipAdi, tel: sahipTelefonu });
+
+  const hayvan = seciliHayvan();
+  let paylasilacaklar = hayvaninKayitlari(hayvan.id).sort(yenidenEskiye);
+  if (paylasFormu.elements.sonYil.checked) {
+    const birYilOnce = gunEkle(bugunMetni(), -365);
+    paylasilacaklar = paylasilacaklar.filter(function (kayit) {
+      return kayit.tarih >= birYilOnce;
+    });
+  }
+
+  const baglanti = await paylasimLinkiOlustur(karneYukuOlustur(hayvan, paylasilacaklar, sahipAdi, sahipTelefonu));
+  paylasBaglantisi.value = baglanti;
+
+  // Uzunluk bilgisi: çok uzun bağlantıları bazı uygulamalar kesebilir
+  const uzunlukMetni = baglanti.length.toLocaleString("tr-TR") + " karakter, " + paylasilacaklar.length + " kayıt. ";
+  document.getElementById("paylas-uzunluk").textContent = baglanti.length > BAGLANTI_SINIRI
+    ? uzunlukMetni + "Bağlantı uzun; bazı uygulamalar kesebilir. \"Yalnızca son 12 ay\" seçeneğini deneyin veya yedek dosyasını gönderin."
+    : uzunlukMetni + "Mesajlaşma uygulamaları için uygun uzunlukta.";
+
+  const mesaj = hayvan.ad + " için Patikarne sağlık karnesi: " + baglanti;
+  document.getElementById("paylas-whatsapp").href = whatsappLinki("", mesaj);
+  document.getElementById("paylas-onizle").href = baglanti;
+  paylasSonucu.hidden = false;
+  paylasBaglantisi.focus();
+  paylasBaglantisi.select();
+});
+
+document.getElementById("paylas-dugmesi").addEventListener("click", async function () {
+  const hayvan = seciliHayvan();
+  const sonuc = await paylasVeyaKopyala(hayvan.ad + " · sağlık karnesi", hayvan.ad + " için Patikarne sağlık karnesi", paylasBaglantisi.value);
+  if (sonuc === "kopyalandi") {
+    bildirimGoster("Bağlantı panoya kopyalandı.");
+  } else if (sonuc === "basarisiz") {
+    paylasBaglantisi.focus();
+    paylasBaglantisi.select();
+    bildirimGoster("Bağlantıyı seçip kopyalayın.", "hata");
+  }
+});
+
+// Bağlantı kutusuna tıklayınca tamamı seçilsin
+paylasBaglantisi.addEventListener("focus", function () {
+  paylasBaglantisi.select();
+});
+
+
+/* ---------- 7. Örnek veriler, yedekleme ve silme ---------- */
 
 function ornekVerileriYukle() {
   const bugun = bugunMetni();
@@ -879,6 +935,8 @@ if (depoOku("rol", null) === null) {
 
 canliDogrulamayiKur(kayitFormu);
 canliDogrulamayiKur(hayvanFormu);
+canliDogrulamayiKur(paylasFormu);
+paylasFormunuHazirla();
 kayitFormunuHazirla();
 irkOnerileriniYukle();
 ekraniGuncelle();

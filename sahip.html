@@ -105,6 +105,7 @@
           <button class="sekme secili" type="button" data-sekme="ozet" aria-pressed="true" aria-controls="sekme-ozet">Özet</button>
           <button class="sekme" type="button" data-sekme="karne" aria-pressed="false" aria-controls="sekme-karne">Karne</button>
           <button class="sekme" type="button" data-sekme="ekle" aria-pressed="false" aria-controls="sekme-ekle">Kayıt ekle</button>
+          <button class="sekme" type="button" data-sekme="paylas" aria-pressed="false" aria-controls="sekme-paylas">Paylaş</button>
           <button class="sekme" type="button" data-sekme="yedek" aria-pressed="false" aria-controls="sekme-yedek">Yedekle</button>
         </div>
 
@@ -207,6 +208,51 @@
               <button class="dugme dugme--ikincil" type="reset">Temizle</button>
             </div>
           </form>
+        </section>
+
+        <!-- Paylaşım: karneyi bağlantıya dönüştürüp veterinere gönderme -->
+        <section id="sekme-paylas" class="sekme-paneli" aria-labelledby="paylas-baslik" hidden>
+          <header class="sekme-paneli__ust">
+            <h2 id="paylas-baslik">Veterinerinizle paylaşın</h2>
+          </header>
+          <p class="ikincil-metin">Karneyi tek bir bağlantıya dönüştürüp WhatsApp ile kliniğinize gönderin. Klinik bağlantıyı açıp hasta listesine ekler; muayenede yaptığı işlemi aynı yoldan size geri gönderir.</p>
+          <form id="paylas-formu" class="form form-kutusu" novalidate>
+            <div class="form-izgara">
+              <div class="alan">
+                <label class="alan__etiket" for="paylas-ad">Adınız</label>
+                <input class="alan__girdi" id="paylas-ad" name="sahipAd" type="text" maxlength="60" autocomplete="name" aria-describedby="paylas-ad-ipucu paylas-ad-hata">
+                <p class="alan__ipucu" id="paylas-ad-ipucu">İsteğe bağlı. Kliniğin sizi tanıması için.</p>
+                <p class="alan__hata" id="paylas-ad-hata" aria-live="polite"></p>
+              </div>
+              <div class="alan">
+                <label class="alan__etiket" for="paylas-tel">Cep telefonunuz</label>
+                <input class="alan__girdi" id="paylas-tel" name="sahipTel" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="05XX XXX XX XX" aria-describedby="paylas-tel-ipucu paylas-tel-hata">
+                <p class="alan__ipucu" id="paylas-tel-ipucu">İsteğe bağlı. Klinik aşı hatırlatmasını bu numaraya gönderebilir.</p>
+                <p class="alan__hata" id="paylas-tel-hata" aria-live="polite"></p>
+              </div>
+              <div class="alan alan--genis">
+                <div class="onay-kutusu">
+                  <input id="paylas-son-yil" name="sonYil" type="checkbox">
+                  <label for="paylas-son-yil">Yalnızca son 12 ayın kayıtlarını ekle (bağlantı kısalır)</label>
+                </div>
+              </div>
+            </div>
+            <div class="dugme-grubu">
+              <button class="dugme dugme--birincil" type="submit">Paylaşım bağlantısı oluştur</button>
+            </div>
+          </form>
+
+          <div id="paylas-sonuc" class="paylas-sonuc" hidden>
+            <label class="alan__etiket" for="paylas-baglanti">Bağlantınız hazır</label>
+            <input class="alan__girdi" id="paylas-baglanti" type="text" readonly aria-describedby="paylas-uzunluk">
+            <p class="alan__ipucu" id="paylas-uzunluk"></p>
+            <div class="dugme-grubu">
+              <button id="paylas-dugmesi" class="dugme dugme--birincil" type="button">Paylaş veya kopyala</button>
+              <a id="paylas-whatsapp" class="dugme dugme--ikincil" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp ile gönder</a>
+              <a id="paylas-onizle" class="dugme dugme--sade" href="karne.html" target="_blank" rel="noopener">Önizle</a>
+            </div>
+          </div>
+          <p class="not-kutusu kaynak-notu">Bağlantı karnedeki bilgileri içinde taşır; bağlantıyı alan herkes bu bilgileri görebilir. Fotoğraf bağlantıya eklenmez. Yalnızca güvendiğiniz kişilere gönderin.</p>
         </section>
 
         <!-- Yedekleme ve veri yönetimi -->
