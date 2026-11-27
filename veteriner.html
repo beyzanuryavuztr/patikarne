@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/tema.js"></script>
   <script src="js/ortak.js" defer></script>
+  <script src="js/kopru.js" defer></script>
+  <script src="js/veteriner.js" defer></script>
 </head>
 <body>
   <a class="atla-linki" href="#icerik">İçeriğe geç</a>
@@ -54,20 +56,175 @@
   <main id="icerik">
     <section class="panel-basi" aria-labelledby="sayfa-baslik">
       <div class="kapsayici">
-        <span class="ust-baslik">Klinik paneli</span>
+        <span id="klinik-ust-baslik" class="ust-baslik">Klinik paneli</span>
         <h1 id="sayfa-baslik">Bu hafta kliniğinizde</h1>
-        <p class="giris-metni">Aşısı yaklaşan hastalar, hasta listesi ve paylaşılan karneler bu sayfada toplanacak.</p>
+        <p id="bugun-metni" class="giris-metni"></p>
+        <div id="demo-seridi" class="demo-seridi" hidden>
+          <p>Panelde örnek hastalar gösteriliyor. Sahiplerden gelen karneler bunlara eklenir.</p>
+          <button id="demo-kaldir" class="dugme dugme--sade" type="button">Örnek hastaları gizle</button>
+        </div>
+        <div id="demo-geri-seridi" class="demo-seridi" hidden>
+          <p>Örnek hastalar gizlendi.</p>
+          <button id="demo-geri" class="dugme dugme--sade" type="button">Yeniden göster</button>
+        </div>
       </div>
     </section>
 
-    <section class="bolum--ince" aria-labelledby="hazirlik-baslik">
-      <div class="kapsayici">
-        <article class="yer-tutucu">
-          <h2 id="hazirlik-baslik">Panel hazırlanıyor</h2>
-          <p>Hatırlatma listesi, hasta arama ve klinik ayarları bir sonraki geliştirme adımında eklenecek. Kliniğiniz için ayrıntıları <a href="klinikler.html">Klinikler için</a> sayfasında bulabilirsiniz.</p>
-        </article>
+    <div class="kapsayici vet-izgara">
+      <div class="vet-izgara__ana">
+        <!-- Hatırlatma listesi -->
+        <section class="vet-bolum" aria-labelledby="hatirlatma-baslik">
+          <header class="sekme-paneli__ust">
+            <h2 id="hatirlatma-baslik">Hatırlatma listesi</h2>
+            <p class="kucuk-metin ikincil-metin">Önümüzdeki 7 gün ve geciken uygulamalar</p>
+          </header>
+          <div id="hatirlatma-listesi" class="hatirlatma-listesi" aria-live="polite"></div>
+        </section>
+
+        <!-- Hasta listesi -->
+        <section class="vet-bolum" aria-labelledby="hasta-baslik">
+          <header class="sekme-paneli__ust">
+            <h2 id="hasta-baslik">Hastalar</h2>
+          </header>
+          <div class="karne-arac-cubugu">
+            <div class="alan">
+              <label class="gorsel-gizli" for="hasta-arama">Hasta ara</label>
+              <div class="arama-kutusu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input class="alan__girdi" id="hasta-arama" type="search" placeholder="Hasta, sahip veya ırk ara" autocomplete="off" aria-describedby="hasta-sonuc-sayisi">
+              </div>
+            </div>
+            <div id="hasta-filtresi" class="cip-grubu" role="group" aria-label="Türe göre filtrele">
+              <button class="cip secili" type="button" data-tur="hepsi" aria-pressed="true">Tümü</button>
+              <button class="cip" type="button" data-tur="kedi" aria-pressed="false">Kedi</button>
+              <button class="cip" type="button" data-tur="kopek" aria-pressed="false">Köpek</button>
+            </div>
+          </div>
+          <p id="hasta-sonuc-sayisi" class="sonuc-sayisi" aria-live="polite"></p>
+          <div id="hasta-listesi" class="hasta-listesi"></div>
+        </section>
       </div>
-    </section>
+
+      <div class="vet-izgara__yan">
+        <!-- Bugünkü randevular -->
+        <section class="vet-bolum vet-kutu" aria-labelledby="randevu-baslik">
+          <h2 id="randevu-baslik" class="vet-kutu__baslik">Bugünkü randevular</h2>
+          <ol id="randevu-listesi" class="randevu-listesi"></ol>
+        </section>
+
+        <!-- Paylaşılan karneyi açma -->
+        <section class="vet-bolum vet-kutu" aria-labelledby="karne-ac-baslik">
+          <h2 id="karne-ac-baslik" class="vet-kutu__baslik">Paylaşılan karneyi açın</h2>
+          <p class="kucuk-metin ikincil-metin">Sahipten gelen bağlantıya dokunmanız yeterli. Bağlantıyı bilgisayarda açacaksanız buraya yapıştırın.</p>
+          <form id="karne-ac-formu" class="form" novalidate>
+            <div class="alan">
+              <label class="alan__etiket" for="karne-baglantisi">Karne bağlantısı</label>
+              <input class="alan__girdi" id="karne-baglantisi" name="baglanti" type="text" required pattern=".*#veri=[A-Za-z0-9_\-.]+\s*" data-desen-mesaji="Patikarne paylaşım bağlantısını yapıştırın (içinde #veri= bulunur)." autocomplete="off" aria-describedby="karne-baglantisi-hata">
+              <p class="alan__hata" id="karne-baglantisi-hata" aria-live="polite"></p>
+            </div>
+            <button class="dugme dugme--ikincil" type="submit">Karneyi aç</button>
+          </form>
+        </section>
+
+        <!-- Klinik ayarları -->
+        <section id="klinik-ayarlari" class="vet-bolum vet-kutu" aria-labelledby="ayar-baslik">
+          <h2 id="ayar-baslik" class="vet-kutu__baslik">Klinik ayarları</h2>
+          <p id="ayar-uyari" class="not-kutusu not-kutusu--uyari" hidden>Başlamadan önce klinik adınızı kaydedin; hatırlatma mesajlarında bu ad kullanılır.</p>
+          <form id="klinik-formu" class="form" novalidate>
+            <div class="alan">
+              <label class="alan__etiket" for="klinik-ad">Klinik adı <span class="alan__zorunlu">(zorunlu)</span></label>
+              <input class="alan__girdi" id="klinik-ad" name="ad" type="text" required minlength="2" maxlength="80" autocomplete="organization" aria-describedby="klinik-ad-hata">
+              <p class="alan__hata" id="klinik-ad-hata" aria-live="polite"></p>
+            </div>
+            <div class="alan">
+              <label class="alan__etiket" for="klinik-tel">Klinik WhatsApp numarası</label>
+              <input class="alan__girdi" id="klinik-tel" name="tel" type="tel" inputmode="tel" maxlength="20" placeholder="05XX XXX XX XX" aria-describedby="klinik-tel-hata">
+              <p class="alan__hata" id="klinik-tel-hata" aria-live="polite"></p>
+            </div>
+            <div class="alan">
+              <label class="alan__etiket" for="klinik-renk">Kurumsal renk</label>
+              <div class="renk-secici">
+                <input class="renk-secici__girdi" id="klinik-renk" name="renk" type="color" value="#9a5530" aria-describedby="klinik-renk-bilgi klinik-renk-hata">
+                <p class="alan__ipucu" id="klinik-renk-bilgi"></p>
+              </div>
+              <p class="alan__hata" id="klinik-renk-hata" aria-live="polite"></p>
+            </div>
+            <div class="dugme-grubu">
+              <button class="dugme dugme--birincil" type="submit">Kaydet</button>
+              <button id="renk-sifirla" class="dugme dugme--sade" type="button">Varsayılan renk</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <!-- Kayıt gönderme penceresi -->
+    <dialog id="islem-penceresi" class="pencere" aria-labelledby="islem-penceresi-baslik">
+      <div class="pencere__ic">
+        <header class="pencere__ust">
+          <div>
+            <h2 id="islem-penceresi-baslik" class="pencere__baslik">Kayıt gönder</h2>
+            <p id="islem-penceresi-ozet" class="kucuk-metin ikincil-metin"></p>
+          </div>
+          <button class="menu-dugmesi pencere__kapat" type="button" data-pencere-kapat>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            <span class="gorsel-gizli">Pencereyi kapat</span>
+          </button>
+        </header>
+
+        <form id="islem-formu" class="form" novalidate>
+          <div class="form-izgara">
+            <div class="alan">
+              <label class="alan__etiket" for="islem-tip">Kayıt türü <span class="alan__zorunlu">(zorunlu)</span></label>
+              <select class="alan__girdi" id="islem-tip" name="tip" required aria-describedby="islem-tip-hata">
+                <option value="">Seçin</option>
+                <option value="asi">Aşı</option>
+                <option value="parazit">Parazit uygulaması</option>
+                <option value="ilac">İlaç</option>
+                <option value="ziyaret">Muayene</option>
+                <option value="tartim">Tartım</option>
+              </select>
+              <p class="alan__hata" id="islem-tip-hata" aria-live="polite"></p>
+            </div>
+            <div class="alan">
+              <label class="alan__etiket" for="islem-baslik">Uygulama adı <span class="alan__zorunlu">(zorunlu)</span></label>
+              <input class="alan__girdi" id="islem-baslik" name="baslik" type="text" required minlength="2" maxlength="60" autocomplete="off" aria-describedby="islem-baslik-hata">
+              <p class="alan__hata" id="islem-baslik-hata" aria-live="polite"></p>
+            </div>
+            <div class="alan">
+              <label class="alan__etiket" for="islem-tarih">Uygulama tarihi <span class="alan__zorunlu">(zorunlu)</span></label>
+              <input class="alan__girdi" id="islem-tarih" name="tarih" type="date" required data-max-mesaji="Uygulama tarihi bugünden sonra olamaz." aria-describedby="islem-tarih-hata">
+              <p class="alan__hata" id="islem-tarih-hata" aria-live="polite"></p>
+            </div>
+            <div class="alan" id="islem-kg-alani" hidden>
+              <label class="alan__etiket" for="islem-kg">Kilo (kg) <span class="alan__zorunlu">(zorunlu)</span></label>
+              <input class="alan__girdi" id="islem-kg" name="kg" type="number" inputmode="decimal" required min="0.1" max="150" step="0.01" aria-describedby="islem-kg-hata">
+              <p class="alan__hata" id="islem-kg-hata" aria-live="polite"></p>
+            </div>
+            <div class="alan" id="islem-sonraki-alani">
+              <label class="alan__etiket" for="islem-sonraki">Sonraki tarih</label>
+              <input class="alan__girdi" id="islem-sonraki" name="sonrakiTarih" type="date" aria-describedby="islem-sonraki-hata">
+              <p class="alan__hata" id="islem-sonraki-hata" aria-live="polite"></p>
+            </div>
+            <div class="alan alan--genis">
+              <label class="alan__etiket" for="islem-not">Sahibe not</label>
+              <textarea class="alan__girdi alan__girdi--kisa" id="islem-not" name="not" maxlength="300"></textarea>
+            </div>
+          </div>
+          <button class="dugme dugme--birincil" type="submit">Kaydet ve bağlantı oluştur</button>
+        </form>
+
+        <div id="islem-sonuc" class="paylas-sonuc" hidden>
+          <label class="alan__etiket" for="islem-baglantisi">Sahibe gönderilecek bağlantı</label>
+          <input class="alan__girdi" id="islem-baglantisi" type="text" readonly>
+          <p id="islem-sonuc-bilgi" class="alan__ipucu"></p>
+          <div class="dugme-grubu">
+            <a id="islem-whatsapp" class="dugme dugme--birincil" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp ile gönder</a>
+            <button id="islem-kopyala" class="dugme dugme--ikincil" type="button">Kopyala</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
   </main>
 
   <footer class="alt-bant">

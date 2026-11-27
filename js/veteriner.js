@@ -1,0 +1,554 @@
+/* veteriner.js
+   Klinik paneli (veteriner.html):
+   1. Veriler: örnek hastalar data/demo-hastalar.json dosyasından fetch ile gelir
+      (tarihler bugüne göre hesaplanır); sahiplerden gelen karneler localStorage'dadır.
+   2. Hatırlatma listesi: 7 gün içinde gelen ve geciken uygulamalar, WhatsApp mesajıyla.
+   3. Hasta listesi: arama ve tür filtresi.
+   4. Kayıt gönderme: muayenede yapılan işlem bir bağlantıya dönüştürülüp sahibe gönderilir.
+   5. Klinik ayarları: ad, WhatsApp numarası ve kurumsal renk (kontrast kontrolüyle).
+   6. Paylaşılan karneyi bağlantıdan açma. */
+
+const TUR_ADLARI = { kedi: "Kedi", kopek: "Köpek" };
+
+let ornekHastalar = [];        // demo-hastalar.json'dan
+let ornekRandevular = [];
+let ornekVerilerYuklendi = false;
+const hastaFiltresi = { arama: "", tur: "hepsi" };
+let islemYapilanHastaId = null;
+
+const hatirlatmaListesi = document.getElementById("hatirlatma-listesi");
+const hastaListesi = document.getElementById("hasta-listesi");
+
+
+/* ---------- 1. Veriler ---------- */
+
+function klinikBilgisi() {
+  return depoOku("klinik", { ad: "", tel: "", renk: "" });
+}
+
+function klinikAdi() {
+  return klinikBilgisi().ad || "Kliniğimiz";
+}
+
+// JSON'daki göreli tarihleri (gunOnce, sonrakiGun) bugüne göre gerçek tarihe çevirir
+function ornekHastayiDonustur(ham) {
+  const bugun = bugunMetni();
+  const kayitlar = ham.kayitlar.map(function (k) {
+    return kayitTemizle({
+      id: k.id, hayvanId: ham.id, tip: k.tip, baslik: k.baslik,
+      tarih: gunEkle(bugun, -k.gunOnce),
+      sonrakiTarih: k.sonrakiGun === null ? null : gunEkle(bugun, k.sonrakiGun),
+      kg: k.kg, not: k.not, kaynak: "klinik"
+    });
+  }).filter(Boolean);
+  return {
+    id: ham.id, ad: ham.ad, tur: ham.tur, irk: ham.irk, cinsiyet: ham.cinsiyet,
+    dogumTarihi: ayEkle(bugun, -ham.yasAy), alerjiler: ham.alerjiler || "",
+    sahipAd: ham.sahipAd, sahipTel: "", kaynak: "ornek", kayitlar: kayitlar
+  };
+}
+
+// Sahipten gelen karneler (karne.html "Hasta listeme ekle" ile kaydeder)
+function paylasilanHastalar() {
+  return depoOku("hastalar", []).map(function (ham) {
+    const hayvan = hayvanTemizle(ham);
+    if (!hayvan) {
+      return null;
+    }
+    const kayitlar = (Array.isArray(ham.kayitlar) ? ham.kayitlar : []).map(kayitTemizle).filter(Boolean);
+    return {
+      id: hayvan.id, ad: hayvan.ad, tur: hayvan.tur, irk: hayvan.irk, cinsiyet: hayvan.cinsiyet,
+      dogumTarihi: hayvan.dogumTarihi, alerjiler: hayvan.alerjiler,
+      sahipAd: metinAl(ham.sahipAd, 60), sahipTel: telefonuDuzenle(ham.sahipTel || ""),
+      kaynak: "paylasim", kayitlar: kayitlar
+    };
+  }).filter(Boolean);
+}
+
+// Klinikte eklenen ve sahibe gönderilen kayıtlar (hangi hastaya ait olduğu hayvanId'de)
+function klinikEkKayitlari() {
+  return depoOku("klinikKayitlari", []).map(kayitTemizle).filter(Boolean);
+}
+
+// Ekranda gösterilecek bütün hastalar: örnekler (gizlenmediyse) + paylaşılanlar + klinik kayıtları
+function tumHastalar() {
+  const ornekGizliMi = depoOku("ornekHastalarGizli", false);
+  const liste = (ornekGizliMi ? [] : ornekHastalar).concat(paylasilanHastalar());
+  const ekKayitlar = klinikEkKayitlari();
+  return liste.map(function (hasta) {
+    const buHastaninEkleri = ekKayitlar.filter(function (kayit) {
+      return kayit.hayvanId === hasta.id;
+    });
+    return Object.assign({}, hasta, { kayitlar: hasta.kayitlar.concat(buHastaninEkleri) });
+  });
+}
+
+async function ornekVerileriYukle() {
+  yukleniyorGoster(hatirlatmaListesi, 3);
+  yukleniyorGoster(hastaListesi, 2);
+  try {
+    const yanit = await fetch("data/demo-hastalar.json");
+    if (!yanit.ok) {
+      throw new Error("Sunucu yanıtı: " + yanit.status);
+    }
+    const veri = await yanit.json();
+    ornekHastalar = veri.hastalar.map(ornekHastayiDonustur);
+    ornekRandevular = veri.randevular;
+    ornekVerilerYuklendi = true;
+    paneliCiz();
+  } catch (hata) {
+    // Örnekler gelmese de paylaşılan hastalar gösterilebilir
+    ornekVerilerYuklendi = false;
+    paneliCiz();
+    hataKutusuGoster(hatirlatmaListesi, "Örnek hasta verileri alınamadı. Bağlantınızı kontrol edip tekrar deneyin.", ornekVerileriYukle);
+  }
+}
+
+
+/* ---------- 2. Hatırlatma listesi ---------- */
+
+function hatirlatmaMesaji(hasta, kayit) {
+  const gecikti = gunFarki(kayit.sonrakiTarih) < 0;
+  const selam = hasta.sahipAd ? "Merhaba " + hasta.sahipAd.split(" ")[0] + ", " : "Merhaba, ";
+  return selam + klinikAdi() + " olarak hatırlatmak isteriz: " + hasta.ad + " için " +
+    kayit.baslik.toLocaleLowerCase("tr") + " tarihi " + tarihGoster(kayit.sonrakiTarih) +
+    (gecikti ? " idi. " : ". ") +
+    "Size uygun bir gün ve saati bu mesajı yanıtlayarak bildirebilirsiniz.";
+}
+
+function hatirlatmaOgesiOlustur(oge) {
+  const hasta = oge.hasta;
+  const kayit = oge.kayit;
+  const kart = ogeOlustur("article", "yaklasan hatirlatma");
+
+  const tarih = tarihAyristir(kayit.sonrakiTarih);
+  const tarihBlogu = ogeOlustur("div", "tarih-blogu");
+  tarihBlogu.setAttribute("aria-hidden", "true");
+  tarihBlogu.appendChild(ogeOlustur("span", "tarih-blogu__gun", String(tarih.getDate())));
+  tarihBlogu.appendChild(ogeOlustur("span", "tarih-blogu__ay", tarih.toLocaleDateString("tr-TR", { month: "short" })));
+  kart.appendChild(tarihBlogu);
+
+  const govde = ogeOlustur("div", "yaklasan__govde");
+  govde.appendChild(ogeOlustur("h3", "yaklasan__baslik", hasta.ad + " · " + kayit.baslik));
+  const bilgi = ogeOlustur("p", "yaklasan__bilgi", (hasta.sahipAd || "Sahip bilgisi yok") + " · " + TUR_ADLARI[hasta.tur] + " ");
+  const kalanGun = gunFarki(kayit.sonrakiTarih);
+  let durumMetni = kalanGun + " gün sonra";
+  let durumSinifi = "orta";
+  if (kalanGun < 0) {
+    durumMetni = Math.abs(kalanGun) + " gün gecikti";
+    durumSinifi = "yuksek";
+  } else if (kalanGun === 0) {
+    durumMetni = "Bugün";
+  }
+  bilgi.appendChild(ogeOlustur("span", "rozet rozet--" + durumSinifi, durumMetni));
+  govde.appendChild(bilgi);
+  kart.appendChild(govde);
+
+  const whatsapp = ogeOlustur("a", "dugme dugme--ikincil hatirlatma__dugme", "WhatsApp hatırlatması");
+  whatsapp.href = whatsappLinki(hasta.sahipTel, hatirlatmaMesaji(hasta, kayit));
+  whatsapp.target = "_blank";
+  whatsapp.rel = "noopener";
+  whatsapp.setAttribute("aria-label", hasta.ad + " için WhatsApp hatırlatması gönder (yeni sekmede açılır)");
+  kart.appendChild(whatsapp);
+  return kart;
+}
+
+function hatirlatmalariCiz(hastalar) {
+  // Her hastanın en son kayıtlarına bakılır; 30 güne kadar geciken ve 7 gün içinde gelenler alınır
+  const ogeler = [];
+  hastalar.forEach(function (hasta) {
+    yaklasanKayitlariBul(hasta.kayitlar).forEach(function (kayit) {
+      const kalanGun = gunFarki(kayit.sonrakiTarih);
+      if (kalanGun >= -30 && kalanGun <= 7) {
+        ogeler.push({ hasta: hasta, kayit: kayit });
+      }
+    });
+  });
+  ogeler.sort(function (a, b) {
+    return a.kayit.sonrakiTarih.localeCompare(b.kayit.sonrakiTarih);
+  });
+  hatirlatmaListesi.setAttribute("aria-busy", "false");
+
+  if (ogeler.length === 0) {
+    const bos = ogeOlustur("div", "bos-durum");
+    bos.appendChild(ogeOlustur("p", "bos-durum__baslik", "Bu hafta hatırlatılacak uygulama yok"));
+    bos.appendChild(ogeOlustur("p", null, "Sahiplerden gelen karnelerdeki sonraki tarihler yaklaştıkça burada görünür."));
+    hatirlatmaListesi.replaceChildren(bos);
+    return;
+  }
+  const kartlar = ogeler.map(hatirlatmaOgesiOlustur);
+  const telefonsuzVarMi = ogeler.some(function (oge) {
+    return !oge.hasta.sahipTel;
+  });
+  if (telefonsuzVarMi) {
+    kartlar.unshift(ogeOlustur("p", "kucuk-metin ikincil-metin", "Telefon numarası olmayan hastalarda WhatsApp, mesajı göndereceğiniz kişiyi seçmenizi ister."));
+  }
+  hatirlatmaListesi.replaceChildren(...kartlar);
+}
+
+
+/* ---------- 3. Hasta listesi ve randevular ---------- */
+
+function hastaEslesiyorMu(hasta) {
+  if (hastaFiltresi.tur !== "hepsi" && hasta.tur !== hastaFiltresi.tur) {
+    return false;
+  }
+  const aranacakMetin = aramaMetni(hasta.ad + " " + hasta.sahipAd + " " + hasta.irk);
+  return aranacakMetin.indexOf(hastaFiltresi.arama) !== -1;
+}
+
+function hastaKartiOlustur(hasta) {
+  const kart = ogeOlustur("article", "hasta-karti");
+  const ust = ogeOlustur("div", "hasta-karti__ust");
+  ust.appendChild(ogeOlustur("p", "irk-karti__tur", TUR_ADLARI[hasta.tur]));
+  ust.appendChild(ogeOlustur("span", "rozet", hasta.kaynak === "paylasim" ? "Paylaşılan karne" : "Örnek"));
+  kart.appendChild(ust);
+  kart.appendChild(ogeOlustur("h3", "hasta-karti__ad", hasta.ad));
+  kart.appendChild(ogeOlustur("p", "hasta-karti__bilgi", [hasta.irk, hasta.sahipAd ? "Sahibi: " + hasta.sahipAd : ""].filter(Boolean).join(" · ")));
+  if (hasta.alerjiler) {
+    kart.appendChild(ogeOlustur("p", "hasta-karti__uyari", "Alerji: " + hasta.alerjiler));
+  }
+
+  const sonKayitlar = hasta.kayitlar.slice().sort(function (a, b) {
+    return b.tarih.localeCompare(a.tarih);
+  });
+  if (sonKayitlar.length > 0) {
+    kart.appendChild(ogeOlustur("p", "hasta-karti__son", "Son işlem: " + sonKayitlar[0].baslik + " · " + tarihGoster(sonKayitlar[0].tarih)));
+  }
+
+  const dugme = ogeOlustur("button", "dugme dugme--sade hasta-karti__dugme", "Kayıt gönder");
+  dugme.type = "button";
+  dugme.dataset.hastaId = hasta.id;
+  dugme.setAttribute("aria-label", hasta.ad + " için kayıt gönder");
+  kart.appendChild(dugme);
+  return kart;
+}
+
+function hastalariCiz(hastalar) {
+  const sonucSayisi = document.getElementById("hasta-sonuc-sayisi");
+  hastaListesi.setAttribute("aria-busy", "false");
+
+  if (hastalar.length === 0) {
+    const bos = ogeOlustur("div", "bos-durum");
+    bos.appendChild(ogeOlustur("p", "bos-durum__baslik", "Henüz hasta yok"));
+    bos.appendChild(ogeOlustur("p", null, "Sahipler karnelerini paylaştığında, bağlantıyı açıp \"Hasta listeme ekle\" dediğiniz hastalar burada görünür."));
+    hastaListesi.replaceChildren(bos);
+    sonucSayisi.textContent = "";
+    return;
+  }
+  const eslesenler = hastalar.filter(hastaEslesiyorMu).sort(function (a, b) {
+    return a.ad.localeCompare(b.ad, "tr");
+  });
+  if (eslesenler.length === 0) {
+    const bos = ogeOlustur("div", "bos-durum");
+    bos.appendChild(ogeOlustur("p", "bos-durum__baslik", "Eşleşen hasta yok"));
+    hastaListesi.replaceChildren(bos);
+    sonucSayisi.textContent = "Sonuç yok.";
+    return;
+  }
+  hastaListesi.replaceChildren(...eslesenler.map(hastaKartiOlustur));
+  sonucSayisi.textContent = hastalar.length + " hastadan " + eslesenler.length + " tanesi gösteriliyor.";
+}
+
+function randevulariCiz(hastalar) {
+  const liste = document.getElementById("randevu-listesi");
+  const ornekGizliMi = depoOku("ornekHastalarGizli", false);
+  const randevular = ornekGizliMi ? [] : ornekRandevular.slice().sort(function (a, b) {
+    return a.saat.localeCompare(b.saat);
+  });
+
+  if (randevular.length === 0) {
+    liste.replaceChildren(ogeOlustur("li", "ikincil-metin", "Bugün için randevu yok."));
+    return;
+  }
+  const ogeler = randevular.map(function (randevu) {
+    const hasta = hastalar.find(function (h) {
+      return h.id === randevu.hastaId;
+    });
+    const oge = ogeOlustur("li", "randevu");
+    oge.appendChild(ogeOlustur("span", "randevu__saat", randevu.saat));
+    const bilgi = ogeOlustur("span", "randevu__bilgi");
+    bilgi.appendChild(ogeOlustur("strong", null, hasta ? hasta.ad : "Hasta"));
+    bilgi.appendChild(ogeOlustur("span", null, metinAl(randevu.neden, 80)));
+    oge.appendChild(bilgi);
+    return oge;
+  });
+  liste.replaceChildren(...ogeler);
+}
+
+function paneliCiz() {
+  const hastalar = tumHastalar();
+  const ornekGizliMi = depoOku("ornekHastalarGizli", false);
+  document.getElementById("demo-seridi").hidden = ornekGizliMi || !ornekVerilerYuklendi;
+  document.getElementById("demo-geri-seridi").hidden = !ornekGizliMi;
+  hatirlatmalariCiz(hastalar);
+  hastalariCiz(hastalar);
+  randevulariCiz(hastalar);
+}
+
+document.getElementById("hasta-arama").addEventListener("input", function (olay) {
+  hastaFiltresi.arama = aramaMetni(olay.target.value);
+  hastalariCiz(tumHastalar());
+});
+
+document.getElementById("hasta-filtresi").addEventListener("click", function (olay) {
+  const cip = olay.target.closest(".cip");
+  if (!cip) {
+    return;
+  }
+  hastaFiltresi.tur = cip.dataset.tur;
+  document.querySelectorAll("#hasta-filtresi .cip").forEach(function (digerCip) {
+    const seciliMi = digerCip === cip;
+    digerCip.classList.toggle("secili", seciliMi);
+    digerCip.setAttribute("aria-pressed", String(seciliMi));
+  });
+  hastalariCiz(tumHastalar());
+});
+
+document.getElementById("demo-kaldir").addEventListener("click", function () {
+  depoYaz("ornekHastalarGizli", true);
+  paneliCiz();
+  bildirimGoster("Örnek hastalar gizlendi.");
+});
+
+document.getElementById("demo-geri").addEventListener("click", function () {
+  depoYaz("ornekHastalarGizli", false);
+  paneliCiz();
+});
+
+
+/* ---------- 4. Kayıt gönderme ---------- */
+
+const islemPenceresi = document.getElementById("islem-penceresi");
+const islemFormu = document.getElementById("islem-formu");
+const islemTipi = document.getElementById("islem-tip");
+
+function islemFormunuTipeGoreAyarla() {
+  const tartimMi = islemTipi.value === "tartim";
+  document.getElementById("islem-kg-alani").hidden = !tartimMi;
+  document.getElementById("islem-sonraki-alani").hidden = tartimMi;
+  const baslik = document.getElementById("islem-baslik");
+  if (tartimMi && baslik.value.trim() === "") {
+    baslik.value = "Tartım";
+  } else if (!tartimMi && baslik.value === "Tartım") {
+    baslik.value = "";
+  }
+}
+
+function islemPenceresiniAc(hasta) {
+  islemYapilanHastaId = hasta.id;
+  islemFormu.reset();
+  formHatalariniTemizle(islemFormu);
+  islemFormu.hidden = false;
+  document.getElementById("islem-sonuc").hidden = true;
+  document.getElementById("islem-penceresi-baslik").textContent = hasta.ad + " · kayıt gönder";
+  document.getElementById("islem-penceresi-ozet").textContent =
+    "Kayıt bir bağlantıya dönüştürülür; " + (hasta.sahipAd || "sahibi") + " bağlantıyı açınca karnesine ekler.";
+  const tarihAlani = document.getElementById("islem-tarih");
+  tarihAlani.max = bugunMetni();
+  tarihAlani.value = bugunMetni();
+  islemFormunuTipeGoreAyarla();
+  islemPenceresi.showModal();
+  islemTipi.focus();
+}
+
+islemFormu.addEventListener("submit", async function (olay) {
+  olay.preventDefault();
+  let ilkHataliAlan = formuDogrula(islemFormu);
+  const alanlar = islemFormu.elements;
+  const tartimMi = alanlar.tip.value === "tartim";
+  const sonrakiTarih = tartimMi ? "" : alanlar.sonrakiTarih.value;
+  if (sonrakiTarih !== "" && sonrakiTarih <= alanlar.tarih.value) {
+    const sonrakiAlani = alanlar.sonrakiTarih;
+    document.getElementById("islem-sonraki-hata").textContent = "Sonraki tarih, uygulama tarihinden sonra olmalı.";
+    sonrakiAlani.closest(".alan").classList.add("alan--hatali");
+    sonrakiAlani.setAttribute("aria-invalid", "true");
+    if (ilkHataliAlan === null) {
+      ilkHataliAlan = sonrakiAlani;
+    }
+  }
+  if (ilkHataliAlan !== null) {
+    ilkHataliAlan.focus();
+    return;
+  }
+
+  const hasta = tumHastalar().find(function (h) {
+    return h.id === islemYapilanHastaId;
+  });
+  const kayit = kayitTemizle({
+    id: kimlikUret(), hayvanId: hasta.id, tip: alanlar.tip.value, baslik: alanlar.baslik.value,
+    tarih: alanlar.tarih.value, sonrakiTarih: sonrakiTarih,
+    kg: tartimMi ? alanlar.kg.value : null, not: alanlar.not.value,
+    kaynak: "klinik", klinikAdi: klinikAdi()
+  });
+
+  // Kayıt klinikte de saklanır; hatırlatma listesi bu yeni tarihi de görür
+  const ekKayitlar = depoOku("klinikKayitlari", []);
+  ekKayitlar.push(kayit);
+  if (!depoYaz("klinikKayitlari", ekKayitlar)) {
+    bildirimGoster("Kaydedilemedi: tarayıcı hafızası dolu.", "hata");
+    return;
+  }
+
+  const klinik = { ad: klinikAdi(), tel: klinikBilgisi().tel };
+  const baglanti = await paylasimLinkiOlustur(islemYukuOlustur(klinik, hasta, [kayit]));
+  document.getElementById("islem-baglantisi").value = baglanti;
+  const mesaj = "Merhaba" + (hasta.sahipAd ? " " + hasta.sahipAd.split(" ")[0] : "") + ", " + klinikAdi() + " olarak " +
+    hasta.ad + " için bugün yaptığımız işlemi karnenize eklemek için bağlantıya dokunun: " + baglanti;
+  document.getElementById("islem-whatsapp").href = whatsappLinki(hasta.sahipTel, mesaj);
+  document.getElementById("islem-sonuc-bilgi").textContent = hasta.sahipTel
+    ? "WhatsApp doğrudan sahibin numarasıyla açılır."
+    : "Sahibin numarası kayıtlı değil; WhatsApp kişi seçmenizi ister.";
+  islemFormu.hidden = true;
+  document.getElementById("islem-sonuc").hidden = false;
+  paneliCiz();
+  bildirimGoster(kayit.baslik + " kaydedildi; bağlantı hazır.");
+});
+
+islemTipi.addEventListener("change", islemFormunuTipeGoreAyarla);
+
+document.getElementById("islem-kopyala").addEventListener("click", async function () {
+  const girdi = document.getElementById("islem-baglantisi");
+  const sonuc = await panoyaKopyala(girdi.value);
+  if (sonuc === "kopyalandi") {
+    bildirimGoster("Bağlantı kopyalandı.");
+  } else {
+    girdi.focus();
+    girdi.select();
+    bildirimGoster("Bağlantıyı seçip kopyalayın.", "hata");
+  }
+});
+
+// Hasta kartlarındaki "Kayıt gönder" düğmeleri (liste dinamik: tek dinleyici)
+hastaListesi.addEventListener("click", function (olay) {
+  const dugme = olay.target.closest("[data-hasta-id]");
+  if (!dugme) {
+    return;
+  }
+  const hasta = tumHastalar().find(function (h) {
+    return h.id === dugme.dataset.hastaId;
+  });
+  if (hasta) {
+    islemPenceresiniAc(hasta);
+  }
+});
+
+islemPenceresi.addEventListener("click", function (olay) {
+  if (olay.target === islemPenceresi || olay.target.closest("[data-pencere-kapat]")) {
+    islemPenceresi.close();
+  }
+});
+
+
+/* ---------- 5. Klinik ayarları ---------- */
+
+const klinikFormu = document.getElementById("klinik-formu");
+const renkGirdisi = document.getElementById("klinik-renk");
+const ACIK_ZEMIN = "#f6f3ee";
+
+// Seçilen rengin açık zemindeki okunabilirliğini kullanıcıya gösterir
+function renkBilgisiniGuncelle() {
+  const oran = kontrastOrani(renkGirdisi.value, ACIK_ZEMIN);
+  const yeterliMi = oran >= 4.5;
+  document.getElementById("klinik-renk-bilgi").textContent =
+    "Kontrast " + oran.toFixed(1).replace(".", ",") + ":1 · " + (yeterliMi ? "metin için okunaklı" : "metin için yetersiz (en az 4,5:1)");
+  return yeterliMi;
+}
+
+function klinikFormunuDoldur() {
+  const klinik = klinikBilgisi();
+  klinikFormu.elements.ad.value = klinik.ad || "";
+  klinikFormu.elements.tel.value = klinik.tel || "";
+  renkGirdisi.value = klinik.renk || "#9a5530";
+  document.getElementById("ayar-uyari").hidden = Boolean(klinik.ad);
+  renkBilgisiniGuncelle();
+  basligiGuncelle();
+}
+
+function basligiGuncelle() {
+  const klinik = klinikBilgisi();
+  document.getElementById("klinik-ust-baslik").textContent = klinik.ad ? klinik.ad : "Klinik paneli";
+}
+
+// Renk seçerken anında önizleme (okunaksız renk önizlemede de uygulanmaz)
+renkGirdisi.addEventListener("input", function () {
+  const yeterliMi = renkBilgisiniGuncelle();
+  document.getElementById("klinik-renk-hata").textContent = "";
+  renkGirdisi.closest(".alan").classList.remove("alan--hatali");
+  if (yeterliMi) {
+    klinikRenginiUygula(renkGirdisi.value);
+  }
+});
+
+klinikFormu.addEventListener("submit", function (olay) {
+  olay.preventDefault();
+  let ilkHataliAlan = formuDogrula(klinikFormu);
+  if (!renkBilgisiniGuncelle()) {
+    document.getElementById("klinik-renk-hata").textContent = "Bu renk açık zeminde yeterince okunmuyor. Daha koyu bir ton seçin.";
+    renkGirdisi.closest(".alan").classList.add("alan--hatali");
+    if (ilkHataliAlan === null) {
+      ilkHataliAlan = renkGirdisi;
+    }
+  }
+  if (ilkHataliAlan !== null) {
+    ilkHataliAlan.focus();
+    return;
+  }
+  const klinik = {
+    ad: klinikFormu.elements.ad.value.trim(),
+    tel: klinikFormu.elements.tel.value.trim(),
+    renk: renkGirdisi.value
+  };
+  depoYaz("klinik", klinik);
+  klinikRenginiUygula(klinik.renk);
+  document.getElementById("ayar-uyari").hidden = true;
+  basligiGuncelle();
+  paneliCiz();
+  bildirimGoster("Klinik ayarları kaydedildi.");
+});
+
+document.getElementById("renk-sifirla").addEventListener("click", function () {
+  renkGirdisi.value = "#9a5530";
+  renkBilgisiniGuncelle();
+  const klinik = klinikBilgisi();
+  klinik.renk = "";
+  depoYaz("klinik", klinik);
+  klinikRenginiUygula(null);
+  bildirimGoster("Varsayılan renge dönüldü.");
+});
+
+
+/* ---------- 6. Paylaşılan karneyi bağlantıdan açma ---------- */
+
+const karneAcFormu = document.getElementById("karne-ac-formu");
+
+karneAcFormu.addEventListener("submit", function (olay) {
+  olay.preventDefault();
+  const ilkHataliAlan = formuDogrula(karneAcFormu);
+  if (ilkHataliAlan !== null) {
+    ilkHataliAlan.focus();
+    return;
+  }
+  const baglanti = karneAcFormu.elements.baglanti.value.trim();
+  // Yalnızca #veri= kısmı alınır ve bu sitedeki karne sayfasında açılır
+  window.location.href = "karne.html" + baglanti.slice(baglanti.indexOf("#veri="));
+});
+
+
+/* ---------- Başlat ---------- */
+
+// Klinik paneline doğrudan gelen kullanıcının rolü hatırlanır
+if (depoOku("rol", null) === null) {
+  depoYaz("rol", "veteriner");
+  panelBaglantisiniAyarla();
+}
+
+document.getElementById("bugun-metni").textContent = new Date().toLocaleDateString("tr-TR", {
+  weekday: "long", day: "numeric", month: "long", year: "numeric"
+});
+
+canliDogrulamayiKur(islemFormu);
+canliDogrulamayiKur(klinikFormu);
+canliDogrulamayiKur(karneAcFormu);
+klinikFormunuDoldur();
+ornekVerileriYukle();

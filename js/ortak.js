@@ -6,6 +6,7 @@
    4. Bildirim, yükleniyor ve hata kutuları
    5. Menü, tema düğmesi ve "Panelim" bağlantısı
    6. Form doğrulama (bütün formlar ortak kullanır)
+   7. Klinik rengi (white-label) ve kontrast hesabı
    Sayfaya özel dosyalar (anasayfa.js, rehber.js ...) bu dosyadan SONRA yüklenir
    ve buradaki fonksiyonları kullanır. */
 
@@ -456,6 +457,48 @@ function canliDogrulamayiKur(form) {
 }
 
 
+/* ---------- 7. Klinik rengi (white-label) ----------
+   Klinik ayarlarında seçilen renk sitenin vurgu rengi olur (yalnızca açık temada;
+   koyu temada okunabilirlik için varsayılan renk kalır). Renk, WCAG kontrast
+   formülüyle kontrol edilir: metin için en az 4.5:1 gerekir. */
+
+// "#9a5530" gibi bir rengin göreli parlaklığı (0 = siyah, 1 = beyaz)
+function goreliParlaklik(hexRenk) {
+  const kanallar = [1, 3, 5].map(function (baslangic) {
+    const deger = parseInt(hexRenk.slice(baslangic, baslangic + 2), 16) / 255;
+    return deger <= 0.03928 ? deger / 12.92 : Math.pow((deger + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * kanallar[0] + 0.7152 * kanallar[1] + 0.0722 * kanallar[2];
+}
+
+// İki renk arasındaki kontrast oranı (1 ile 21 arası)
+function kontrastOrani(renk1, renk2) {
+  const parlak = Math.max(goreliParlaklik(renk1), goreliParlaklik(renk2));
+  const koyu = Math.min(goreliParlaklik(renk1), goreliParlaklik(renk2));
+  return (parlak + 0.05) / (koyu + 0.05);
+}
+
+function klinikRenginiUygula(renk) {
+  const kok = document.documentElement;
+  if (typeof renk !== "string" || !/^#[0-9a-f]{6}$/i.test(renk)) {
+    kok.style.removeProperty("--klinik-vurgu");
+    kok.style.removeProperty("--klinik-vurgu-metin");
+    return;
+  }
+  kok.style.setProperty("--klinik-vurgu", renk);
+  // Düğme yazısı: beyaz yeterince okunuyorsa beyaz, değilse koyu
+  kok.style.setProperty("--klinik-vurgu-metin", kontrastOrani(renk, "#ffffff") >= 4.5 ? "#ffffff" : "#1a120d");
+}
+
+function kayitliKlinikRenginiUygula() {
+  const klinik = depoOku("klinik", null);
+  if (klinik && klinik.renk) {
+    klinikRenginiUygula(klinik.renk);
+  }
+}
+
+
 menuyuKur();
 temaDugmesiniKur();
 panelBaglantisiniAyarla();
+kayitliKlinikRenginiUygula();
