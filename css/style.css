@@ -61,38 +61,39 @@
 
 
 /* ---------- 2. Tasarım değişkenleri ----------
-   Renk dili: çam yeşili (güven, sağlık) + aşı karnesi sarısı (ürünün imzası)
-   + temiz, hafif soğuk beyazlar. Bütün renkler, yazı boyutları ve boşluklar
-   buradan yönetilir. Klinik kendi rengini seçince JS yalnızca --klinik-vurgu
-   ve --klinik-vurgu-metin değişkenlerini doldurur. */
+   Renk dili "Petrol ve Kayısı": veteriner alanının güven rengi olan mavinin
+   derin, petrole çalan bir tonu + hayvanlara sıcaklık katan kayısı imza rengi
+   + hafif soğuk beyazlar. Bütün renkler, yazı boyutları ve boşluklar buradan
+   yönetilir. Klinik kendi rengini seçince JS yalnızca --klinik-vurgu ve
+   --klinik-vurgu-metin değişkenlerini doldurur. */
 
 :root {
-  /* Renkler: açık tema */
-  --renk-zemin: #f6f8f7;
+  /* Renkler: açık tema (kontrast oranları hesaplanmıştır) */
+  --renk-zemin: #f5f7f9;
   --renk-yuzey: #ffffff;
-  --renk-yuzey-koyu: #edf2ef;
-  --renk-cizgi: #e2e8e5;
-  --renk-cizgi-belirgin: #c9d4cf;
-  --renk-baslik: #0f1f1a;
-  --renk-metin: #1d2a25;
-  --renk-metin-ikincil: #55635d;     /* zeminde ~6.3:1 */
-  --renk-adacayi: #9fc4b3;           /* yalnızca süs; metin için kullanılmaz */
-  --renk-adacayi-acik: #e1f0e8;
-  --renk-vurgu: var(--klinik-vurgu, #14523f);          /* çam yeşili; zeminde ~8.5:1 */
+  --renk-yuzey-koyu: #e9eff4;
+  --renk-cizgi: #dfe6ec;
+  --renk-cizgi-belirgin: #c3cfda;
+  --renk-baslik: #0d2235;            /* gece laciverti */
+  --renk-metin: #1b2d3d;             /* zeminde ~13:1 */
+  --renk-metin-ikincil: #4f6276;     /* zeminde ~5.9:1 */
+  --renk-adacayi: #a7c4d6;           /* yalnızca süs; metin için kullanılmaz */
+  --renk-adacayi-acik: #e0edf4;
+  --renk-vurgu: var(--klinik-vurgu, #0b5878);          /* petrol mavisi; zeminde ~7.3:1 */
   --renk-vurgu-metin: var(--klinik-vurgu-metin, #ffffff);
-  --renk-vurgu-acik: #dcefe6;
-  --renk-karne: #f6d76b;             /* Türkiye'deki sarı aşı karnesinin rengi */
+  --renk-vurgu-acik: #d9eaf2;
+  --renk-karne: #f5a65b;             /* kayısı: markanın imza rengi */
   --renk-basari: #1d7550;
   --renk-basari-acik: #e1f2ea;
   --renk-uyari: #8a5a00;
   --renk-uyari-acik: #fbf0d0;
   --renk-hata: #b3261e;
   --renk-hata-acik: #fbe6e3;
-  --renk-odak: var(--klinik-vurgu, #14523f);
-  --renk-marka: #14523f;             /* Patikarne'nin kendi rengi (tanıtım sahnesi) */
-  --renk-alt-bant: #0f1f1a;          /* alt bant her iki temada da koyu */
-  --renk-alt-bant-metin: #dfe8e3;
-  --renk-alt-bant-ikincil: #93a69e;
+  --renk-odak: var(--klinik-vurgu, #0b5878);
+  --renk-marka: #0c2d45;             /* Patikarne'nin kendi rengi (tanıtım sahnesi) */
+  --renk-alt-bant: #0d2235;          /* alt bant her iki temada da koyu */
+  --renk-alt-bant-metin: #dbe5ee;
+  --renk-alt-bant-ikincil: #93a7ba;
 
   /* Yazı tipleri ve boyutlar */
   --yazi-baslik: "Bricolage Grotesque", "Onest", system-ui, sans-serif;
@@ -119,7 +120,7 @@
   --kose-kucuk: 12px;
   --kose: 20px;
   --kose-buyuk: 28px;
-  --golge: 0 1px 2px rgba(15, 31, 26, 0.05), 0 14px 34px -18px rgba(15, 31, 26, 0.22);
+  --golge: 0 1px 2px rgba(13, 34, 53, 0.05), 0 14px 34px -18px rgba(13, 34, 53, 0.22);
   --gecis: 180ms ease-out;
   --icerik-genislik: 74rem;
   --metin-genislik: 38rem;
@@ -129,29 +130,29 @@
 /* Koyu tema: tema.js <html> etiketine "tema-koyu" sınıfını ekler.
    Klinik rengi koyu temada kullanılmaz (koyu bir renk koyu zeminde okunmaz). */
 :root.tema-koyu {
-  --renk-zemin: #0b1411;
-  --renk-yuzey: #111d19;
-  --renk-yuzey-koyu: #15241f;
-  --renk-cizgi: #22342e;
-  --renk-cizgi-belirgin: #335048;
-  --renk-baslik: #eef5f1;
-  --renk-metin: #dde7e2;
-  --renk-metin-ikincil: #9db0a8;
-  --renk-adacayi: #3f6b5b;
-  --renk-adacayi-acik: #173029;
-  --renk-vurgu: #86d9b4;
-  --renk-vurgu-metin: #062018;
-  --renk-vurgu-acik: #17362c;
-  --renk-karne: #e6c65a;
-  --renk-basari: #86d9b4;
-  --renk-basari-acik: #15302a;
+  --renk-zemin: #0a1520;
+  --renk-yuzey: #0f1e2b;
+  --renk-yuzey-koyu: #142738;
+  --renk-cizgi: #1f3447;
+  --renk-cizgi-belirgin: #2e4a63;
+  --renk-baslik: #eef4f8;
+  --renk-metin: #dbe5ee;
+  --renk-metin-ikincil: #9fb2c4;
+  --renk-adacayi: #3b5f78;
+  --renk-adacayi-acik: #142d40;
+  --renk-vurgu: #7cc4e4;
+  --renk-vurgu-metin: #04202e;
+  --renk-vurgu-acik: #13334a;
+  --renk-karne: #f2ad6b;
+  --renk-basari: #7fd3a8;
+  --renk-basari-acik: #12302a;
   --renk-uyari: #f0c35a;
   --renk-uyari-acik: #33290f;
   --renk-hata: #ff8f80;
   --renk-hata-acik: #3a1d19;
-  --renk-odak: #86d9b4;
-  --renk-marka: #0f3529;
-  --renk-alt-bant: #070e0c;
+  --renk-odak: #7cc4e4;
+  --renk-marka: #0b2536;
+  --renk-alt-bant: #060f17;
   --golge: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 34px -18px rgba(0, 0, 0, 0.7);
   color-scheme: dark;
 }
@@ -1101,7 +1102,7 @@ textarea.alan__girdi {
   padding-block: var(--bosluk-6) var(--bosluk-7);
   border-radius: var(--kose-buyuk);
   background-color: var(--renk-marka);
-  color: #e9f3ee;
+  color: #e4edf4;
 }
 
 .kahraman h1 {
@@ -1109,7 +1110,7 @@ textarea.alan__girdi {
 }
 
 .kahraman .giris-metni {
-  color: rgba(233, 243, 238, 0.82);
+  color: rgba(228, 237, 244, 0.82);
 }
 
 .kahraman .ust-baslik {
@@ -1123,12 +1124,12 @@ textarea.alan__girdi {
 
 .kahraman .dugme--birincil {
   background-color: var(--renk-karne);
-  color: #0f1f1a;
+  color: #0d2235;
 }
 
 .kahraman .dugme--birincil:hover {
   background-color: #ffffff;
-  color: #0f1f1a;
+  color: #0d2235;
 }
 
 .kahraman .dugme--ikincil {
@@ -1182,7 +1183,7 @@ textarea.alan__girdi {
 .kahraman__not {
   margin-top: var(--bosluk-4);
   font-size: var(--boyut-kucuk);
-  color: rgba(233, 243, 238, 0.65);
+  color: rgba(228, 237, 244, 0.65);
 }
 
 /* Rol kartları */
@@ -2848,7 +2849,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 
 .alt-bant a {
   color: var(--renk-alt-bant-metin);
-  text-decoration-color: rgba(223, 232, 227, 0.35);
+  text-decoration-color: rgba(219, 229, 238, 0.35);
 }
 
 .alt-bant a:hover {
@@ -2872,7 +2873,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   gap: var(--bosluk-2);
   margin-top: var(--bosluk-6);
   padding-top: var(--bosluk-4);
-  border-top: 1px solid rgba(223, 232, 227, 0.14);
+  border-top: 1px solid rgba(219, 229, 238, 0.14);
   font-size: var(--boyut-kucuk);
   color: var(--renk-alt-bant-ikincil);
 }
