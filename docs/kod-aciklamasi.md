@@ -547,6 +547,84 @@ Bütün dosyalarda, ekrana çıkan metinler JavaScript'te `textContent` ile yaz�
 
 ---
 
+### 4.13 Ürünleştirme için eklenenler (satılabilir sürüm)
+
+Ders gereksinimlerinin üstüne, Patikarne'yi bir kliniğe satılabilecek hâle getirmek için şu parçalar eklendi. Hepsi yine saf HTML, CSS ve JavaScript'tir.
+
+#### Uygulama olarak kurulum (PWA): `manifest.webmanifest`, `sw.js`, `img/ikonlar/`
+
+- **`manifest.webmanifest`** bir JSON dosyasıdır. Telefona "bu site bir uygulama gibi kurulabilir" der: adı (`short_name`), simgeleri, açılış adresi (`start_url`), tam ekran açılması (`display: standalone`) ve ana ekrandaki kısayolları ("Sağlık karnem", "Klinik paneli") burada tanımlıdır. Her sayfanın `<head>` kısmında `<link rel="manifest">` ile bağlanır.
+- **`sw.js` (service worker / hizmet çalışanı)** sayfadan ayrı, arka planda çalışan küçük bir betiktir. DOM'a erişemez; yalnızca sitenin yaptığı istekleri görür.
+  - `install` olayında sitenin dosyalarını önbelleğe (`caches`) kaydeder.
+  - `activate` olayında eski sürümün önbelleğini siler (`ONBELLEK_ADI` değişince).
+  - `fetch` olayında "önce ağ" stratejisi uygular: İnternet varsa dosyayı sunucudan alır ve önbelleği tazeler; yoksa önbellekteki kopyayı verir. Böylece site internetsiz açılır ama güncellemeler de gecikmez. Vikipedi, Open-Meteo gibi dış adreslere dokunmaz (`origin` kontrolü).
+- **`ortak.js` → `servisCalisaniniKaydet`** service worker'ı yalnızca `https` veya `localhost` adresinde kaydeder (tarayıcılar başka durumda izin vermez).
+- **`ortak.js` → `beforeinstallprompt` dinleyicisi** Chrome/Android'in "yüklenebilir" bildirimini yakalar ve `kurulumIstegi` değişkeninde saklar; `sahip.js` → `kurulumKartiniCiz` "Uygulamayı yükle" düğmesini gösterir. iPhone'da bu olay olmadığı için `iPhoneMu` ile "Paylaş → Ana Ekrana Ekle" yönergesi gösterilir. `uygulamaOlarakAcikMi` sitenin ana ekrandan açılıp açılmadığını `display-mode: standalone` medya sorgusuyla anlar.
+- **Neden önemli?** Safari, 7 gün ziyaret edilmeyen sitelerin `localStorage` verisini silebilir; ana ekrana eklenen uygulamalar bu kuraldan muaftır. Yani PWA, verilerin kaybolmasına karşı da bir önlemdir.
+
+#### Klinik davet bağlantısı (white-label)
+
+- **`kopru.js` → `klinikDavetLinki(klinik)`** kliniğin herkese açık bilgilerini (ad, WhatsApp numarası, kurumsal renk) JSON'a çevirip `sahip.html#klinik=<kod>` bağlantısı üretir. Hasta bilgisi içermez.
+- **`kopru.js` → `klinikDavetiniCoz(hash)`** bağlantıyı çözer; adı 2 karakterden kısaysa veya bozuksa `null` döner. Renk, açık zeminde 4,5:1 kontrastı sağlamıyorsa kabul edilmez.
+- **`sahip.js` → `klinikDavetiniIsle`** sayfa açılışında adreste `#klinik=` varsa kliniği `benimKlinigim` anahtarıyla kaydeder, rolü "sahip" yapar, kliniğin rengini uygular ve `history.replaceState` ile adres çubuğundaki kodu temizler (sayfa yenilenince tekrar işlenmesin).
+- **`sahip.js` → `klinigimiCiz`** "Kliniğim" kartını ve başlığın altındaki "… iş birliğiyle" rozetini çizer: WhatsApp'tan yazma, `tel:` bağlantısıyla arama ve "Karnemi kliniğe gönder" düğmeleri.
+- **`ortak.js` → `kayitliKlinikRenginiUygula`** artık role bakar: klinik kendi rengini (`klinik`), sahip bağlı olduğu kliniğin rengini (`benimKlinigim`) görür.
+- **`veteriner.js` → `davetBolumunuCiz`** klinik panelinde davet bağlantısını, "Kopyala", "WhatsApp'ta paylaş" ve "Tezgâh afişini yazdır" düğmelerini gösterir.
+
+#### Yazdırılabilir afişler: `afis.html`, `js/afis.js`
+
+- `afis.html#klinik` → **`klinikAfisiniCiz`**: kliniğin adı ve rengiyle A4 tezgâh afişi; QR kodu davet bağlantısını açar.
+- `afis.html#kayip` → **`kayipIlaniniCiz`**: sahip panelindeki formdan (`kayipIlani` anahtarı) gelen bilgilerle fotoğraflı kayıp ilanı; QR kodu sahibine WhatsApp mesajı açar.
+- **`qrOlustur(veri, aciklama)`** QR görselini `api.qrserver.com` (anahtarsız) ile oluşturur. QR'a yalnızca herkese açık bilgi girer (kliniğin davet bağlantısı veya ilanda zaten yazılı olan telefon). Görsel yüklenemezse `error` olayı bağlantıyı yazı olarak gösterir.
+- **`telefonGoster`** "905321112233" biçimini "0532 111 22 33" olarak okunur hâle getirir.
+- CSS'te `.afis` sınıfı ekranda A4 oranında bir kâğıt gibi görünür; `@media print` içinde tam sayfa olur, `print-color-adjust: exact` renklerin yazıcıda korunmasını sağlar.
+
+#### Klinik paneli: aylık özet
+
+- **`hatirlatmaKaydet`** WhatsApp hatırlatma düğmesine tıklanınca `hatirlatmaGecmisi` anahtarına kayıt ekler (en fazla son 500 kayıt tutulur).
+- **`geriDonusuIsaretle`** klinik bir hastaya kayıt gönderdiğinde, o hasta son 45 günde hatırlatılmışsa "geri döndü" olarak işaretler.
+- **`istatistikleriCiz`** bu ayın kayıtlarından dört kutu çizer: gönderilen hatırlatma, geri dönen hasta, dönüş oranı ve tahmini ek gelir (geri dönen × klinik ayarlarındaki ortalama işlem ücreti, varsayılan 750 ₺). Hiç hatırlatma yokken ve örnek hastalar görünürken, kutuların nasıl görüneceği "Örnek rakamlar" notuyla gösterilir.
+
+#### Klinikler sayfası: kazanç hesaplayıcı
+
+- **`klinikler.js` → `kazanciHesapla`** dört kaydırıcıdan (`<input type="range">`) değer okur: aylık randevu, ortalama ücret, tarihini kaçıran oranı, hatırlatmayla geri kazanılan pay. Formül: geri gelen hasta = randevu × kaçırma oranı × geri kazanım payı; aylık gelir = geri gelen × ücret. Sonuç `<output>` öğelerine yazılır. Formun `input` olayı her kaydırmada hesabı yeniler.
+
+#### Takvim dosyası (.ics)
+
+- **`kopru.js` → `icsMetni`** iPhone ve Outlook takvimlerinin okuduğu RFC 5545 standardında bir etkinlik metni üretir: tüm gün süren etkinlik (`DTSTART;VALUE=DATE`), bir gün önce 09:00'da çalan hatırlatma (`VALARM`, `TRIGGER:-PT15H`).
+- **`icsKacis`** virgül, noktalı virgül ve ters eğik çizgiyi standarda göre kaçışlar.
+- **`icsSatiriKatla`** 75 bayttan uzun satırları böler. Türkçe harfler UTF-8'de 2 bayt tuttuğu için sayım `TextEncoder` ile bayt üzerinden yapılır ve bir harf asla ortadan bölünmez.
+- Dosya `dosyaIndir` ile `text/calendar` türünde indirilir; Android için Google Takvim bağlantısı da yanında durur.
+
+#### Bakıcı notu
+
+- **`kopru.js` → `bakiciYukuOlustur`** paylaşım bağlantısına üçüncü tür ekler: `tip: "bakici"`. Taşınan bilgiler bakım tarihleri, beslenme, ilaçlar, alışkanlıklar, notlar, sahibin ve kliniğin telefonu; sağlık kayıtları taşınmaz.
+- **`paylasimYukunuCoz`** bu türü de tanır ve metinleri 300 karakterle sınırlar.
+- **`sahip.js` → `bakiciFormunuHazirla`** mama takibi varsa beslenme satırını otomatik doldurur; bitiş tarihinin başlangıçtan önce olmasını engeller.
+- **`karne.js` → `bakimNotunuCiz`, `bakiciEylemleriniCiz`** bakıcıya talimatları ve "Kliniği ara", "Sahibini ara", "WhatsApp'tan yaz" düğmelerini gösterir.
+
+#### Diğer sayfalar
+
+- **`gizlilik.html`** aydınlatma metni, dış hizmetler tablosu (hangi hizmete ne zaman ne gider), KVKK haklarının uygulamada nasıl kullanılacağı ve kullanım koşulları.
+- **`404.html`** GitHub Pages'in yanlış adreslerde gösterdiği sayfadır. Her derinlikteki adreste doğru çalışması için `<base href="/patikarne/">` kullanır.
+- Bütün sayfalara **Open Graph** etiketleri (`og:title`, `og:image` vb.) eklendi; bağlantı WhatsApp veya sosyal medyada paylaşılınca `img/paylasim.jpg` kartı görünür.
+
+#### Ek "Hoca sorarsa" cevapları
+
+**Service worker nedir, sitende ne işe yarıyor?**
+Tarayıcının sayfadan ayrı çalıştırdığı bir betik. Sitemin isteklerini yakalıyor: İnternet varken dosyayı sunucudan alıp önbelleğe yazıyor, internet yokken önbellekteki kopyayı veriyor. Bu sayede site ana ekrana eklenebiliyor ve internetsiz açılıyor. Dış API'lere dokunmuyor.
+
+**QR kodunu kütüphanesiz nasıl ürettin?**
+QR kodunu kendim çizmedim; anahtarsız `api.qrserver.com` hizmetinin döndürdüğü görseli `<img>` ile gösteriyorum. Bu servis QR'a dönüştürülecek metni gördüğü için QR'a yalnızca zaten herkese açık bilgileri koyuyorum: kliniğin davet bağlantısı veya kayıp ilanında yazılı olan telefon. Hasta karnesini asla QR'a koymuyorum.
+
+**Klinik başka bir rengi seçerse site nasıl değişiyor?**
+CSS'te vurgu rengi `--renk-vurgu: var(--klinik-vurgu, #0b5878)` diye tanımlı. JavaScript `document.documentElement.style.setProperty("--klinik-vurgu", renk)` ile yalnızca bu değişkeni dolduruyor; değişkeni kullanan bütün düğme ve bağlantılar kendiliğinden yeni rengi alıyor. Koyu temada bu değişken kullanılmıyor.
+
+**.ics dosyasında satırları neden 75 baytta bölüyorsun?**
+Takvim standardı (RFC 5545) 75 bayttan uzun satırların bölünmesini ve devam satırının bir boşlukla başlamasını istiyor. Türkçe harfler 2 bayt tuttuğu için karakter değil bayt sayıyorum (`TextEncoder`), yoksa bir harf ortadan bölünüp bozulurdu.
+
+---
+
 ## 5. Gereksinim → nerede
 
 | Ödev gereksinimi | Nerede ve nasıl karşılanıyor |
