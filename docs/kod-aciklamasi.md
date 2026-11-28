@@ -49,7 +49,7 @@ Dış servisler şu yerlerde kullanılır. Rehber sayfasında bir ırkın açık
 
 **DOM.** Tarayıcının HTML'den oluşturduğu, JavaScript ile okunup değiştirilebilen ağaç yapısıdır. `document.getElementById("besin-listesi")` DOM'dan bir elemanı bulur.
 
-**Olay (event) ve addEventListener.** Olay, tıklama, yazma, form gönderme gibi kullanıcı hareketleridir. `oge.addEventListener("click", fonksiyon)` "bu elemana tıklanınca şu fonksiyonu çalıştır" demektir. Projede 10 farklı olay kullanılır: `click`, `input`, `change`, `submit`, `keydown`, `focusout`, `focus`, `reset`, `resize`, `hashchange`.
+**Olay (event) ve addEventListener.** Olay, tıklama, yazma, form gönderme gibi kullanıcı hareketleridir. `oge.addEventListener("click", fonksiyon)` "bu elemana tıklanınca şu fonksiyonu çalıştır" demektir. Projede 13 farklı olay kullanılır: `click`, `input`, `change`, `submit`, `keydown`, `focusout`, `focus`, `reset`, `resize`, `hashchange`, `close` (pencere kapanınca), `error` (QR görseli yüklenemezse), `beforeinstallprompt` (uygulama kurulabilir olunca).
 
 **Olay temsilciliği (event delegation).** Her düğmeye ayrı dinleyici eklemek yerine, düğmelerin ortak kapsayıcısına tek dinleyici eklenir. Tıklama olayı içten dışa doğru "kabarcıklanır" (bubbling); kapsayıcı olayı yakalar, `olay.target.closest(".kayit__sil")` ile hangi düğmeye basıldığını bulur. Liste sürekli yeniden çizildiği için bu yöntem şarttır: yeni çizilen düğmelere tek tek dinleyici eklemeye gerek kalmaz. Örnek: sahip panelindeki `kayit-listesi` kapsayıcısı.
 
@@ -603,6 +603,53 @@ Ders gereksinimlerinin üstüne, Patikarne'yi bir kliniğe satılabilecek hâle 
 - **`sahip.js` → `bakiciFormunuHazirla`** mama takibi varsa beslenme satırını otomatik doldurur; bitiş tarihinin başlangıçtan önce olmasını engeller.
 - **`karne.js` → `bakimNotunuCiz`, `bakiciEylemleriniCiz`** bakıcıya talimatları ve "Kliniği ara", "Sahibini ara", "WhatsApp'tan yaz" düğmelerini gösterir.
 
+#### Excel/CSV'den hasta aktarma: `kopru.js` bölüm 9, `veteriner.js` bölüm 5c
+
+Klinik, kendi programından ya da Excel'den "CSV" olarak kaydettiği aşı listesini panele yükler; hastaları tek tek elle girmez. CSV, her satırın bir kayıt, hücrelerin ayırıcı bir işaretle (`;` veya `,`) ayrıldığı düz metin dosyasıdır.
+
+İş iki dosyaya bölünmüştür: **okuma ve çevirme** `kopru.js`'te, **ekran** `veteriner.js`'te.
+
+- **`csvMetniniCoz(baytlar)`** dosyanın baytlarını metne çevirir. Önce UTF-8 dener; `fatal: true` seçeneği sayesinde dosya UTF-8 değilse hata fırlatılır ve `catch` içinde Türkçe Windows kodlamasıyla (`windows-1254`) yeniden çözülür. Türkçe Excel CSV'yi çoğunlukla bu eski kodlamayla kaydettiği için, bu olmasa "Köpek" yerine "K�pek" görünürdü. Baştaki görünmez BOM işareti de silinir.
+- **`csvAyristir(metin)`** metni satır ve hücre dizisine çevirir.
+  - Önce ayırıcıyı bulur: ilk satırda `;`, sekme ve `,` işaretlerinden hangisi en çok geçiyorsa odur. Türkçe Excel `;` kullanır, çünkü Türkçede virgül ondalık ayırıcıdır.
+  - Sonra metni karakter karakter dolaşır. `tirnakIcinde` değişkeni, tırnak içindeki `;` ve satır sonlarının hücreyi bölmemesini sağlar ("Kaya; Elif" tek hücre kalır). `""` yan yana gelirse tırnak işaretinin kendisi demektir.
+  - Tamamen boş satırlar atlanır.
+- **`csvSutunlariniBul(baslikSatiri)`** başlıkları tanır. `CSV_SUTUNLARI` nesnesinde her alan için kabul edilen başlıklar listelidir (ör. telefon için "telefon", "tel", "gsm", "cep"). Başlık `aramaMetni` ile sadeleştirildiği için "Hasta Adı", "HASTA ADI" ve "hasta adi" aynı sayılır. Sonuç, hangi alanın kaçıncı sütunda olduğunu söyleyen bir nesnedir: `{ ad: 0, tur: 1, ... }`.
+- **`csvTarihi(metin)`** "05.12.2026", "5/12/2026" veya "2026-12-05" biçimlerini projenin "YYYY-AA-GG" biçimine çevirir; tanımazsa `null` döner.
+- **`uygulamaTuru(ad)`** uygulama adından kayıt türünü tahmin eder: içinde "parazit" geçiyorsa parazit, "muayene" veya "kontrol" geçiyorsa ziyaret, diğerleri aşı.
+- **`csvHastalariniOku(satirlar, sutunlar)`** satırları hastaya dönüştürür.
+  - Hasta adı yoksa, tür kedi ya da köpek değilse veya sonraki tarih okunamıyorsa satır **atlanır** ve nedeni `atlananlar` dizisine yazılır ("7. satır: hasta adı yok"). Kontrol hasta oluşturulmadan önce yapılır, yani hatalı satır hiçbir iz bırakmaz.
+  - Aynı ad ve telefon tek hasta sayılır; bir hastanın birden fazla aşısı ayrı satırlarda olabilir.
+  - Kimlik (`id`) rastgele değil, satır içeriğinden üretilir (`akt-pamuk-905320000000`). Böylece klinik aynı listeyi gelecek ay tekrar yüklerse hastalar çoğalmaz.
+  - En fazla 3000 satır okunur.
+- **`csvSablonu()`** "Örnek şablonu indir" düğmesinin verdiği dosyayı üretir. Başına BOM eklenir; Excel bu işareti görünce dosyayı UTF-8 olarak açar ve Türkçe harfler bozulmaz.
+
+Ekran tarafı (`veteriner.js`):
+
+- Dosya seçilince `change` olayı **`aktarimDosyasiniOku`**'yu çağırır. Bu fonksiyon dosyayı `dosya.arrayBuffer()` ile okur (bu bir Promise olduğu için `await` kullanılır), yukarıdaki fonksiyonlardan geçirir ve bir sorun varsa `aktarimHatasiGoster` ile açıklamalı bir hata kutusu gösterir: dosya 5 MB'tan büyük, veri yok, "Hasta adı" ve "Tür" sütunları yok gibi.
+- **`aktarimOnizlemesiniCiz`** hastaları hemen eklemez; önce "12 hasta, 18 uygulama okundu" özetini, atlanan satırları ve ilk 5 hastayı gösterir. Klinik "Ekle" demeden hiçbir şey kaydedilmez. Okunan sonuç bu arada `bekleyenAktarim` değişkeninde bekler.
+- **`aktarimiTamamla`** hastaları `hastalar` anahtarına ekler. Aynı kimlikli hasta zaten varsa yeni hasta açılmaz; yalnızca yeni uygulamaları eklenir, ırk ve sahip adı güncellenir. Sonunda "5 yeni hasta eklendi, 2 hasta güncellendi" mesajı çıkar.
+- Seçimden sonra `olay.target.value = ""` yapılır; yoksa aynı dosya ikinci kez seçildiğinde `change` olayı çalışmazdı.
+
+#### Hatırlatma mesaj şablonu ve sırayla gönderme: `veteriner.js` bölüm 2 ve 2c
+
+- **Mesaj şablonu.** Klinik ayarlarındaki "Hatırlatma mesajı" alanına klinik kendi metnini yazabilir. Metinde `{sahip}`, `{hayvan}`, `{uygulama}`, `{tarih}`, `{klinik}` alanları kullanılabilir. Boş bırakılırsa `VARSAYILAN_MESAJ` kullanılır.
+- **`hatirlatmaMesaji(hasta, kayit)`** şablondaki her alanı gerçek değerle değiştirir. Bunun için `metin.split("{hayvan}").join("Pamuk")` kalıbı kullanılır: metin alan adından bölünür ve parçalar değerle yeniden birleştirilir, böylece alan kaç kez geçerse geçsin hepsi değişir.
+  - Sahip için yalnızca ilk ad kullanılır ("Merhaba Elif").
+  - Uygulama adının yalnızca ilk harfi küçültülür; "DHPPi" gibi kısaltmalar bozulmaz.
+  - Tarih geçtiyse sonuna "(tarih geçti)" eklenir.
+  - Sahip adı yoksa "Merhaba ," gibi kalıntılar düzenli ifadeyle temizlenir.
+- **`hatirlatmaOgeleriniBul(hastalar)`** her hastanın yaklaşan uygulamalarından 30 güne kadar gecikmiş ve 7 gün içinde gelecek olanları tarih sırasıyla verir.
+- **`gonderilecekHatirlatmalar`** bunlardan son 7 günde zaten hatırlatılmış olanları çıkarır. "Sırayla gönder (5)" düğmesindeki sayı buradan gelir; gönderilecek yoksa düğme gizlenir.
+- **Sırayla gönderme penceresi.** Hekim her hasta için listede ayrı ayrı düğmeye basmak yerine bir `<dialog>` penceresinde sırayla ilerler.
+  - `siraDurumu` nesnesi listeyi, sıradaki hastanın numarasını, gönderilen ve atlanan sayısını tutar.
+  - **`sirayiBaslat`** listeyi hazırlar ve pencereyi `showModal()` ile açar.
+  - **`siradakiniGoster`** "3 / 5" ilerlemesini, `<progress>` çubuğunu, hastanın bilgisini ve hazır mesajı gösterir. Mesaj bir `<textarea>`'dadır, hekim isterse düzenleyebilir. `input` olayı her değişiklikte **`siraBaglantisiniGuncelle`** ile WhatsApp bağlantısını yeniler.
+  - "WhatsApp'ta aç" bağlantısına tıklanınca hatırlatma kaydedilir (`hatirlatmaKaydet`) ve sıra ilerler. `setTimeout(siradakiniGoster, 0)` kullanılır: tarayıcı önce tıklanan bağlantıyı açar, içerik ondan sonra sıradaki hastaya geçer. Doğrudan çağrılsaydı bağlantının adresi açılmadan değişebilirdi.
+  - "Atla" sıradakine geçer, hatırlatma kaydetmez.
+  - Liste bitince "4 hatırlatma gönderildi, 1 atlandı" özeti çıkar. Pencere hangi yolla kapanırsa kapansın (Escape dahil) `close` olayı paneli yeniden çizer.
+- **Neden otomatik göndermiyor?** Saf HTML/JS ile WhatsApp'a kendiliğinden mesaj göndermek mümkün değil; bunun için WhatsApp Business API ve bir sunucu gerekir. `wa.me` bağlantısı yalnızca mesajı hazır doldurulmuş olarak açar, "Gönder"e hekim basar. Bu yöntem aynı zamanda mesajları kliniğin kendi numarasından ve kendi kontrolünde tutar.
+
 #### Diğer sayfalar
 
 - **`gizlilik.html`** aydınlatma metni, dış hizmetler tablosu (hangi hizmete ne zaman ne gider), KVKK haklarının uygulamada nasıl kullanılacağı ve kullanım koşulları.
@@ -622,6 +669,15 @@ CSS'te vurgu rengi `--renk-vurgu: var(--klinik-vurgu, #0b5878)` diye tanımlı. 
 
 **.ics dosyasında satırları neden 75 baytta bölüyorsun?**
 Takvim standardı (RFC 5545) 75 bayttan uzun satırların bölünmesini ve devam satırının bir boşlukla başlamasını istiyor. Türkçe harfler 2 bayt tuttuğu için karakter değil bayt sayıyorum (`TextEncoder`), yoksa bir harf ortadan bölünüp bozulurdu.
+
+**CSV dosyasını kütüphane kullanmadan nasıl okudun?**
+Dosyayı `arrayBuffer()` ile bayt olarak okuyorum ve `TextDecoder` ile metne çeviriyorum. Önce UTF-8 deniyorum, olmazsa Türkçe Excel'in kullandığı `windows-1254` kodlamasına geçiyorum. Sonra `csvAyristir` metni karakter karakter dolaşıyor: ayırıcıyı görünce yeni hücreye, satır sonunu görünce yeni satıra geçiyor. Tırnak içindeyken bu işaretleri hücrenin parçası sayıyor. Ayırıcıyı ilk satırda en çok hangi işaret geçiyorsa ona göre seçiyorum, çünkü Türkçe Excel virgül yerine noktalı virgül kullanıyor.
+
+**Aynı Excel listesini iki kez yüklersem hastalar iki kez mi eklenir?**
+Hayır. Hasta kimliğini rastgele üretmiyorum, hasta adı ve telefondan üretiyorum. Aynı liste tekrar gelince kimlikler aynı çıkıyor; `aktarimiTamamla` var olan hastayı buluyor ve yalnızca yeni uygulamaları ekliyor. Uygulama kimliği de ad ve tarihten üretildiği için aynı aşı iki kez yazılmıyor.
+
+**Mesaj şablonundaki {hayvan} gibi alanları nasıl dolduruyorsun?**
+Her alan için `metin.split("{hayvan}").join(hasta.ad)` yapıyorum. `split` metni alan adının geçtiği yerlerden parçalara ayırıyor, `join` parçaları araya hayvanın adını koyarak birleştiriyor. Böylece alan metinde birden fazla geçse bile hepsi değişiyor. Değerleri `degerler` nesnesinde topladım, `Object.keys` ile hepsini sırayla dolaşıyorum.
 
 ---
 
@@ -643,13 +699,13 @@ Takvim standardı (RFC 5545) 75 bayttan uzun satırların bölünmesini ve devam
 | transition / animation | `--gecis` ile `.dugme`, `a`, `.ana-menu`, `.cip`, `.rol-karti` geçişleri; `@keyframes bildirim-gir`, `iskelet-parilti`, `pencere-gir`. |
 | :hover ve :focus | `.dugme--birincil:hover`, `.rol-karti:hover`, `.cip:hover`, `.kilo-grafigi__nokta:hover`; `.alan__girdi:focus`, `.atla-linki:focus`, `:focus-visible`, `.basari-paneli:focus`. |
 | Harici JS, satır içi olay yok | `js/` klasöründe 10 dosya; HTML'de hiçbir `onclick` vb. yok. Bütün olaylar `addEventListener` ile. |
-| addEventListener ile en az 3 farklı olay | 10 farklı olay: `click` (ör. `menuyuKur`), `input` (`besin-arama`), `submit` (`formuGonder`), `change` (`tipeGoreFormuAyarla`), `keydown` (Escape, `menuyuKur`), `focusout` (`canliDogrulamayiKur`), `focus` (`paylas-baglanti`), `reset` (`kayit-formu`), `resize` (`kiloGrafiginiCiz`), `hashchange` (`karneSayfasiniHazirla`). |
+| addEventListener ile en az 3 farklı olay | 13 farklı olay: `click` (ör. `menuyuKur`), `input` (`besin-arama`), `submit` (`formuGonder`), `change` (`tipeGoreFormuAyarla`), `keydown` (Escape, `menuyuKur`), `focusout` (`canliDogrulamayiKur`), `focus` (`paylas-baglanti`), `reset` (`kayit-formu`), `resize` (`kiloGrafiginiCiz`), `hashchange` (`karneSayfasiniHazirla`), `close` (`sira-penceresi`), `error` (`qrOlustur`), `beforeinstallprompt` (`ortak.js`). |
 | Dizi/JSON'dan createElement ile dinamik eleman | `ortak.js` `ogeOlustur`; `rehber.js` `besinKartiOlustur`, `irkKartiOlustur`; `sahip.js` `kayitOgesiOlustur`, `yaklasanOgesiOlustur`, `tipeGoreFormuAyarla` (`option`), `kiloGrafiginiCiz` (`createElementNS`); `veteriner.js` `hastaKartiOlustur`, `hatirlatmaOgesiOlustur`; `karne.js` `karneSatirlariniCiz`. |
 | Arama veya filtreleme | `rehber.js` `besinEslesiyorMu`, `irkEslesiyorMu`, `cipGrubunuKur`; `sahip.js` `kayitEslesiyorMu`; `veteriner.js` `hastaEslesiyorMu`; ortak sadeleştirme `aramaMetni`. |
 | classList ile görünüm değişimi | `menuyuAyarla` (`acik`), `temaDugmesiniKur` ve `kayitliTemayiUygula` (`tema-koyu`), `cipSeciminiGuncelle` ve `sekmeyiAc` (`secili`), `alaniDogrula` (`alan--hatali`), `bildirimGoster` (`bildirim--hata`), `mamaDurumunuCiz` (`mama-cubugu--az`). |
 | fetch + async/await | Proje verisi: `besinleriYukle`, `irklariYukle`, `irkOnerileriniYukle`, `veteriner.js` `ornekVerileriYukle`. Anahtarsız dış API: `vikipediOzetiGetir` (Vikipedi), `havaVerisiniGetir` (Open-Meteo), şehir formunun `submit` dinleyicisi (Open-Meteo geocoding). |
 | Yükleniyor ve hata durumları ekranda | `ortak.js` `yukleniyorGoster` (iskelet + `aria-busy`), `hataKutusuGoster` ("Tekrar dene" düğmesi, `file://` açıklaması); `karneSayfasiniHazirla` içindeki "Bu bağlantı açılamadı" kutusu. |
-| localStorage | `ortak.js` `depoOku`, `depoYaz`, `depoSil`; `tema.js` `kayitliTemayiUygula`. Anahtarlar: tema, rol, hayvanlar, kayitlar, seciliHayvan, konum, sahipBilgisi, klinik, hastalar, klinikKayitlari, ornekHastalarGizli, demoTaslak, demoTalepleri. |
+| localStorage | `ortak.js` `depoOku`, `depoYaz`, `depoSil`; `tema.js` `kayitliTemayiUygula`. Anahtarlar: tema, rol, hayvanlar, kayitlar, seciliHayvan, konum, sahipBilgisi, klinik, hastalar, klinikKayitlari, ornekHastalarGizli, hatirlatmaGecmisi, benimKlinigim, bakiciNotu, kayipIlani, demoTaslak, demoTalepleri. |
 | Gönderimde JS doğrulama, preventDefault, alan yanında hata, başarı geri bildirimi | `klinikler.js` `formuGonder` (`preventDefault`, `formuDogrula`, ilk hatalı alana odak, `basari-paneli`); hata mesajı `ortak.js` `alaniDogrula` ile `<alan id>-hata` paragrafına. Aynı kalıp `kayitFormunuGonder` ve diğer formlarda. |
 | Kullanıcı girdisi textContent ile, innerHTML yok | Bütün metinler `ogeOlustur` ve `textContent` ile; ek metin `createTextNode` ile. Projede `innerHTML`, `insertAdjacentHTML` ve `outerHTML` hiç kullanılmıyor. |
 | API anahtarı yok | Vikipedi REST, Open-Meteo forecast ve geocoding anahtarsız; Google Takvim ve wa.me yalnızca bağlantı. Kodda hiçbir anahtar yok. |
@@ -752,3 +808,5 @@ Karne sayfasındaki düğme `window.print()` çağırıyor. CSS'teki `@media pri
 8. `karne.js`'de hangi düğmenin gösterileceğine kayıtlı rol değil bağlantının türü karar verir. Bunun nedeni nedir?
 9. `fetch("data/besinler.json")` 404 döndürürse `catch` bloğu kendiliğinden çalışır mı? Koddaki hangi satır bunu sağlar?
 10. Sahip panelinde "Temizle" düğmesine basılınca varsayılan tarihin geri gelmesi için neden `setTimeout(..., 0)` kullanılmıştır?
+11. `csvHastalariniOku` hasta kimliğini neden rastgele değil, hasta adı ve telefondan üretir?
+12. Sırayla gönderme penceresinde "WhatsApp'ta aç" tıklanınca `siradakiniGoster` neden doğrudan değil `setTimeout(..., 0)` ile çağrılır?
