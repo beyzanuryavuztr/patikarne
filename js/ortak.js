@@ -7,6 +7,7 @@
    5. Menü, tema düğmesi ve "Panelim" bağlantısı
    6. Form doğrulama (bütün formlar ortak kullanır)
    7. Klinik rengi (white-label) ve kontrast hesabı
+   8. Uygulama olarak kurulum (PWA, service worker)
    Sayfaya özel dosyalar (anasayfa.js, rehber.js ...) bu dosyadan SONRA yüklenir
    ve buradaki fonksiyonları kullanır. */
 
@@ -490,10 +491,44 @@ function klinikRenginiUygula(renk) {
   kok.style.setProperty("--klinik-vurgu-metin", kontrastOrani(renk, "#ffffff") >= 4.5 ? "#ffffff" : "#1a120d");
 }
 
+// Klinik kendi panelinde kendi rengini; sahip ise bağlı olduğu kliniğin rengini görür
 function kayitliKlinikRenginiUygula() {
-  const klinik = depoOku("klinik", null);
+  const anahtar = depoOku("rol", null) === "veteriner" ? "klinik" : "benimKlinigim";
+  const klinik = depoOku(anahtar, null);
   if (klinik && klinik.renk) {
     klinikRenginiUygula(klinik.renk);
+  }
+}
+
+
+/* ---------- 8. Uygulama olarak kurulum (PWA) ----------
+   sw.js (service worker) siteyi çevrimdışı açılabilir yapar; manifest.webmanifest
+   ana ekran simgesini ve adını tanımlar. Chrome/Android "yükle" isteğini
+   beforeinstallprompt olayıyla bildirir; istek saklanır ve düğmeye basılınca gösterilir. */
+
+let kurulumIstegi = null;
+
+window.addEventListener("beforeinstallprompt", function (olay) {
+  olay.preventDefault(); // Tarayıcının kendi bandı yerine kendi düğmemizi kullanırız
+  kurulumIstegi = olay;
+  document.dispatchEvent(new Event("kurulum-hazir"));
+});
+
+// Site ana ekrandan "uygulama" olarak mı açıldı?
+function uygulamaOlarakAcikMi() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function iPhoneMu() {
+  return /iPhone|iPad|iPod/.test(navigator.userAgent);
+}
+
+function servisCalisaniniKaydet() {
+  const guvenliAdresMi = window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+  if ("serviceWorker" in navigator && guvenliAdresMi) {
+    navigator.serviceWorker.register("sw.js").catch(function () {
+      // Kayıt başarısız olsa da site normal çalışır
+    });
   }
 }
 
@@ -502,3 +537,4 @@ menuyuKur();
 temaDugmesiniKur();
 panelBaglantisiniAyarla();
 kayitliKlinikRenginiUygula();
+servisCalisaniniKaydet();

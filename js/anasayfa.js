@@ -31,5 +31,14 @@ function devamSeridiniGoster() {
   document.getElementById("devam-seridi").hidden = false;
 }
 
+// Ana ekrandaki simgeden açıldıysa ve rol biliniyorsa doğrudan panele geç
+function uygulamaAcilisiniYonlendir() {
+  const bilgi = ROL_BILGILERI[depoOku("rol", null)];
+  if (uygulamaOlarakAcikMi() && bilgi) {
+    window.location.replace(bilgi.sayfa);
+  }
+}
+
 rolSecimDugmeleriniKur();
 devamSeridiniGoster();
+uygulamaAcilisiniYonlendir();

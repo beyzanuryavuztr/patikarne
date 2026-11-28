@@ -7,6 +7,9 @@
   <meta name="description" content="Evcil hayvanınızın aşı, parazit ve muayene kayıtlarını tutun; yaklaşan tarihleri takviminize ekleyin.">
   <meta name="theme-color" content="#f5f7f9">
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="img/ikonlar/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Patikarne">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/tema.js"></script>
   <script src="js/ortak.js" defer></script>
@@ -58,6 +61,7 @@
       <div class="kapsayici">
         <span class="ust-baslik">Sahip paneli</span>
         <h1 id="sayfa-baslik">Sağlık karnesi</h1>
+        <p id="klinik-rozeti" class="klinik-rozeti" hidden></p>
         <div id="hayvan-secici" class="hayvan-secici" role="group" aria-label="Hayvan seçimi" hidden>
           <div id="hayvan-cipleri" class="cip-grubu"></div>
           <button class="dugme dugme--sade" type="button" data-hayvan-ekle>+ Hayvan ekle</button>
@@ -118,6 +122,12 @@
           <div id="yaklasan-listesi" class="yaklasan-listesi"></div>
 
           <div class="ozet-izgara">
+            <!-- Kliniğim: davet bağlantısıyla bağlanılan klinik -->
+            <section id="klinigim-karti" class="ozet-karti klinigim" aria-labelledby="klinigim-baslik" hidden>
+              <h3 id="klinigim-baslik" class="ozet-karti__baslik">Kliniğim</h3>
+              <div id="klinigim-icerik" class="klinigim__icerik"></div>
+            </section>
+
             <!-- Yürüyüş havası (yalnızca köpekler; Open-Meteo API) -->
             <section id="yuruyus-karti" class="ozet-karti" aria-labelledby="yuruyus-baslik" hidden>
               <h3 id="yuruyus-baslik" class="ozet-karti__baslik">Yürüyüş havası</h3>
@@ -309,6 +319,43 @@
             </div>
           </div>
           <p class="not-kutusu kaynak-notu">Bağlantı karnedeki bilgileri içinde taşır; bağlantıyı alan herkes bu bilgileri görebilir. Fotoğraf bağlantıya eklenmez. Yalnızca güvendiğiniz kişilere gönderin.</p>
+
+          <!-- Kayıp ilanı: yazdırılabilir A4 afiş -->
+          <section class="kayip-bolumu" aria-labelledby="kayip-baslik">
+            <h3 id="kayip-baslik">Kayıp ilanı hazırlayın</h3>
+            <p class="ikincil-metin">Umarız hiç gerekmez. Gerekirse fotoğraflı, QR kodlu bir A4 ilanı saniyeler içinde hazırlayıp yazdırabilirsiniz.</p>
+            <form id="kayip-formu" class="form form-kutusu" novalidate>
+              <div class="form-izgara">
+                <div class="alan">
+                  <label class="alan__etiket" for="kayip-yer">Son görüldüğü yer <span class="alan__zorunlu">(zorunlu)</span></label>
+                  <input class="alan__girdi" id="kayip-yer" name="yer" type="text" required minlength="3" maxlength="80" placeholder="Ör. Çayeli, Merkez Mahallesi" aria-describedby="kayip-yer-hata">
+                  <p class="alan__hata" id="kayip-yer-hata" aria-live="polite"></p>
+                </div>
+                <div class="alan">
+                  <label class="alan__etiket" for="kayip-tarih">Son görüldüğü tarih <span class="alan__zorunlu">(zorunlu)</span></label>
+                  <input class="alan__girdi" id="kayip-tarih" name="tarih" type="date" required data-max-mesaji="Tarih bugünden sonra olamaz." aria-describedby="kayip-tarih-hata">
+                  <p class="alan__hata" id="kayip-tarih-hata" aria-live="polite"></p>
+                </div>
+                <div class="alan">
+                  <label class="alan__etiket" for="kayip-tel">Ulaşılacak telefon <span class="alan__zorunlu">(zorunlu)</span></label>
+                  <input class="alan__girdi" id="kayip-tel" name="tel" type="tel" inputmode="tel" required maxlength="20" placeholder="05XX XXX XX XX" aria-describedby="kayip-tel-hata">
+                  <p class="alan__hata" id="kayip-tel-hata" aria-live="polite"></p>
+                </div>
+                <div class="alan">
+                  <label class="alan__etiket" for="kayip-odul">Ödül</label>
+                  <input class="alan__girdi" id="kayip-odul" name="odul" type="text" maxlength="40" placeholder="İsteğe bağlı" aria-describedby="kayip-odul-hata">
+                  <p class="alan__hata" id="kayip-odul-hata" aria-live="polite"></p>
+                </div>
+                <div class="alan alan--genis">
+                  <label class="alan__etiket" for="kayip-aciklama">Ayırt edici özellikler</label>
+                  <textarea class="alan__girdi alan__girdi--kisa" id="kayip-aciklama" name="aciklama" maxlength="200" placeholder="Ör. Kırmızı tasmalı, sol kulağında beyaz leke, ürkek; kovalamayın." aria-describedby="kayip-aciklama-hata"></textarea>
+                  <p class="alan__hata" id="kayip-aciklama-hata" aria-live="polite"></p>
+                </div>
+              </div>
+              <p class="alan__ipucu">Telefon numaranız ilanda ve QR kodunda yer alır (QR kodu api.qrserver.com hizmetiyle oluşturulur). İlan yalnızca bu cihazda hazırlanır.</p>
+              <button class="dugme dugme--birincil" type="submit">İlanı hazırla</button>
+            </form>
+          </section>
         </section>
 
         <!-- Yedekleme ve veri yönetimi -->
@@ -327,6 +374,11 @@
               <p>Daha önce indirdiğiniz Patikarne yedek dosyasını seçin. Bu cihazdaki mevcut kayıtların yerini alır.</p>
               <label class="dugme dugme--ikincil" for="yedek-dosyasi">Dosya seç</label>
               <input id="yedek-dosyasi" class="gorsel-gizli" type="file" accept=".json,application/json" data-yedek-yukle>
+            </article>
+            <article id="kurulum-karti" class="yedek-karti">
+              <h3>Uygulama olarak yükleyin</h3>
+              <p>Patikarne'yi ana ekranınıza ekleyin: simgesinden tek dokunuşla açılır, internet yokken de çalışır. iPhone'da ana ekrana eklenen uygulamanın verileri tarayıcıya göre daha uzun süre korunur.</p>
+              <div id="kurulum-icerik" class="kurulum-icerik"></div>
             </article>
           </div>
           <div class="tehlike-alani">

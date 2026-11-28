@@ -7,6 +7,9 @@
   <meta name="description" content="Aşısı yaklaşan hastalarınızı görün, hatırlatmaları hazır WhatsApp mesajıyla gönderin.">
   <meta name="theme-color" content="#f5f7f9">
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="img/ikonlar/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Patikarne">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/tema.js"></script>
   <script src="js/ortak.js" defer></script>
@@ -124,6 +127,13 @@
             </div>
             <button class="dugme dugme--ikincil" type="submit">Karneyi aç</button>
           </form>
+        </section>
+
+        <!-- Müşteri daveti: kliniğe özel bağlantı ve tezgâh afişi -->
+        <section id="davet-bolumu" class="vet-bolum vet-kutu vet-kutu--vurgulu" aria-labelledby="davet-baslik">
+          <h2 id="davet-baslik" class="vet-kutu__baslik">Müşterilerinizi davet edin</h2>
+          <p class="kucuk-metin ikincil-metin">Bu bağlantıyı veya tezgâh afişindeki QR kodunu paylaşın. Müşterileriniz Patikarne'yi kliniğinizin adı ve rengiyle açar, karnelerini size tek dokunuşla gönderir.</p>
+          <div id="davet-icerik" class="davet-icerik"></div>
         </section>
 
         <!-- Klinik ayarları -->
