@@ -2902,6 +2902,298 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   margin: var(--bosluk-3) 0 0;
 }
 
+/* ---------- Kliniğim, davet ve kurulum ---------- */
+
+.klinik-rozeti {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+  margin: calc(var(--bosluk-2) * -1) 0 var(--bosluk-2);
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background-color: var(--renk-vurgu);
+  color: var(--renk-vurgu-metin);
+  font-size: var(--boyut-kucuk);
+  font-weight: 600;
+}
+
+.klinigim {
+  border-color: var(--renk-vurgu);
+  box-shadow: inset 4px 0 0 var(--renk-vurgu);
+}
+
+.klinigim__icerik {
+  display: grid;
+  gap: var(--bosluk-3);
+}
+
+.klinigim__ad {
+  margin: 0;
+  font-family: var(--yazi-baslik);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--renk-baslik);
+}
+
+.klinigim__kaldir {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--boyut-kucuk);
+}
+
+.metin-dugmesi--dugme {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+}
+
+.vet-kutu--vurgulu {
+  border-color: var(--renk-vurgu);
+  background: linear-gradient(var(--renk-vurgu-acik), var(--renk-yuzey) 9rem);
+}
+
+.davet-icerik {
+  display: grid;
+  gap: var(--bosluk-2);
+  margin-top: var(--bosluk-3);
+}
+
+.davet-icerik__baglanti {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.8125rem;
+}
+
+.davet-icerik .dugme {
+  min-height: 42px;
+  font-size: 0.9375rem;
+}
+
+.kurulum-icerik {
+  margin-top: auto;
+}
+
+.kurulum-icerik p {
+  margin: 0;
+}
+
+.kayip-bolumu {
+  margin-top: var(--bosluk-6);
+  padding-top: var(--bosluk-5);
+  border-top: 1px solid var(--renk-cizgi);
+}
+
+/* ---------- Yazdırılabilir afişler (afis.html) ----------
+   Ekranda A4 oranında bir kâğıt gibi görünür; yazdırınca tam sayfa olur. */
+
+.afis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bosluk-4);
+  max-width: 46rem;
+  min-height: 60rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  border-radius: var(--kose);
+  background-color: #ffffff;
+  color: #0d2235;
+  box-shadow: var(--golge);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.afis p {
+  margin: 0;
+}
+
+.afis__ust {
+  padding-bottom: var(--bosluk-3);
+  border-bottom: 4px solid var(--renk-vurgu);
+}
+
+.afis__kurum {
+  font-family: var(--yazi-baslik);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--renk-vurgu);
+}
+
+.tema-koyu .afis__kurum {
+  color: #0b5878;
+}
+
+.afis__baslik {
+  margin: 0;
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #0d2235;
+}
+
+.afis__giris {
+  font-size: 1.25rem;
+  color: #33475a;
+}
+
+.afis__orta {
+  display: grid;
+  gap: var(--bosluk-5);
+  align-items: center;
+}
+
+.afis__qr {
+  justify-self: center;
+  padding: var(--bosluk-3);
+  border: 3px solid #0d2235;
+  border-radius: var(--kose);
+  background-color: #ffffff;
+}
+
+.afis__qr img {
+  width: 13rem;
+  height: 13rem;
+}
+
+.afis__qr-yedek {
+  max-width: 14rem;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.afis__adimlar {
+  display: grid;
+  gap: var(--bosluk-3);
+  padding-left: 1.4rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.afis__adimlar li::marker {
+  font-family: var(--yazi-baslik);
+  color: #d07a2a;
+}
+
+.afis__alt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--bosluk-2);
+  margin-top: auto;
+  padding-top: var(--bosluk-3);
+  border-top: 1px solid #dfe6ec;
+  font-size: 0.9375rem;
+  color: #4f6276;
+}
+
+.afis__imza {
+  font-family: var(--yazi-baslik);
+  font-weight: 700;
+  color: #0b5878;
+}
+
+/* Kayıp ilanı */
+.afis__kayip-bandi {
+  align-self: flex-start;
+  padding: 0.4rem 1.2rem;
+  border-radius: 999px;
+  background-color: #b3261e;
+  color: #ffffff;
+  font-family: var(--yazi-baslik);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.afis__govde {
+  display: grid;
+  gap: var(--bosluk-4);
+}
+
+.afis__foto {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--kose);
+  background-color: #e9eff4;
+}
+
+.afis__foto--yok {
+  display: grid;
+  place-items: center;
+  color: #4f6276;
+}
+
+.afis__bilgiler {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem var(--bosluk-3);
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.afis__bilgiler dt {
+  color: #4f6276;
+}
+
+.afis__bilgiler dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.afis__aciklama {
+  font-size: 1.125rem;
+}
+
+.afis__odul {
+  align-self: flex-start;
+  padding: 0.5rem 1rem;
+  border-radius: var(--kose-kucuk);
+  background-color: #f5a65b;
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.afis__iletisim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bosluk-4);
+  padding: var(--bosluk-4);
+  border-radius: var(--kose);
+  background-color: #0c2d45;
+  color: #ffffff;
+}
+
+.afis__iletisim .afis__qr {
+  border-color: #ffffff;
+}
+
+.afis__iletisim .afis__qr img {
+  width: 9rem;
+  height: 9rem;
+}
+
+.afis__iletisim-etiket {
+  font-size: 0.9375rem;
+  color: #c9d6e1;
+}
+
+.afis__telefon {
+  margin: 0.3rem 0 !important;
+  font-family: var(--yazi-baslik);
+  font-size: clamp(2rem, 1.4rem + 2.5vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f5a65b;
+}
+
 /* Paneller (geliştirme sürecindeki sayfalar) */
 .panel-basi {
   padding-block: var(--bosluk-6) var(--bosluk-4);
@@ -3105,6 +3397,15 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 
   .form-izgara--uclu {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  .afis__orta {
+    grid-template-columns: auto 1fr;
+  }
+
+  .afis__govde {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: start;
   }
 
   /* Tablette kayıtlar tablo satırı gibi: tarih | açıklama | sonraki | sil */
@@ -3378,5 +3679,18 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 
   .panel-basi {
     padding-block: 0 1rem;
+  }
+
+  /* Afiş yazdırılırken yalnızca afiş görünür, tam A4 sayfası olur */
+  .afis {
+    max-width: none;
+    min-height: calc(297mm - 32mm);
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .afis-bolumu {
+    padding: 0;
   }
 }
