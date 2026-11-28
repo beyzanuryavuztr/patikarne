@@ -8,6 +8,7 @@
    5b. Mama takibi ve kilo grafiği (SVG)
    5c. Yürüyüş havası (Open-Meteo API, yalnızca köpekler)
    6. Veterinerle paylaşma (bağlantı ve WhatsApp)
+   6b. Kliniğim (davet bağlantısı), kayıp ilanı, uygulama kurulumu
    7. Örnek veriler, yedekleme ve silme
    Ekrana yazılan her kullanıcı girdisi textContent ile yazılır. */
 
@@ -134,6 +135,8 @@ function ekraniGuncelle() {
     return hayvan.demo;
   });
 
+  // Klinik rozeti, henüz hayvan eklenmemişken de (davetle yeni gelen kullanıcı) görünür
+  klinigimiCiz();
   if (!hayvanVarMi) {
     return;
   }
@@ -147,6 +150,7 @@ function ekraniGuncelle() {
   hayvanCipleriniCiz();
   hayvanKartiniCiz();
   yaklasanlariCiz();
+  kayipFormunuHazirla();
   yuruyusKartiniCiz();
   mamaDurumunuCiz();
   kiloGrafiginiCiz();
@@ -1244,7 +1248,10 @@ paylasFormu.addEventListener("submit", async function (olay) {
     : uzunlukMetni + "Mesajlaşma uygulamaları için uygun uzunlukta.";
 
   const mesaj = hayvan.ad + " için Patikarne sağlık karnesi: " + baglanti;
-  document.getElementById("paylas-whatsapp").href = whatsappLinki("", mesaj);
+  const klinik = depoOku("benimKlinigim", null);
+  const paylasWhatsapp = document.getElementById("paylas-whatsapp");
+  paylasWhatsapp.href = whatsappLinki(klinik ? klinik.tel : "", mesaj);
+  paylasWhatsapp.textContent = klinik && klinik.tel ? klinik.ad + " WhatsApp hattına gönder" : "WhatsApp ile gönder";
   document.getElementById("paylas-onizle").href = baglanti;
   paylasSonucu.hidden = false;
   paylasBaglantisi.focus();
@@ -1267,6 +1274,142 @@ document.getElementById("paylas-dugmesi").addEventListener("click", async functi
 paylasBaglantisi.addEventListener("focus", function () {
   paylasBaglantisi.select();
 });
+
+
+/* ---------- 6b. Kliniğim, kayıp ilanı ve uygulama kurulumu ---------- */
+
+// Klinik davet bağlantısıyla (sahip.html#klinik=...) gelindiyse kliniği kaydet
+function klinikDavetiniIsle() {
+  if (window.location.hash.indexOf("#klinik=") !== 0) {
+    return;
+  }
+  const klinik = klinikDavetiniCoz(window.location.hash);
+  // Adres çubuğundaki davet kodu temizlenir (sayfa yenilenince tekrar işlenmesin)
+  history.replaceState(null, "", window.location.pathname + window.location.search);
+  if (!klinik) {
+    bildirimGoster("Klinik davet bağlantısı okunamadı.", "hata");
+    return;
+  }
+  depoYaz("benimKlinigim", klinik);
+  depoYaz("rol", "sahip");
+  panelBaglantisiniAyarla();
+  klinikRenginiUygula(klinik.renk || null);
+  bildirimGoster(klinik.ad + " ile bağlantınız kuruldu.");
+}
+
+function klinigimiCiz() {
+  const klinik = depoOku("benimKlinigim", null);
+  const rozet = document.getElementById("klinik-rozeti");
+  const kart = document.getElementById("klinigim-karti");
+  rozet.hidden = !klinik;
+  kart.hidden = !klinik;
+  if (!klinik) {
+    return;
+  }
+  rozet.textContent = klinik.ad + " iş birliğiyle";
+
+  const parcalar = [ogeOlustur("p", "klinigim__ad", klinik.ad)];
+  const dugmeler = ogeOlustur("div", "dugme-grubu");
+  if (klinik.tel) {
+    const whatsapp = ogeOlustur("a", "dugme dugme--birincil", "WhatsApp'tan yazın");
+    const hayvan = seciliHayvan();
+    whatsapp.href = whatsappLinki(klinik.tel, "Merhaba, " + (hayvan ? hayvan.ad + " için " : "") + "randevu almak istiyorum.");
+    whatsapp.target = "_blank";
+    whatsapp.rel = "noopener";
+    dugmeler.appendChild(whatsapp);
+    const ara = ogeOlustur("a", "dugme dugme--ikincil", "Arayın");
+    ara.href = "tel:+" + klinik.tel;
+    dugmeler.appendChild(ara);
+  } else {
+    parcalar.push(ogeOlustur("p", "kucuk-metin ikincil-metin", "Kliniğin telefon numarası davet bağlantısında yer almıyor."));
+  }
+  const gonder = ogeOlustur("button", "dugme dugme--sade", "Karnemi kliniğe gönder");
+  gonder.type = "button";
+  gonder.dataset.sekmeyeGit = "paylas";
+  dugmeler.appendChild(gonder);
+  parcalar.push(dugmeler);
+
+  const kaldir = ogeOlustur("button", "metin-dugmesi kucuk-metin klinigim__kaldir", "Klinik bağlantısını kaldır");
+  kaldir.type = "button";
+  kaldir.addEventListener("click", function () {
+    if (window.confirm(klinik.ad + " ile bağlantı kaldırılsın mı? Kayıtlarınız silinmez.")) {
+      depoSil("benimKlinigim");
+      klinikRenginiUygula(null);
+      ekraniGuncelle();
+    }
+  });
+  parcalar.push(kaldir);
+  document.getElementById("klinigim-icerik").replaceChildren(...parcalar);
+}
+
+// --- Kayıp ilanı: bilgiler kaydedilir, afis.html sayfası A4 ilanı çizer ---
+
+const kayipFormu = document.getElementById("kayip-formu");
+
+function kayipFormunuHazirla() {
+  const hayvan = seciliHayvan();
+  const onceki = depoOku("kayipIlani", null);
+  kayipFormu.reset();
+  formHatalariniTemizle(kayipFormu);
+  kayipFormu.elements.tarih.max = bugunMetni();
+  kayipFormu.elements.tarih.value = bugunMetni();
+  const sahipBilgisi = depoOku("sahipBilgisi", { tel: "" });
+  kayipFormu.elements.tel.value = (onceki && onceki.tel) || sahipBilgisi.tel || "";
+  if (onceki && onceki.hayvanId === hayvan.id) {
+    kayipFormu.elements.yer.value = onceki.yer;
+    kayipFormu.elements.tarih.value = onceki.tarih;
+    kayipFormu.elements.odul.value = onceki.odul;
+    kayipFormu.elements.aciklama.value = onceki.aciklama;
+  }
+}
+
+kayipFormu.addEventListener("submit", function (olay) {
+  olay.preventDefault();
+  const ilkHataliAlan = formuDogrula(kayipFormu);
+  if (ilkHataliAlan !== null) {
+    ilkHataliAlan.focus();
+    return;
+  }
+  const alanlar = kayipFormu.elements;
+  depoYaz("kayipIlani", {
+    hayvanId: seciliHayvanId,
+    yer: alanlar.yer.value.trim(),
+    tarih: alanlar.tarih.value,
+    tel: alanlar.tel.value.trim(),
+    odul: alanlar.odul.value.trim(),
+    aciklama: alanlar.aciklama.value.trim()
+  });
+  window.location.href = "afis.html#kayip";
+});
+
+// --- Uygulama olarak kurulum kartı ---
+
+function kurulumKartiniCiz() {
+  const icerik = document.getElementById("kurulum-icerik");
+  if (uygulamaOlarakAcikMi()) {
+    icerik.replaceChildren(ogeOlustur("p", "durum-var", "Patikarne'yi uygulama olarak kullanıyorsunuz."));
+    return;
+  }
+  if (kurulumIstegi) {
+    const dugme = ogeOlustur("button", "dugme dugme--birincil", "Uygulamayı yükle");
+    dugme.type = "button";
+    dugme.addEventListener("click", async function () {
+      kurulumIstegi.prompt();
+      await kurulumIstegi.userChoice;
+      kurulumIstegi = null;
+      kurulumKartiniCiz();
+    });
+    icerik.replaceChildren(dugme);
+    return;
+  }
+  const yonerge = iPhoneMu()
+    ? "Safari'de alttaki Paylaş simgesine, ardından \"Ana Ekrana Ekle\"ye dokunun."
+    : "Tarayıcınızın menüsünden \"Uygulamayı yükle\" veya \"Ana ekrana ekle\" seçeneğini kullanın.";
+  icerik.replaceChildren(ogeOlustur("p", "kucuk-metin ikincil-metin", yonerge));
+}
+
+// Chrome "yüklenebilir" dediğinde kart düğmeyle yenilenir
+document.addEventListener("kurulum-hazir", kurulumKartiniCiz);
 
 
 /* ---------- 7. Örnek veriler, yedekleme ve silme ---------- */
@@ -1302,6 +1445,11 @@ function ornekVerileriYukle() {
     ornekKayit(pamuk, "tartim", "Tartım", 60, null, 3.9)
   ];
 
+  // Kliniğim kartını göstermek için örnek klinik (kendi kliniğiniz varsa dokunulmaz)
+  if (!depoOku("benimKlinigim", null)) {
+    depoYaz("benimKlinigim", { ad: "Örnek Veteriner Kliniği", tel: "", renk: "", demo: true });
+  }
+
   hayvanlar = hayvanlar.concat([maya, pamuk]);
   kayitlar = kayitlar.concat(ornekKayitlar);
   if (!verileriKaydet()) {
@@ -1320,6 +1468,10 @@ function ornekVerileriKaldir() {
   kayitlar = kayitlar.filter(function (kayit) {
     return !kayit.demo;
   });
+  const klinik = depoOku("benimKlinigim", null);
+  if (klinik && klinik.demo) {
+    depoSil("benimKlinigim");
+  }
   verileriKaydet();
   ekraniGuncelle();
   bildirimGoster("Örnek veriler kaldırıldı.");
@@ -1418,6 +1570,9 @@ canliDogrulamayiKur(hayvanFormu);
 canliDogrulamayiKur(paylasFormu);
 canliDogrulamayiKur(mamaFormu);
 canliDogrulamayiKur(sehirFormu);
+canliDogrulamayiKur(kayipFormu);
+klinikDavetiniIsle();
+kurulumKartiniCiz();
 paylasFormunuHazirla();
 kayitFormunuHazirla();
 irkOnerileriniYukle();
