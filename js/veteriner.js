@@ -3,6 +3,7 @@
    1. Veriler: örnek hastalar data/demo-hastalar.json dosyasından fetch ile gelir
       (tarihler bugüne göre hesaplanır); sahiplerden gelen karneler localStorage'dadır.
    2. Hatırlatma listesi: 7 gün içinde gelen ve geciken uygulamalar, WhatsApp mesajıyla.
+   2b. Bu ayın özeti: gönderilen hatırlatma, geri dönen hasta ve tahmini ek gelir.
    3. Hasta listesi: arama ve tür filtresi.
    4. Kayıt gönderme: muayenede yapılan işlem bir bağlantıya dönüştürülüp sahibe gönderilir.
    5. Klinik ayarları: ad, WhatsApp numarası ve kurumsal renk (kontrast kontrolüyle).
@@ -150,6 +151,15 @@ function hatirlatmaOgesiOlustur(oge) {
   whatsapp.target = "_blank";
   whatsapp.rel = "noopener";
   whatsapp.setAttribute("aria-label", hasta.ad + " için WhatsApp hatırlatması gönder (yeni sekmede açılır)");
+  whatsapp.addEventListener("click", function () {
+    hatirlatmaKaydet(hasta, kayit);
+    whatsapp.textContent = "Hatırlatıldı · tekrar gönder";
+  });
+  const onceki = sonHatirlatma(kayit.id);
+  if (onceki) {
+    whatsapp.textContent = "Hatırlatıldı · tekrar gönder";
+    bilgi.appendChild(ogeOlustur("span", "rozet rozet--dusuk", "Hatırlatıldı: " + tarihGoster(onceki.tarih)));
+  }
   kart.appendChild(whatsapp);
   return kart;
 }
@@ -185,6 +195,82 @@ function hatirlatmalariCiz(hastalar) {
     kartlar.unshift(ogeOlustur("p", "kucuk-metin ikincil-metin", "Telefon numarası olmayan hastalarda WhatsApp, mesajı göndereceğiniz kişiyi seçmenizi ister."));
   }
   hatirlatmaListesi.replaceChildren(...kartlar);
+}
+
+
+/* ---------- 2b. Bu ayın özeti (hatırlatma → geri dönüş → gelir) ----------
+   WhatsApp hatırlatmasına tıklanınca kayıt tutulur. Aynı hastaya sonraki 45 gün içinde
+   kayıt gönderilirse hasta "geri döndü" sayılır. Tahmini gelir = geri dönen × ortalama ücret. */
+
+const VARSAYILAN_UCRET = 750;
+
+function hatirlatmaGecmisi() {
+  return depoOku("hatirlatmaGecmisi", []);
+}
+
+function hatirlatmaKaydet(hasta, kayit) {
+  const gecmis = hatirlatmaGecmisi();
+  gecmis.push({ id: kimlikUret(), hastaId: hasta.id, kayitId: kayit.id, tarih: bugunMetni(), geriDonus: false });
+  depoYaz("hatirlatmaGecmisi", gecmis.slice(-500));
+  istatistikleriCiz();
+}
+
+// Kayıt gönderilen hasta, son 45 günde hatırlatılmışsa "geri döndü" olarak işaretlenir
+function geriDonusuIsaretle(hastaId) {
+  const sinir = gunEkle(bugunMetni(), -45);
+  const gecmis = hatirlatmaGecmisi().map(function (h) {
+    if (h.hastaId === hastaId && !h.geriDonus && h.tarih >= sinir) {
+      h.geriDonus = true;
+    }
+    return h;
+  });
+  depoYaz("hatirlatmaGecmisi", gecmis);
+}
+
+function sonHatirlatma(kayitId) {
+  const gecmis = hatirlatmaGecmisi().filter(function (h) {
+    return h.kayitId === kayitId;
+  });
+  return gecmis.length > 0 ? gecmis[gecmis.length - 1] : null;
+}
+
+function istatistikKutusu(deger, etiket, vurguluMu) {
+  const kutu = ogeOlustur("div", "istatistik" + (vurguluMu ? " istatistik--vurgulu" : ""));
+  kutu.appendChild(ogeOlustur("p", "istatistik__deger", deger));
+  kutu.appendChild(ogeOlustur("p", "istatistik__etiket", etiket));
+  return kutu;
+}
+
+function istatistikleriCiz() {
+  const ayBasi = bugunMetni().slice(0, 8) + "01";
+  const buAy = hatirlatmaGecmisi().filter(function (h) {
+    return h.tarih >= ayBasi;
+  });
+  const ucret = Number(klinikBilgisi().ucret) || VARSAYILAN_UCRET;
+  const not = document.getElementById("istatistik-not");
+
+  let gonderilen = buAy.length;
+  let donen = buAy.filter(function (h) {
+    return h.geriDonus;
+  }).length;
+  // Hiç hatırlatma yokken örnek hastalar gösteriliyorsa, nasıl görüneceği örnek rakamlarla gösterilir
+  const ornekMi = gonderilen === 0 && ornekVerilerYuklendi && !depoOku("ornekHastalarGizli", false);
+  if (ornekMi) {
+    gonderilen = 18;
+    donen = 11;
+    not.textContent = "Örnek rakamlar. WhatsApp hatırlatması gönderdikçe gerçek rakamlarınız görünür.";
+  } else {
+    not.textContent = "Tahmini gelir, ortalama işlem ücreti (" + ucret.toLocaleString("tr-TR") + " ₺) ile hesaplanır.";
+  }
+  const oran = gonderilen > 0 ? Math.round(donen / gonderilen * 100) : 0;
+  const gelir = donen * ucret;
+
+  document.getElementById("istatistikler").replaceChildren(
+    istatistikKutusu(String(gonderilen), "hatırlatma gönderildi"),
+    istatistikKutusu(String(donen), "hasta geri döndü"),
+    istatistikKutusu("%" + oran, "dönüş oranı"),
+    istatistikKutusu(gelir.toLocaleString("tr-TR") + " ₺", "tahmini ek gelir", true)
+  );
 }
 
 
@@ -282,6 +368,7 @@ function paneliCiz() {
   const ornekGizliMi = depoOku("ornekHastalarGizli", false);
   document.getElementById("demo-seridi").hidden = ornekGizliMi || !ornekVerilerYuklendi;
   document.getElementById("demo-geri-seridi").hidden = !ornekGizliMi;
+  istatistikleriCiz();
   hatirlatmalariCiz(hastalar);
   hastalariCiz(hastalar);
   randevulariCiz(hastalar);
@@ -386,6 +473,7 @@ islemFormu.addEventListener("submit", async function (olay) {
   // Kayıt klinikte de saklanır; hatırlatma listesi bu yeni tarihi de görür
   const ekKayitlar = depoOku("klinikKayitlari", []);
   ekKayitlar.push(kayit);
+  geriDonusuIsaretle(hasta.id);
   if (!depoYaz("klinikKayitlari", ekKayitlar)) {
     bildirimGoster("Kaydedilemedi: tarayıcı hafızası dolu.", "hata");
     return;
@@ -461,6 +549,7 @@ function klinikFormunuDoldur() {
   const klinik = klinikBilgisi();
   klinikFormu.elements.ad.value = klinik.ad || "";
   klinikFormu.elements.tel.value = klinik.tel || "";
+  klinikFormu.elements.ucret.value = klinik.ucret || "";
   renkGirdisi.value = klinik.renk || VARSAYILAN_RENK;
   document.getElementById("ayar-uyari").hidden = Boolean(klinik.ad);
   renkBilgisiniGuncelle();
@@ -500,6 +589,7 @@ klinikFormu.addEventListener("submit", function (olay) {
   const klinik = {
     ad: klinikFormu.elements.ad.value.trim(),
     tel: klinikFormu.elements.tel.value.trim(),
+    ucret: klinikFormu.elements.ucret.value === "" ? "" : Math.round(Number(klinikFormu.elements.ucret.value)),
     renk: renkGirdisi.value
   };
   depoYaz("klinik", klinik);

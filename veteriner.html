@@ -75,6 +75,15 @@
 
     <div class="kapsayici vet-izgara">
       <div class="vet-izgara__ana">
+        <!-- Bu ayın özeti: hatırlatmaların kliniğe kazandırdıkları -->
+        <section class="vet-bolum" aria-labelledby="istatistik-baslik">
+          <header class="sekme-paneli__ust">
+            <h2 id="istatistik-baslik">Bu ay</h2>
+            <p id="istatistik-not" class="kucuk-metin ikincil-metin"></p>
+          </header>
+          <div id="istatistikler" class="istatistikler"></div>
+        </section>
+
         <!-- Hatırlatma listesi -->
         <section class="vet-bolum" aria-labelledby="hatirlatma-baslik">
           <header class="sekme-paneli__ust">
@@ -150,6 +159,12 @@
               <label class="alan__etiket" for="klinik-tel">Klinik WhatsApp numarası</label>
               <input class="alan__girdi" id="klinik-tel" name="tel" type="tel" inputmode="tel" maxlength="20" placeholder="05XX XXX XX XX" aria-describedby="klinik-tel-hata">
               <p class="alan__hata" id="klinik-tel-hata" aria-live="polite"></p>
+            </div>
+            <div class="alan">
+              <label class="alan__etiket" for="klinik-ucret">Ortalama işlem ücreti (₺)</label>
+              <input class="alan__girdi" id="klinik-ucret" name="ucret" type="number" inputmode="numeric" min="0" max="100000" step="1" placeholder="750" aria-describedby="klinik-ucret-ipucu klinik-ucret-hata">
+              <p class="alan__ipucu" id="klinik-ucret-ipucu">Aylık özetteki tahmini gelir için; aşı veya kontrol başına ortalama.</p>
+              <p class="alan__hata" id="klinik-ucret-hata" aria-live="polite"></p>
             </div>
             <div class="alan">
               <label class="alan__etiket" for="klinik-renk">Kurumsal renk</label>
