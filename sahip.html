@@ -68,7 +68,7 @@
     <!-- Hiç hayvan yokken görünen karşılama -->
     <section id="bos-panel" class="bolum--ince" aria-labelledby="bos-baslik" hidden>
       <div class="kapsayici">
-        <article class="bos-karsilama">
+        <div class="bos-karsilama">
           <img class="bos-karsilama__foto"
                src="img/fotograflar/bos-durum-800.webp"
                width="800" height="800" loading="lazy"
@@ -83,7 +83,7 @@
             <p class="kucuk-metin ikincil-metin">Örnek veriler "Yedekle" bölümünden tek dokunuşla kaldırılabilir. Daha önce yedek aldıysanız <label class="metin-dugmesi" for="yedek-dosyasi-bos">yedekten geri yükleyin</label>.</p>
             <input id="yedek-dosyasi-bos" class="gorsel-gizli" type="file" accept=".json,application/json" data-yedek-yukle>
           </div>
-        </article>
+        </div>
       </div>
     </section>
 
@@ -91,7 +91,7 @@
     <div id="dolu-panel" class="kapsayici panel-izgara" hidden>
       <aside class="hayvan-paneli" aria-labelledby="hayvan-adi">
         <div id="hayvan-gorseli" class="hayvan-paneli__gorsel"></div>
-        <h2 id="hayvan-adi" class="hayvan-paneli__ad"></h2>
+        <h2 id="hayvan-adi" class="hayvan-paneli__ad">Hayvanınız</h2>
         <p id="hayvan-ozet" class="hayvan-paneli__ozet"></p>
         <dl id="hayvan-bilgileri" class="hayvan-bilgileri"></dl>
         <div class="dugme-grubu hayvan-paneli__dugmeler">
