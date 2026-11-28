@@ -6,6 +6,7 @@
    3. Hasta listesi: arama ve tür filtresi.
    4. Kayıt gönderme: muayenede yapılan işlem bir bağlantıya dönüştürülüp sahibe gönderilir.
    5. Klinik ayarları: ad, WhatsApp numarası ve kurumsal renk (kontrast kontrolüyle).
+   5b. Müşteri daveti: kliniğe özel bağlantı ve QR'lı tezgâh afişi.
    6. Paylaşılan karneyi bağlantıdan açma. */
 
 const TUR_ADLARI = { kedi: "Kedi", kopek: "Köpek" };
@@ -464,6 +465,7 @@ function klinikFormunuDoldur() {
   document.getElementById("ayar-uyari").hidden = Boolean(klinik.ad);
   renkBilgisiniGuncelle();
   basligiGuncelle();
+  davetBolumunuCiz();
 }
 
 function basligiGuncelle() {
@@ -501,7 +503,11 @@ klinikFormu.addEventListener("submit", function (olay) {
     renk: renkGirdisi.value
   };
   depoYaz("klinik", klinik);
+  // Klinik ayarlarını kaydeden kişi kliniktir: rol hatırlanır
+  depoYaz("rol", "veteriner");
+  panelBaglantisiniAyarla();
   klinikRenginiUygula(klinik.renk);
+  davetBolumunuCiz();
   document.getElementById("ayar-uyari").hidden = true;
   basligiGuncelle();
   paneliCiz();
@@ -517,6 +523,50 @@ document.getElementById("renk-sifirla").addEventListener("click", function () {
   klinikRenginiUygula(null);
   bildirimGoster("Varsayılan renge dönüldü.");
 });
+
+
+/* ---------- 5b. Müşteri daveti ---------- */
+
+function davetBolumunuCiz() {
+  const klinik = klinikBilgisi();
+  const icerik = document.getElementById("davet-icerik");
+  if (!klinik.ad) {
+    icerik.replaceChildren(ogeOlustur("p", "not-kutusu not-kutusu--uyari", "Davet bağlantınızı oluşturmak için önce aşağıdan klinik adınızı kaydedin."));
+    return;
+  }
+  const baglanti = klinikDavetLinki(klinik);
+  const etiket = ogeOlustur("label", "alan__etiket", "Davet bağlantınız");
+  etiket.htmlFor = "davet-baglantisi";
+  const girdi = ogeOlustur("input", "alan__girdi davet-icerik__baglanti");
+  girdi.id = "davet-baglantisi";
+  girdi.type = "text";
+  girdi.readOnly = true;
+  girdi.value = baglanti;
+  girdi.addEventListener("focus", function () {
+    girdi.select();
+  });
+
+  const dugmeler = ogeOlustur("div", "dugme-grubu");
+  const afis = ogeOlustur("a", "dugme dugme--birincil", "Tezgâh afişini yazdır");
+  afis.href = "afis.html#klinik";
+  const kopyala = ogeOlustur("button", "dugme dugme--ikincil", "Kopyala");
+  kopyala.type = "button";
+  kopyala.addEventListener("click", async function () {
+    const sonuc = await panoyaKopyala(baglanti);
+    if (sonuc === "kopyalandi") {
+      bildirimGoster("Davet bağlantısı kopyalandı.");
+    } else {
+      girdi.focus();
+      bildirimGoster("Bağlantıyı seçip kopyalayın.", "hata");
+    }
+  });
+  const whatsapp = ogeOlustur("a", "dugme dugme--sade", "WhatsApp'ta paylaş");
+  whatsapp.href = whatsappLinki("", klinik.ad + " olarak evcil dostlarınızın aşı karnesini artık telefonunuzda tutabilirsiniz. Ücretsiz katılmak için: " + baglanti);
+  whatsapp.target = "_blank";
+  whatsapp.rel = "noopener";
+  dugmeler.append(afis, kopyala, whatsapp);
+  icerik.replaceChildren(etiket, girdi, dugmeler);
+}
 
 
 /* ---------- 6. Paylaşılan karneyi bağlantıdan açma ---------- */

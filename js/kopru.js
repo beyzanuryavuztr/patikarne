@@ -4,7 +4,9 @@
       dışarıdan geldiği için güvenilmez kabul edilir. Yalnızca bilinen alanlar,
       doğru türde ve makul uzunlukta ise alınır; geri kalan her şey atılır.
    2. Google Takvim bağlantısı (anahtarsız): yaklaşan tarihi telefonun takvimine ekler.
-   3. Dosya indirme: yedek dosyasını kullanıcının cihazına kaydeder. */
+   3. Dosya indirme: yedek dosyasını kullanıcının cihazına kaydeder.
+   4-6. Paylaşım bağlantısı, WhatsApp ve yaklaşan tarihler.
+   7. Klinik davet bağlantısı (white-label: kliniğin adı ve rengiyle açılış). */
 
 const KAYIT_TIPLERI = ["asi", "ilac", "parazit", "ziyaret", "tartim"];
 const KAYIT_TIP_ADLARI = { asi: "Aşı", ilac: "İlaç", parazit: "Parazit", ziyaret: "Muayene", tartim: "Tartım" };
@@ -363,4 +365,41 @@ function yaklasanKayitlariBul(kayitListesi) {
     return a.sonrakiTarih.localeCompare(b.sonrakiTarih);
   });
   return yaklasanlar;
+}
+
+
+/* ---------- 7. Klinik davet bağlantısı ----------
+   Klinik, müşterilerine kendi davet bağlantısını (ve afişteki QR kodunu) verir:
+   sahip.html#klinik=<kod>. Bağlantı yalnızca kliniğin herkese açık bilgilerini
+   (ad, WhatsApp numarası, kurumsal renk) taşır; hasta bilgisi içermez. */
+
+function klinikDavetLinki(klinik) {
+  const yuk = bosAlanlariAt({
+    v: 1,
+    ad: metinAl(klinik.ad, 80),
+    tel: telefonuDuzenle(klinik.tel || ""),
+    renk: /^#[0-9a-f]{6}$/i.test(klinik.renk || "") ? klinik.renk : ""
+  });
+  const sahipSayfasi = new URL("sahip.html", window.location.href);
+  sahipSayfasi.hash = "";
+  return sahipSayfasi.href + "#klinik=" + baytlariBase64urlYap(new TextEncoder().encode(JSON.stringify(yuk)));
+}
+
+// Davet bağlantısını çözer; bozuksa null döner. Okunaksız renk kabul edilmez.
+function klinikDavetiniCoz(hashMetni) {
+  const eslesme = /^#klinik=([A-Za-z0-9_-]+)$/.exec(hashMetni);
+  if (!eslesme) {
+    return null;
+  }
+  try {
+    const ham = JSON.parse(new TextDecoder().decode(base64urlBaytlaraCevir(eslesme[1])));
+    const ad = ham && ham.v === 1 ? metinAl(ham.ad, 80) : "";
+    if (ad.length < 2) {
+      return null;
+    }
+    const renkGecerliMi = typeof ham.renk === "string" && /^#[0-9a-f]{6}$/i.test(ham.renk) && kontrastOrani(ham.renk, "#f5f7f9") >= 4.5;
+    return { ad: ad, tel: telefonuDuzenle(ham.tel || ""), renk: renkGecerliMi ? ham.renk : "" };
+  } catch (hata) {
+    return null;
+  }
 }
