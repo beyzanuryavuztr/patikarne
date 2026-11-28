@@ -1,0 +1,676 @@
+# Patikarne kod açıklaması: çalışma kılavuzu
+
+Bu belge Patikarne projesinin kodunu baştan sona, sade bir dille anlatır. Amacı, kodun her parçasını anlayıp gerektiğinde yazılı olarak kendi cümlelerimle açıklayabilmemdir.
+
+---
+
+## 1. Bu belge nasıl okunur
+
+- Önce **2. Büyük resim** bölümünü okuyun. Sitenin genel çalışma mantığını orada anlattım; ayrıntılar ancak bu resim kafada oturunca anlam kazanıyor.
+- Bir terimi bilmiyorsanız **3. Temel kavramlar sözlüğü** bölümüne bakın. Her kavramın yanında bu projeden küçük bir örnek var.
+- **4. Dosya dosya açıklama** bölümü, her JavaScript dosyasını fonksiyon fonksiyon anlatır. Fonksiyon adları koddaki adların aynısıdır; kodda arama yaparak (Ctrl+F) hemen bulabilirsiniz.
+- **5. Gereksinim → nerede** tablosu, ödev belgesindeki her maddenin hangi dosyada ve hangi fonksiyon ya da seçicide karşılandığını gösterir. Satır numarası yerine ad verdim, çünkü satır numaraları kod değiştikçe kayar.
+- **6. Hoca sorarsa** bölümü, sınavda gelebilecek sorulara birinci tekil şahısla yazılmış örnek cevaplardır.
+- **7. Kendini sına** bölümü cevapsız sorulardan oluşur; belgeyi bitirdikten sonra kendimi denemek için.
+
+Kod alıntıları `bu biçimde` gösterilir ve en fazla birkaç satırdır.
+
+---
+
+## 2. Büyük resim
+
+Patikarne, evcil hayvan sahipleri ile veteriner kliniklerini buluşturan bir dijital sağlık karnesidir. Site altı HTML sayfasından oluşur: tanıtım ve rol seçimi için `index.html`, hayvan sahibi paneli `sahip.html`, klinik paneli `veteriner.html`, tehlikeli besinler ve ırklar için `rehber.html`, kliniklere tanıtım ve demo talep formu için `klinikler.html`, paylaşılan karnenin açıldığı `karne.html`.
+
+Sitenin bir sunucusu ve veritabanı yoktur. GitHub Pages yalnızca dosyaları tarayıcıya gönderir; bütün işlem kullanıcının tarayıcısında JavaScript ile yapılır. Kullanıcının verileri (hayvanlar, aşı kayıtları, klinik ayarları, tema tercihi) tarayıcının `localStorage` adlı küçük kalıcı hafızasında, başına `patikarne:` eklenmiş anahtarlarla ve JSON metni olarak saklanır. Bu yüzden sayfa yenilense ya da tarayıcı kapatılıp açılsa da veriler durur; ama başka bir cihazda görünmez.
+
+İki panel vardır. **Sahip paneli**nde kullanıcı hayvan ekler; aşı, parazit, ilaç, muayene ve tartım kayıtları girer; yaklaşan tarihleri görür; mama paketinin ne zaman biteceğini ve kilo grafiğini izler; köpeği varsa hava durumuna göre yürüyüş önerisi alır. **Klinik paneli**nde veteriner aşısı yaklaşan hastaları, hasta listesini ve randevuları görür, klinik adını ve kurumsal rengini ayarlar.
+
+İki panel birbirine sunucu olmadan **paylaşım bağlantısı** ile bağlanır. Sahip "Paylaş" dediğinde karnesi JSON'a çevrilir, tarayıcının kendi `CompressionStream` özelliğiyle sıkıştırılır, base64url denen bağlantıya uygun bir metne çevrilir ve `karne.html#veri=z.<kod>` biçiminde bir adresin içine yazılır. Bu bağlantı WhatsApp ile kliniğe gönderilir. Klinik bağlantıyı açınca `karne.html` adresin `#` sonrasındaki kısmını okur, çözer, güvenlik için temizler ve "Hasta listeme ekle" düğmesi sunar. Klinik muayenede yaptığı işlemi de aynı yoldan sahibe geri gönderir; sahip "Karneme ekle" der. Adresin `#` işaretinden sonraki kısmı tarayıcı tarafından sunucuya hiç gönderilmez, bu yüzden veri GitHub Pages sunucusuna ulaşmaz.
+
+Dış servisler şu yerlerde kullanılır. Rehber sayfasında bir ırkın açıklaması ve fotoğrafı **Vikipedi REST özet API**'sinden `fetch` ile alınır. Sahip panelindeki yürüyüş kartı, hava durumunu **Open-Meteo hava tahmini API**'sinden, yazılan şehir adının koordinatını ise **Open-Meteo konum arama (geocoding) API**'sinden alır. Bu üç servis de anahtar (API key) istemez. Ayrıca iki hazır bağlantı biçimi kullanılır: yaklaşan tarihi takvime eklemek için **Google Takvim şablon bağlantısı** (`calendar.google.com/calendar/render?action=TEMPLATE...`) ve mesaj göndermek için **wa.me bağlantısı**. Bu ikisi veri çekmez, yalnızca kullanıcıyı hazır doldurulmuş bir sayfaya götüren bağlantılardır. Projenin kendi veri dosyaları (`data/besinler.json`, `data/irklar.json`, `data/demo-hastalar.json`) da `fetch` ile okunur.
+
+---
+
+## 3. Temel kavramlar sözlüğü
+
+**HTML elemanı ve etiket.** HTML, sayfanın iskeletidir. `<p>` bir etikettir; `<p>Merhaba</p>` bütünü bir elemandır (açılış etiketi, içerik, kapanış etiketi). Örnek: `<nav id="ana-menu" class="ana-menu">` sayfanın ana menüsüdür.
+
+**Nitelik (attribute).** Etiketin içine yazılan ek bilgidir. `<input required minlength="3">` içindeki `required` ve `minlength="3"` niteliktir. Klinikler formunda `type="email"` niteliği alanın e-posta olması gerektiğini söyler.
+
+**CSS seçici.** Stilin hangi elemanlara uygulanacağını seçen ifadedir. `.dugme` "class'ı dugme olan her şey", `#icerik` "id'si icerik olan eleman", `.ana-menu.acik` "hem ana-menu hem acik class'ına sahip eleman" demektir.
+
+**CSS değişkeni (custom property).** `--` ile başlayan, bir kere tanımlanıp her yerde kullanılan değerdir. `:root { --renk-vurgu: ...; }` ile tanımlanır, `color: var(--renk-vurgu);` ile kullanılır. Koyu temada yalnızca değişkenlerin değeri değişir, kuralların kendisi değişmez.
+
+**Flexbox.** Elemanları tek bir satır ya da sütun boyunca dizen düzen yöntemidir (`display: flex`). Örnek: üst banttaki logo ve menü `.ust-bant__ic { display: flex; justify-content: space-between; }` ile iki uca yaslanır.
+
+**Grid.** Elemanları satır ve sütunlardan oluşan bir ızgaraya yerleştirir (`display: grid`). Örnek: `.irk-listesi` telefonda tek sütun, tablette `repeat(2, 1fr)`, masaüstünde `repeat(4, 1fr)` olur.
+
+**Medya sorgusu.** Ekran genişliği gibi koşullara göre farklı CSS uygular. `@media (min-width: 40em) { ... }` ancak ekran en az 640 piksel genişse çalışır. Projede iki kırılma noktası var: 40em (tablet) ve 64em (masaüstü).
+
+**DOM.** Tarayıcının HTML'den oluşturduğu, JavaScript ile okunup değiştirilebilen ağaç yapısıdır. `document.getElementById("besin-listesi")` DOM'dan bir elemanı bulur.
+
+**Olay (event) ve addEventListener.** Olay, tıklama, yazma, form gönderme gibi kullanıcı hareketleridir. `oge.addEventListener("click", fonksiyon)` "bu elemana tıklanınca şu fonksiyonu çalıştır" demektir. Projede 10 farklı olay kullanılır: `click`, `input`, `change`, `submit`, `keydown`, `focusout`, `focus`, `reset`, `resize`, `hashchange`.
+
+**Olay temsilciliği (event delegation).** Her düğmeye ayrı dinleyici eklemek yerine, düğmelerin ortak kapsayıcısına tek dinleyici eklenir. Tıklama olayı içten dışa doğru "kabarcıklanır" (bubbling); kapsayıcı olayı yakalar, `olay.target.closest(".kayit__sil")` ile hangi düğmeye basıldığını bulur. Liste sürekli yeniden çizildiği için bu yöntem şarttır: yeni çizilen düğmelere tek tek dinleyici eklemeye gerek kalmaz. Örnek: sahip panelindeki `kayit-listesi` kapsayıcısı.
+
+**createElement / textContent / replaceChildren.** `document.createElement("article")` boş bir eleman üretir. `oge.textContent = metin` metni **düz yazı** olarak koyar; içinde `<script>` yazsa bile HTML olarak yorumlanmaz. `kapsayici.replaceChildren(a, b, c)` kapsayıcının eski içeriğini silip yerine verilen elemanları koyar. Projede bu üçlü `ogeOlustur` yardımcısında birleşir.
+
+**classList.** Bir elemanın class listesini yönetir. `classList.add("tema-koyu")`, `classList.remove(...)`, `classList.toggle("secili", seciliMi)`, `classList.contains("acik")`. Görünüm değişikliklerinin çoğu bu yolla yapılır; stilin kendisi CSS'te kalır.
+
+**dataset (data-* nitelikleri).** HTML'de `data-` ile başlayan nitelikler elemana veri iliştirir. `<button data-rol-sec="sahip">` için JavaScript'te `dugme.dataset.rolSec` "sahip" verir (tireli ad otomatik olarak camelCase olur).
+
+**localStorage ve JSON.stringify/parse.** `localStorage` yalnızca metin saklar. Dizi ya da nesne saklamak için `JSON.stringify(deger)` ile metne çevrilir, okurken `JSON.parse(metin)` ile geri nesneye dönüştürülür. Projede bu işi `depoYaz` ve `depoOku` yapar.
+
+**fetch.** Bir adresten veri isteyen tarayıcı fonksiyonudur. `fetch("data/besinler.json")` bir yanıt döndürür; `yanit.json()` yanıtın gövdesini JavaScript nesnesine çevirir.
+
+**Promise.** "Sonucu ileride gelecek bir iş"i temsil eden nesnedir. `fetch` hemen bir Promise döndürür; veri geldiğinde Promise "yerine getirilir", hata olursa "reddedilir".
+
+**async/await.** Promise'lerle çalışmayı okunur hâle getirir. `async function` içinde `await fetch(...)` yazınca fonksiyon o satırda sonucu bekler, ama tarayıcıyı dondurmaz. Örnek: `besinleriYukle`.
+
+**try/catch.** Hata çıkabilecek kodu `try` içine koyarız; hata olursa `catch` bloğu çalışır ve sayfa çökmez. Projede her `fetch` ve her `localStorage` erişimi try/catch içindedir.
+
+**novalidate ve validity.** Formdaki `novalidate` niteliği, tarayıcının kendi uyarı baloncuklarını kapatır; ama `required`, `minlength` gibi nitelikler çalışmaya devam eder. Tarayıcı her alan için bir `validity` nesnesi tutar: `validity.typeMismatch` (e-posta biçimi yanlış), `validity.rangeOverflow` (sayı ya da tarih çok büyük), `validity.patternMismatch` (desene uymuyor) gibi. Ben bu bilgileri okuyup kendi Türkçe mesajımı alanın altına yazıyorum.
+
+**defer.** `<script src="..." defer>` betiğin HTML okunurken paralel indirilmesini, ama HTML tamamen okunduktan sonra ve sayfadaki sırasıyla çalıştırılmasını sağlar. Böylece JavaScript çalıştığında bütün elemanlar DOM'da hazırdır ve `ortak.js` her zaman sayfaya özel dosyadan önce çalışır.
+
+**`<dialog>` ve showModal.** `<dialog>` tarayıcının yerleşik açılır pencere elemanıdır. `pencere.showModal()` pencereyi açar, arkasını karartır (`::backdrop`), odağı içine alır ve Escape tuşuyla kapanmasını sağlar. `pencere.close()` kapatır. Örnek: rehberdeki `irk-penceresi`.
+
+**SVG ve createElementNS.** SVG, çizgilerden ve şekillerden oluşan vektörel görsel biçimidir; HTML içine yazılabilir. SVG elemanları HTML'den farklı bir "ad alanına" (namespace) aittir, bu yüzden `createElement` ile değil `document.createElementNS("http://www.w3.org/2000/svg", "line")` ile üretilir. Aksi hâlde eleman oluşur ama ekranda çizilmez. Örnek: kilo grafiği.
+
+**base64url.** İkili veriyi (baytları) yalnızca harf, rakam ve birkaç işaretten oluşan metne çevirme yöntemidir. Normal base64 `+`, `/` ve `=` kullanır; bunlar adreslerde sorun çıkarır. base64url'de `+` yerine `-`, `/` yerine `_` kullanılır ve sondaki `=` dolgu işaretleri atılır.
+
+**CompressionStream.** Tarayıcının yerleşik sıkıştırma aracıdır (bir kütüphane değildir). `new CompressionStream("deflate-raw")` metni zip dosyalarındakine benzer biçimde küçültür. Tersi `DecompressionStream`'dir. Paylaşım bağlantısının kısa olmasını sağlar.
+
+**Hash (#) ve neden sunucuya gitmediği.** Adresin `#` işaretinden sonraki kısmına "parça" (fragment) ya da hash denir. Tarayıcı sunucudan sayfayı isterken yalnızca `#` öncesini gönderir; `#` sonrası yalnızca tarayıcıda kalır ve `window.location.hash` ile okunur. Bu yüzden `karne.html#veri=...` açıldığında sunucu yalnızca "karne.html" isteğini görür.
+
+**WCAG kontrast oranı.** WCAG, web erişilebilirlik kurallarıdır. İki rengin parlaklıkları formülle hesaplanır ve oranlanır; sonuç 1:1 (aynı renk) ile 21:1 (siyah-beyaz) arasındadır. Normal metin için en az 4.5:1 gerekir. Projede klinik renginin okunaklı olup olmadığı `kontrastOrani` ile bu formülle kontrol edilir.
+
+---
+
+## 4. Dosya dosya açıklama
+
+Her HTML sayfası JavaScript dosyalarını şu sırayla yükler: önce `tema.js` (defer olmadan), sonra `ortak.js` (defer), gerekiyorsa `kopru.js` (defer), en son sayfaya özel dosya (defer). Bütün dosyalar sıradan betik (script) olarak yüklendiği için bir dosyada tanımlanan fonksiyonlar sonraki dosyalarda doğrudan kullanılabilir.
+
+### 4.1 `js/tema.js`
+
+**Amacı.** Kullanıcının seçtiği temayı (açık ya da koyu) sayfa ekrana çizilmeden önce uygulamak. Tema düğmesinin kendisi bu dosyada değil, `ortak.js` içindedir.
+
+**`kayitliTemayiUygula()`** Girdi almaz, değer döndürmez.
+- `localStorage.getItem("patikarne:tema")` ile kayıtlı temayı okur. Burada `depoOku` kullanılamaz, çünkü `ortak.js` henüz yüklenmemiştir; bu yüzden anahtarın tamamı (`patikarne:` öneki dahil) elle yazılmıştır. Değer `depoYaz` tarafından JSON olarak yazıldığı için `JSON.parse` ile okunur.
+- Okuma try/catch içindedir: gizli sekmede ya da kapatılmış depolamada hata çıkarsa sessizce devam eder.
+- Kayıt "acik" ya da "koyu" değilse işletim sisteminin tercihine bakar: `window.matchMedia("(prefers-color-scheme: dark)").matches`.
+- Sonuç "koyu" ise `document.documentElement.classList.add("tema-koyu")` ile `<html>` etiketine class ekler. CSS'teki `:root.tema-koyu` kuralı renk değişkenlerini değiştirir.
+
+**Neden `defer` yok?** `defer`'lı bir betik HTML tamamen okunduktan sonra çalışır; o ana kadar tarayıcı sayfayı açık temayla çizmeye başlamış olur ve koyu tema seçen kullanıcı bir an beyaz bir parlama görür. `tema.js` `<head>` içinde defer'sız olduğu için tarayıcı onu hemen, `<body>` çizilmeden önce çalıştırır. Bu dosya yalnızca `<html>` elemanına dokunur ve `<html>` o anda zaten vardır, bu yüzden erken çalışması sorun değildir. Dosya çok küçük olduğu için sayfa açılışını da yavaşlatmaz.
+
+### 4.2 `js/ortak.js`
+
+**Amacı.** Bütün sayfalarda kullanılan ortak araçlar: localStorage yardımcıları, eleman oluşturma, tarih hesapları, bildirim/yükleniyor/hata kutuları, menü ve tema düğmesi, form doğrulama ve klinik rengi. Dosyanın sonunda dört fonksiyon hemen çağrılır: `menuyuKur()`, `temaDugmesiniKur()`, `panelBaglantisiniAyarla()`, `kayitliKlinikRenginiUygula()`.
+
+İki sabit vardır: `DEPO_ONEKI = "patikarne:"` (bütün anahtarların öneki, aynı tarayıcıdaki başka sitelerin verisiyle karışmasın diye) ve `CANLI_SITE` (canlı sitenin adresi).
+
+#### localStorage yardımcıları
+
+- **`depoOku(anahtar, varsayilanDeger)`** Önekli anahtarı okur, `JSON.parse` ile nesneye çevirir. Kayıt yoksa (`null`) ya da metin bozuksa varsayılan değeri döndürür. Örnek: `depoOku("hayvanlar", [])` kayıt yoksa boş dizi verir.
+- **`depoYaz(anahtar, deger)`** Değeri `JSON.stringify` ile metne çevirip yazar. Başarılıysa `true`, hafıza doluysa (QuotaExceededError) `false` döner. Çağıran kod bu sonuca bakarak kullanıcıyı uyarır.
+- **`depoSil(anahtar)`** Kaydı siler; hata olursa sessiz kalır.
+
+#### Eleman ve metin araçları
+
+- **`ogeOlustur(etiketAdi, sinifAdi, metin)`** Projenin en çok kullanılan fonksiyonu. `createElement` ile eleman üretir, varsa class'ı ve metni ekler, elemanı döndürür. Metin her zaman `textContent` ile yazılır. Örnek: `ogeOlustur("p", "kucuk-metin", "Merhaba")`.
+- **`aramaMetni(metin)`** Aramayı kolaylaştırmak için metni sadeleştirir: `toLocaleLowerCase("tr")` ile Türkçe kurallarla küçük harfe çevirir (normal `toLowerCase` "I" harfini "i" yapar, Türkçede doğrusu "ı"dır), sonra ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u, â/î/û gibi harfleri dönüştürür ve baştaki/sondaki boşlukları atar. Böylece "Çikolata", "çikolata" ve "cikolata" aynı sonucu verir.
+- **`guvenliAdresMi(adres)`** Adres metin mi ve `https://` ile mi başlıyor, kontrol eder. JSON dosyasından ya da Vikipedi'den gelen bir adres bağlantıya konmadan önce bu kontrolden geçer; böylece `javascript:` gibi tehlikeli adresler bağlantı olamaz.
+- **`telefonuDuzenle(telefon)`** Türk cep telefonunu WhatsApp biçimine çevirir. Önce rakam dışındaki her şeyi atar (`replace(/\D/g, "")`), başta "90" ya da "0" varsa çıkarır, kalan 10 haneli ve "5" ile başlıyorsa başına "90" ekler. Örnek: "0532 123 45 67" → "905321234567". Geçersizse boş metin döner.
+- **`kimlikUret()`** Kayıtlar ve hayvanlar için benzersiz kimlik üretir. Tarayıcı destekliyorsa `crypto.randomUUID()`, desteklemiyorsa zaman damgası ile rastgele sayıdan oluşan bir metin kullanır.
+
+#### Tarih araçları
+
+Tarihler her yerde `"YYYY-AA-GG"` metni olarak saklanır (ör. "2026-12-01"). Bu biçimin güzel yanı, metin olarak alfabetik sıralandığında tarih sırasına da girmesidir; bu yüzden kodda `a.tarih.localeCompare(b.tarih)` ile sıralama yapılabilir.
+
+- **`ikiHane(sayi)`** Sayıyı iki haneye tamamlar: 5 → "05".
+- **`tarihMetni(tarih)`** Date nesnesini yerel saate göre "YYYY-AA-GG" metnine çevirir. `getMonth()` 0'dan başladığı için `+ 1` eklenir.
+  - **Neden `toISOString` kullanılmıyor?** `toISOString` tarihi UTC'ye (Greenwich saati) çevirir. Türkiye UTC+3 olduğu için gece 00:00 ile 03:00 arasında `new Date().toISOString()` bir önceki günü verir. Biri gece 01:00'de aşı kaydı eklese tarih dün olarak kaydedilirdi. `getFullYear/getMonth/getDate` yerel saati kullandığı için bu sorun olmaz.
+- **`bugunMetni()`** Bugünün tarihini "YYYY-AA-GG" olarak verir.
+- **`tarihAyristir(metin)`** Metni yerel Date nesnesine çevirir. Önce düzenli ifade ile biçimi kontrol eder (`/^\d{4}-\d{2}-\d{2}$/`), sonra `new Date(yil, ay - 1, gun)` oluşturur. JavaScript "31 Şubat"ı hata vermeden 3 Mart'a çevirir; bu yüzden oluşan tarihin yıl, ay ve günü girilenle aynı mı diye bakılır, değilse `null` döner.
+- **`gunEkle(metin, gunSayisi)`** ve **`ayEkle(metin, aySayisi)`** Tarihe gün ya da ay ekler (eksi sayı çıkarır). `setDate` ve `setMonth` ay ve yıl geçişlerini kendisi halleder: `gunEkle("2026-12-30", 3)` → "2027-01-02".
+- **`gunFarki(metin)`** Verilen tarihin bugünden kaç gün sonra olduğunu verir; geçmiş tarihler için eksi sayı döner. İki Date nesnesi çıkarılınca milisaniye farkı çıkar; 86.400.000'e (bir gündeki milisaniye) bölünür.
+  - **Neden `Math.round`?** Yaz saati uygulanan bölgelerde saatin ileri ya da geri alındığı gün 23 ya da 25 saattir. O günü kapsayan iki gece yarısı arasındaki fark tam katı çıkmaz (ör. 4,96 gün). `Math.round` sonucu en yakın tam güne yuvarlayarak bu küçük sapmayı yok eder. Türkiye'de şu an yaz saati uygulaması olmasa da kod her saat diliminde doğru çalışır.
+- **`tarihGoster(metin)`** "2026-12-01" metnini "1 Aralık 2026" gibi okunur Türkçe biçime çevirir (`toLocaleDateString("tr-TR", ...)`).
+
+#### Bildirim, yükleniyor ve hata kutuları
+
+- **`bildirimGoster(mesaj, tur)`** Ekranın altında birkaç saniye görünen kısa mesaj (toast) gösterir. Sayfada `.bildirim-alani` yoksa oluşturur ve ona `role="status"` ile `aria-live="polite"` verir; böylece ekran okuyucular mesajı sesli okur. `tur` "hata" ise kırmızı görünüm için `bildirim--hata` class'ı eklenir. Aynı anda en fazla iki bildirim kalır; her biri 4,5 saniye sonra `setTimeout` ile silinir.
+- **`yukleniyorGoster(kapsayici, kutuSayisi)`** Verinin geleceği yere gri, yanıp sönen "iskelet" kutular koyar. Görme engelli kullanıcı için görünmez bir "Yükleniyor…" metni ekler ve kapsayıcıya `aria-busy="true"` verir. Animasyon CSS'teki `iskelet-parilti` ile yapılır.
+- **`hataKutusuGoster(kapsayici, aciklama, tekrarDeneFonksiyonu)`** Veri alınamazsa kapsayıcının içine açıklama ve isteğe bağlı "Tekrar dene" düğmesi koyar (`role="alert"`). Özel bir durum: sayfa bilgisayardan dosya olarak açıldıysa (`window.location.protocol === "file:"`), tarayıcı güvenlik nedeniyle `fetch` ile yerel JSON okumaya izin vermez. Bu durumda kullanıcıya bunu açıklayan bir metin ve aynı sayfanın canlı sitedeki adresine giden bir bağlantı gösterilir.
+
+#### Menü, tema düğmesi ve "Panelim" bağlantısı
+
+- **`menuyuKur()`** Telefondaki açılır menüyü çalıştırır. İçindeki **`menuyuAyarla(acilsinMi)`** yardımcısı üç şeyi birlikte yapar: menüye `acik` class'ını verir ya da kaldırır (`classList.toggle("acik", acilsinMi)`), düğmenin `aria-expanded` niteliğini günceller, düğmenin görünmez metnini "Menüyü aç"/"Menüyü kapat" yapar. Üç dinleyici vardır: düğmeye `click` menüyü açar/kapatır; belgeye `keydown` ile Escape tuşu menüyü kapatıp odağı düğmeye geri verir; menüye `click` ile bir bağlantıya tıklanınca menü kapanır (`olay.target.closest("a")`). Menünün görünmesi ve kaybolması CSS'te `.ana-menu.acik` kuralıyla, geçiş efektiyle olur. Düğmenin ikonu da CSS'te `[aria-expanded="true"]` seçicisiyle hamburgerden çarpıya döner.
+- **`temaDugmesiniKur()`** Tema düğmesine tıklanınca `classList.toggle("tema-koyu")` çalışır. `toggle` class eklendiyse `true`, kaldırıldıysa `false` döndürdüğü için sonuç doğrudan "koyu mu" bilgisi olarak kullanılır ve `depoYaz("tema", ...)` ile kaydedilir. İçteki **`dugmeyiGuncelle()`** düğmenin `aria-pressed` niteliğini ve metnini günceller.
+- **`panelBaglantisiniAyarla()`** Menüdeki "Panelim" bağlantısı (`data-panel-linki` niteliğine sahip olan) normalde ana sayfadaki rol seçimine gider. Kayıtlı rol "sahip" ise `sahip.html`'e, "veteriner" ise `veteriner.html`'e yönlendirilir.
+
+#### Form doğrulama
+
+Bütün formlar bu fonksiyonları ortak kullanır. Kural şu: bir alanın hata mesajı, id'si `<alan id'si>-hata` olan `<p>` etiketine yazılır (radyo düğmelerinde `<name>-hata`). Örnek: `id="eposta"` alanının hatası `id="eposta-hata"` paragrafına gider.
+
+- **`alanHatasiniBul(alan)`** Bir alanın hata mesajını üretir; hata yoksa boş metin döner. Sırasıyla bakar: onay kutusu işaretli mi; radyo grubunda seçim var mı; `validity.badInput` (sayı alanına harf gibi); zorunlu alan boş mu; isteğe bağlı alan boşsa sorun yok; `minLength`'ten kısa mı (mesajda o anki uzunluğu da söyler); e-posta biçimi (`validity.typeMismatch`); telefon (`telefonuDuzenle` boş dönerse); en büyük/en küçük değer (`rangeOverflow`/`rangeUnderflow`, tarih alanlarında tarihi okunur biçimde yazar); ondalık basamak (`stepMismatch`); desen (`patternMismatch`). Bazı alanlarda HTML'de özel mesaj tanımlıdır ve `dataset` ile okunur: `data-zorunlu-mesaji`, `data-max-mesaji`, `data-desen-mesaji`.
+- **`alaniDogrula(alan)`** `alanHatasiniBul`'un mesajını ilgili `-hata` paragrafına `textContent` ile yazar, alanı saran `.alan` kutusuna `alan--hatali` class'ını verir ya da kaldırır (kırmızı kenarlık CSS'ten gelir), `aria-invalid` niteliğini ayarlar. Geçerliyse `true` döner.
+- **`formuDogrula(form)`** Formun bütün alanlarını (`form.elements`) dolaşır. Adı olmayan, devre dışı, dosya seçici, düğme ve gizli (`[hidden]`) bir bölümün içindeki alanları atlar. Gizli alanları atlamak önemli: örneğin "Kilo" alanı zorunludur ama yalnızca kayıt türü "Tartım" seçilince görünür; görünmediği sürece doğrulamaya girmez. Radyo gruplarının her birine bir kez bakar. İlk hatalı alanı döndürür (çağıran kod odağı oraya taşır); hepsi doğruysa `null` döner.
+- **`formHatalariniTemizle(form)`** Formdaki bütün hata metinlerini, `alan--hatali` class'larını ve `aria-invalid` niteliklerini temizler. Form sıfırlanırken ya da pencere yeniden açılırken kullanılır.
+- **`canliDogrulamayiKur(form)`** Kullanıcı yazarken anlık geri bildirim verir. Dinleyicileri tek tek alanlara değil forma ekler (olay temsilciliği). `input`: alan zaten hatalı işaretliyse her tuşta yeniden kontrol eder, düzeltilince mesaj kaybolur. `change`: radyo, onay kutusu ve açılır listede seçim değişince kontrol eder. `focusout`: dolu bir yazı alanından çıkınca kontrol eder. Boş bir alana dokunup çıkana hemen hata gösterilmez; bu, kullanıcıyı daha yazmaya başlamadan azarlamamak için. `blur` yerine `focusout` seçilmesinin nedeni, `focusout`'un kabarcıklanması; `blur` kabarcıklanmaz ve form seviyesinde yakalanamaz.
+
+#### Klinik rengi ve kontrast
+
+- **`goreliParlaklik(hexRenk)`** "#0b5878" gibi bir rengin WCAG'e göre göreli parlaklığını (0 siyah, 1 beyaz) hesaplar. Kırmızı, yeşil ve mavi kanallar onaltılık sistemden sayıya çevrilir (`parseInt(..., 16) / 255`), WCAG'in gama düzeltmesi uygulanır ve gözün renklere duyarlılığına göre ağırlıklandırılır (yeşil en ağır: 0.7152).
+- **`kontrastOrani(renk1, renk2)`** `(parlak + 0.05) / (koyu + 0.05)` formülüyle iki renk arasındaki kontrast oranını verir (1 ile 21 arası).
+- **`klinikRenginiUygula(renk)`** Renk geçerli bir altı haneli hex kodu değilse klinik değişkenlerini kaldırır. Geçerliyse `<html>` elemanına satır içi stil olarak `--klinik-vurgu` değişkenini verir. Düğme yazısının rengini de hesaplar: rengin beyazla kontrastı 4.5:1 veya üstüyse beyaz, değilse koyu kahverengi (`#1a120d`). CSS'te `--renk-vurgu: var(--klinik-vurgu, #0b5878)` yazdığı için klinik rengi varsa o, yoksa varsayılan petrol mavisi kullanılır. Koyu temada `:root.tema-koyu` kuralı `--renk-vurgu`'yu doğrudan açık maviye ayarladığı için klinik rengi koyu temada etkisiz kalır (koyu bir renk koyu zeminde okunmaz).
+- **`kayitliKlinikRenginiUygula()`** Kayıtlı klinik ayarında renk varsa sayfa açılırken uygular.
+
+### 4.3 `js/kopru.js`
+
+**Amacı.** Patikarne'nin dış dünyayla veri alışverişi: dışarıdan gelen veriyi (yedek dosyası, paylaşım bağlantısı) temizlemek, Google Takvim bağlantısı üretmek, dosya indirmek, paylaşım bağlantısını oluşturup çözmek, WhatsApp ve paylaşma yardımcıları, yaklaşan tarihleri bulmak. Sahip, veteriner ve karne sayfalarında yüklenir.
+
+İki sabit: `KAYIT_TIPLERI` (geçerli kayıt türleri: asi, ilac, parazit, ziyaret, tartim) ve `KAYIT_TIP_ADLARI` (ekranda görünen adları).
+
+#### Gelen veriyi temizleme
+
+Temel ilke: dışarıdan gelen veri güvenilmezdir. Biri yedek dosyasını ya da bağlantıyı elle değiştirmiş olabilir. Bu yüzden yalnızca bilinen alanlar, doğru türde ve makul uzunluktaysa alınır; geri kalan her şey atılır. `localStorage`'dan okunan veri de aynı temizlikten geçer (`sahip.js` başında).
+
+- **`metinAl(deger, enFazla)`** Metin değilse boş metin döner; metinse boşlukları kırpıp en fazla `enFazla` karaktere keser.
+- **`tarihAl(deger)`** Geçerli bir "YYYY-AA-GG" tarihi değilse `null` döner.
+- **`fotoAl(deger)`** Fotoğraf yalnızca `data:image/jpeg;base64,` ya da `data:image/png;base64,` ile başlayan ve 400.000 karakterden kısa bir metinse kabul edilir.
+- **`mamaTemizle(ham)`** Mama bilgisini kontrol eder: paket 0–50 kg, günlük miktar 5–2000 g, başlangıç geçerli tarih. Sayıları yuvarlar (`Math.round(paketKg * 10) / 10` bir ondalık bırakır).
+- **`hayvanTemizle(ham)`** Hayvan nesnesini temizler. Adı ve türü ("kedi" ya da "kopek") yoksa `null` döner. Mikroçip yalnızca tam 15 rakamsa alınır (`/^\d{15}$/`). Kimlik yoksa yenisini üretir.
+- **`kayitTemizle(ham)`** Kayıt nesnesini temizler. Tür, başlık ve tarih zorunludur. Kilo yalnızca tartım kayıtlarında ve 0–150 kg arasındaysa alınır, iki ondalığa yuvarlanır. Kaynak yalnızca "klinik" ya da "sahip" olabilir.
+- **`yedekVerisiniTemizle(veri)`** Yedek dosyasının `uygulama: "patikarne"` alanı ve iki dizisi yoksa `null` döner. En fazla 50 hayvan ve 2000 kayıt alır, hepsini temizler ve yalnızca yedekteki hayvanlara ait kayıtları bırakır.
+
+#### Google Takvim bağlantısı
+
+- **`googleTakvimLinki(baslik, tarih, aciklama)`** Tüm gün süren bir etkinlik için Google Takvim adresi üretir. Tarihteki tireler atılır ("20261205"). Google'ın kuralı gereği bitiş tarihi bir sonraki gündür, bu yüzden `gunEkle(tarih, 1)` kullanılır. Başlık ve açıklama `encodeURIComponent` ile adrese uygun hâle getirilir (boşluk, Türkçe harf, & gibi karakterler bozulmasın diye). API anahtarı gerekmez; yalnızca bir bağlantıdır.
+
+#### Dosya indirme
+
+- **`dosyaIndir(dosyaAdi, icerik, turu)`** İçerikten bir `Blob` (bellekte duran dosya) oluşturur, `URL.createObjectURL` ile ona geçici bir adres verir, görünmez bir `<a download>` bağlantısı oluşturup ona tıklatır ve bağlantıyı kaldırır. Bir saniye sonra `URL.revokeObjectURL` ile geçici adresi serbest bırakır (bellek boşa tutulmasın).
+
+#### Paylaşım bağlantısı
+
+Bu bölüm iki paneli bağlayan köprüdür. Akış: JSON → sıkıştırma → base64url → `karne.html#veri=z.<kod>`. `BAGLANTI_SINIRI = 1800` sabiti, mesajlaşma uygulamalarında güvenle açılabilecek yaklaşık bağlantı uzunluğudur; bu sayı aşılırsa kullanıcı uyarılır.
+
+- **`baytlariBase64urlYap(baytlar)`** Bayt dizisini base64url metnine çevirir. Her baytı `String.fromCharCode` ile tek bir karaktere çevirip "ikili metin" oluşturur, `btoa` ile base64 yapar, sonra `+`→`-`, `/`→`_` değiştirir ve sondaki `=` işaretlerini atar.
+  - **Neden önce bayta çeviriyoruz?** `btoa` yalnızca kodu 0–255 arasındaki karakterleri kabul eder. "ş", "ğ", "ı" gibi Türkçe harflerin kodu 255'ten büyüktür ve `btoa("Maya'nın aşısı")` hata verir. Bu yüzden metin önce `TextEncoder` ile UTF-8 baytlarına çevrilir (her bayt 0–255 arasıdır), base64 bu baytlara uygulanır. Sıkıştırılmış veri de zaten bayt dizisidir.
+- **`base64urlBaytlaraCevir(kod)`** Tersini yapar: `-`→`+`, `_`→`/` geri çevrilir, uzunluk 4'ün katı olana kadar `=` eklenir, `atob` ile çözülür ve her karakter `charCodeAt` ile yeniden bayta dönüşür.
+- **`sikistir(metin)`** async. Tarayıcı `CompressionStream` desteklemiyorsa `null` döner. Destekliyorsa metni bir Blob'a koyup akışı `deflate-raw` sıkıştırıcısından geçirir ve sonucu bayt dizisi (`Uint8Array`) olarak döndürür.
+- **`sikistirmayiAc(baytlar)`** async. `DecompressionStream` ile sıkıştırmayı açar ve metni döndürür.
+- **`bosAlanlariAt(nesne)`** Değeri `null`, `undefined` ya da boş metin olan alanları atar; bağlantı kısalır.
+- **`paylasilacakHayvan(hayvan)`** ve **`paylasilacakKayit(kayit)`** Paylaşıma yalnızca gerekli alanları seçer. Fotoğraf hiçbir zaman bağlantıya girmez (hem çok büyük hem de gereksiz).
+- **`karneYukuOlustur(hayvan, kayitListesi, sahipAdi, sahipTelefonu)`** Sahipten veterinere giden paketi (yükü) hazırlar: `{ v: 1, tip: "karne", tarih, hayvan, sahip, kayitlar }`. `v: 1` biçim sürümüdür; ileride biçim değişirse eski bağlantılar tanınabilsin diye.
+- **`islemYukuOlustur(klinik, hayvan, kayitListesi)`** Veterinerden sahibe giden paket: `tip: "islem"`, klinik adı ve telefonu, hayvanın kimliği, adı ve türü, yeni kayıtlar.
+- **`paylasimLinkiOlustur(yuk)`** async. `new URL("karne.html", window.location.href)` ile bulunduğu sayfaya göre karne sayfasının tam adresini bulur (canlı sitede de yerelde de doğru çalışır). Yükü JSON'a çevirir ve sıkıştırmayı dener. Başarılıysa `#veri=z.` + kod döner; `z.` öneki "bu veri sıkıştırılmış" anlamına gelir. Sıkıştırma yoksa ya da hata verirse `#veri=` + sıkıştırılmamış UTF-8 baytlarının base64url hâli döner.
+- **`paylasimYukunuCoz(hashMetni)`** async. Bağlantıyı çözer ve temizler; herhangi bir sorunda `null` döner.
+  1. Düzenli ifade `/^#veri=(z\.)?([A-Za-z0-9_-]+)$/` ile biçimi kontrol eder; birinci grup `z.` önekini, ikinci grup kodu yakalar.
+  2. Kodu baytlara çevirir; `z.` varsa sıkıştırmayı açar, yoksa `TextDecoder` ile UTF-8 metne çevirir.
+  3. Metin 200.000 karakterden uzunsa reddeder (beklenmedik büyüklükte veri).
+  4. `JSON.parse` eder; `v` 1 değilse ya da tür "karne"/"islem" değilse reddeder.
+  5. Hayvanı `hayvanTemizle` ile temizler, fotoğrafı ve demo işaretini sıfırlar; klinik ve sahip bilgilerini temizler; en fazla 200 kaydı `kayitTemizle` ile temizler.
+  6. Klinikten gelen (`islem`) kayıtların kaynağı her zaman "klinik" yapılır. Böylece sahip panelinde "Klinikten · doğrulanmadı" etiketiyle görünürler; sahip kendi girdiği kayıtla karıştırmaz.
+  Bütün çözme adımları try/catch içindedir; bozuk ya da eksik kopyalanmış bağlantı sayfayı çökertmez.
+
+#### WhatsApp ve paylaşma
+
+- **`whatsappLinki(telefon, mesaj)`** `https://wa.me/<numara>?text=<mesaj>` adresi üretir. Numara geçerliyse WhatsApp doğrudan o kişiyle açılır; numara boşsa adres `https://wa.me/?text=...` olur ve WhatsApp kişi seçmeyi ister.
+- **`paylasVeyaKopyala(baslik, metin, baglanti)`** async. Telefonda `navigator.share` varsa telefonun kendi paylaş menüsünü açar. Kullanıcı vazgeçerse (`AbortError`) "iptal" döner, bu bir hata sayılmaz. Paylaşım yoksa ya da başka bir hata olursa bağlantıyı panoya kopyalamayı dener.
+- **`panoyaKopyala(metin)`** async. `navigator.clipboard.writeText` ile panoya kopyalar; "kopyalandi" ya da "basarisiz" döner.
+
+#### Yaklaşan tarihler
+
+- **`yaklasanKayitlariBul(kayitListesi)`** Sahip ve veteriner paneli ortak kullanır. Aynı uygulamanın yalnızca **en son** kaydına bakar: anahtar, tür ile sadeleştirilmiş başlığın birleşimidir (ör. `"asi:kuduz asisi"`). Böylece geçen yılki kuduz aşısının "sonraki tarihi", aşı bu yıl yapıldıysa artık listede görünmez. Sonra sonraki tarihi olanları süzer ve en yakından uzağa sıralar.
+
+### 4.4 `js/anasayfa.js`
+
+**Amacı.** Ana sayfadaki rol seçimini çalıştırmak. Seçim kaydedilir ama otomatik yönlendirme yapılmaz; kullanıcı ana sayfayı her zaman görebilir.
+
+`ROL_BILGILERI` nesnesi her rolün görünen adını ve sayfasını tutar.
+
+- **`rolSecimDugmeleriniKur()`** `data-rol-sec` niteliği olan iki düğmeye `click` dinleyicisi ekler. Tıklanınca `dugme.dataset.rolSec` ile seçilen rolü okur, `depoYaz("rol", ...)` ile kaydeder ve `window.location.href` ile ilgili panele gider.
+- **`devamSeridiniGoster()`** Daha önce rol seçilmişse gizli olan "Son seçiminiz: ..." şeridinin metnini ve bağlantısını doldurup `hidden = false` ile görünür yapar. Metin `textContent` ile yazılır.
+
+### 4.5 `js/klinikler.js`
+
+**Amacı.** "Klinikler için" sayfasındaki demo talep formunu çalıştırmak: gönderimde JavaScript ile doğrulama, hata mesajlarının alanın altında gösterilmesi, yarım kalan formun taslak olarak saklanması ve başarılı gönderimde teşekkür paneli. Ödevdeki form gereksinimlerinin ana karşılığı bu dosya ve `klinikler.html`'deki `demo-formu`dur.
+
+`TASLAK_ALANLARI` taslağa kaydedilecek alanların `name` değerleridir; onay kutusu bilinçli olarak taslağa girmez (her seferinde yeniden onaylanmalı).
+
+- **`mesajSayaciniGuncelle()`** Mesaj kutusunun altındaki "0 / 600" sayacını günceller. Üst sınır HTML'deki `maxlength`'ten okunur (`mesajAlani.maxLength`).
+- **`taslagiKaydet()`** Formdaki metin alanlarının değerlerini bir nesneye toplayıp `depoYaz("demoTaslak", ...)` ile kaydeder. `demoFormu.elements[alanAdi]` alanı `name` ile bulur.
+- **`taslagiYukle()`** Sayfa açılınca kayıtlı taslak varsa alanlara geri yazar. Değerin metin olup olmadığını kontrol eder (elle bozulmuş kayıt formu bozmasın).
+- **`formuGonder(olay)`** Formun `submit` olayında çalışır:
+  1. `olay.preventDefault()` ile tarayıcının formu gönderip sayfayı yenilemesini engeller.
+  2. `formuDogrula(demoFormu)` çağrılır. Hatalı alan varsa odak ilk hatalı alana taşınır, ekranın altında "Lütfen işaretli alanları düzeltin." bildirimi çıkar ve fonksiyon biter. Hata mesajları zaten `alaniDogrula` tarafından her alanın altına yazılmıştır.
+  3. Geçerliyse talep `demoTalepleri` listesine eklenir ve taslak silinir.
+  4. Teşekkür metni kullanıcının adı ve klinik adıyla **`textContent`** ile yazılır. Bu önemli: kullanıcı ad alanına `<img src=x onerror=...>` yazsa bile ekranda yalnızca düz metin olarak görünür, çalışmaz.
+  5. Form sıfırlanır ve gizlenir; teşekkür paneli görünür olur ve `focus()` ile odak ona taşınır (panelde `tabindex="-1"` olduğu için odaklanabilir). Ekran okuyucu kullanıcıları da sonucu hemen duyar.
+- **`yeniTalepBaslat()`** "Yeni talep oluştur" düğmesinde paneli gizler, formu gösterir ve odağı ad alanına verir.
+
+Dosyanın sonunda dinleyiciler eklenir: `submit` → `formuGonder`; formun `input` olayı (her tuşta) → mesaj alanıysa sayacı güncelle ve her durumda taslağı kaydet; "Yeni talep" düğmesine `click`. Ardından `canliDogrulamayiKur(demoFormu)`, `taslagiYukle()` ve `mesajSayaciniGuncelle()` çağrılır.
+
+### 4.6 `js/rehber.js`
+
+**Amacı.** Rehber sayfasının iki bölümünü çalıştırmak: (1) `data/besinler.json`'dan tehlikeli besinleri okuyup arama ve tür filtresi uygulamak, (2) `data/irklar.json`'dan ırk listesini okuyup bir ırka tıklanınca açıklamayı ve fotoğrafı Vikipedi API'sinden getirmek. Her iki bölümde de yükleniyor ve hata durumları ekranda gösterilir.
+
+İki "durum" nesnesi vardır: `besinDurumu` (tüm besinler, kaynaklar, arama metni, seçili tür) ve `irkDurumu`. Ekran her zaman bu durumdan yeniden çizilir; bu, "veri bir yerde, ekran ondan üretilir" yaklaşımıdır. Ayrıca `TUR_ADLARI`, `RISK_ADLARI`, `BOYUT_ADLARI`, `TUY_ADLARI` kod değerlerini ("yuksek", "kisa") okunur metne çevirir.
+
+#### Ortak yardımcılar
+
+- **`cipSeciminiGuncelle(grup, secilenCip)`** Gruptaki her çipe bakar; seçilene `secili` class'ı ve `aria-pressed="true"`, diğerlerine tersini verir.
+- **`cipGrubunuKur(grupSecici, durum, yenidenCiz)`** Bir filtre çipi grubuna tek `click` dinleyicisi ekler (olay temsilciliği). Tıklanan çipin `data-tur` değerini duruma yazar, seçimi günceller ve verilen çizim fonksiyonunu çağırır. Hem besin hem ırk filtresi bu tek fonksiyonu kullanır.
+- **`turMetni(turler)`** `["kedi","kopek"]` → "Kedi ve köpek için" gibi okunur metin üretir.
+
+#### Tehlikeli besinler
+
+- **`besinleriYukle()`** async. Önce `yukleniyorGoster(besinListesi, 3)` ile iskelet kutular koyar. `await fetch("data/besinler.json")`; yanıt başarılı değilse (`!yanit.ok`, ör. 404) kendisi bir hata fırlatır, çünkü `fetch` yalnızca ağ hatasında reddedilir, 404'te reddedilmez. Başarılıysa besinleri ve kaynakları duruma yazar (kaynaklar `id`'ye göre bir nesnede tutulur, kartta hızlı bulunsun diye), kaynak notunu yazar ve listeyi çizer. Hata olursa `hataKutusuGoster` ile açıklama ve kendisini yeniden çağıran "Tekrar dene" düğmesi gösterir.
+- **`kaynakNotunuYaz(veri)`** Listenin altına kaynak adlarını ve güncelleme tarihini yazar.
+- **`besinEslesiyorMu(besin)`** Filtre fonksiyonu. Tür seçiliyse ve besin o türe ait değilse elenir. Arama metni besinin adı ve eş anlamlıları içinde aranır (ör. "şarap" yazınca "Alkol" bulunur). Her iki taraf da `aramaMetni` ile sadeleştirildiği için büyük/küçük harf ve Türkçe karakter farkı önemli değildir.
+- **`besinKartiOlustur(besin)`** Bir besin için `<article>` kartı oluşturur: başlık, risk rozeti, türler, "Neden" ve "Olası belirtiler" için tanım listesi (`<dl>`, `<dt>`, `<dd>`) ve kaynak bağlantısı. Kaynak adresi `guvenliAdresMi` kontrolünden geçerse bağlantı olur. Kartın class'ı riske göre değişir (`besin-karti--yuksek`), sol kenar rengi CSS'ten gelir. Bütün metinler `ogeOlustur` ile, yani `textContent` ile yazılır.
+- **`besinleriGoster()`** Durumu süzer (`filter(besinEslesiyorMu)`), sonuç yoksa "bulunamadı" kutusu gösterir. Bu kutuda bilerek "Listede olmaması o besinin güvenli olduğu anlamına gelmez" uyarısı vardır. Sonuç varsa kartları `map(besinKartiOlustur)` ile üretip `replaceChildren(...kartlar)` ile koyar (`...` yayma işleci diziyi tek tek argümana açar) ve "25 besinden 3 tanesi gösteriliyor" gibi sonuç sayısını yazar.
+
+Arama kutusuna `input` dinleyicisi eklenir: her tuşta arama metni duruma yazılır ve liste yeniden çizilir.
+
+#### Irk rehberi
+
+- **`irklariYukle()`** `besinleriYukle` ile aynı kalıp: iskelet, `fetch("data/irklar.json")`, hata kutusu.
+- **`irkEslesiyorMu(irk)`** Tür filtresi ve ad ile köken üzerinde arama.
+- **`irkOzeti(irk)`** Pencerenin başlığı altındaki özet satırını üretir: "Köpek · Büyük, kısa tüylü · Köken: Türkiye".
+- **`irkKartiOlustur(irk)`** Irk kartını oluşturur. Her kartın "Ayrıntılar" düğmesine doğrudan `click` dinleyicisi eklenir ve ırk nesnesi kapanış (closure) ile hatırlanır. Düğmenin `aria-label`'ı "Kangal hakkında ayrıntılar" gibidir, çünkü ekran okuyucuda 32 tane aynı "Ayrıntılar" düğmesi ayırt edilemezdi.
+- **`irklariGoster()`** Süzer, kartları çizer, sonuç sayısını yazar.
+- **`vikipediOzetiGetir(dil, baslik)`** async. Vikipedi REST API'sinden özet getirir. Adres: `https://tr.wikipedia.org/api/rest_v1/page/summary/<başlık>`. Önce `sessionStorage`'a (yalnızca o sekme açıkken duran hafıza) bakar; aynı ırk ikinci kez açılırsa istek atılmaz. Dil yalnızca "en" ya da "tr" olabilir (`guvenliDil`), başlıktaki boşluklar `_` yapılır ve `encodeURIComponent` uygulanır. Yanıttan yalnızca üç alan saklanır: özet metni (`extract`), küçük görsel adresi (`thumbnail.source`, `guvenliAdresMi` kontrolüyle) ve sayfa adresi.
+- **`irkPenceresiniAc(irk)`** async. Pencere başlığını ve özetini doldurur, içerik alanına iskelet koyar, `showModal()` ile pencereyi açar, sonra Vikipedi özetini bekler. Başarılıysa `irkAyrintisiniGoster`, hata olursa pencerenin içinde "Tekrar dene" düğmeli hata kutusu gösterir.
+- **`irkAyrintisiniGoster(irk, ozet)`** Varsa görseli `<img>` olarak ekler; `alt` metni anlamlıdır ("Kangal ırkından bir köpek (Vikipedi görseli)") ve `loading = "lazy"` verilir. Özet metni yoksa JSON'daki kısa notu gösterir. Türkçe madde yoksa İngilizce özet gösterildiğini belirtir. Veteriner uyarısı ve lisans bilgisi ekler (Vikipedi metni CC BY-SA 4.0 lisanslıdır, kaynak gösterilmesi gerekir). Lisans cümlesi bağlantının yanına `document.createTextNode` ile eklenir; bu da düz metin üretir.
+
+Pencere kapatma: kapat düğmesine `click` → `close()`. Ayrıca pencerenin kendisine `click` dinleyicisi vardır: `olay.target === irkPenceresi` ise tıklama içerik kutusuna değil arkadaki karartılmış alana yapılmıştır ve pencere kapanır.
+
+Dosyanın sonunda `besinleriYukle()` ve `irklariYukle()` çağrılır. İkisi async olduğu için birbirini beklemeden paralel yüklenir.
+
+### 4.7 `js/sahip.js`
+
+**Amacı.** Hayvan sahibi panelini (`sahip.html`) çalıştırmak. En büyük dosyadır; yedi bölümden oluşur: veriler, ekranı çizme, sekmeler, kayıt formu, hayvan penceresi, mama/kilo/hava kartları, paylaşma ve yedekleme.
+
+#### Veriler ve yardımcılar
+
+Dosyanın başında üç değişken localStorage'dan okunur: `hayvanlar`, `kayitlar`, `seciliHayvanId`. İlk ikisi okunurken `map(hayvanTemizle).filter(Boolean)` ile temizlenir: elle bozulmuş kayıtlar `null` olur ve `filter(Boolean)` ile atılır. `TIP_BILGILERI` her kayıt türünün görünen adını ve "Uygulama adı" alanı için önerilerini tutar. `karneFiltresi` karne aramasının durumudur.
+
+- **`verileriKaydet()`** Hayvanları ve kayıtları yazar; ikisinden biri başarısızsa "tarayıcı hafızası dolu" bildirimi gösterir ve `false` döner. Çağıran kod bu durumda yaptığı değişikliği geri alır (ör. `kayitlar.pop()`), böylece ekran ile hafıza farklılaşmaz.
+- **`seciliHayvan()`** Seçili hayvan nesnesini `find` ile bulur. **`hayvaninKayitlari(hayvanId)`** o hayvanın kayıtlarını `filter` ile verir.
+- **`yenidenEskiye(a, b)`** Sıralama karşılaştırıcısı: `b.tarih.localeCompare(a.tarih)`. Tarihler "YYYY-AA-GG" olduğu için metin karşılaştırması tarih karşılaştırmasıyla aynıdır.
+- **`sonKilo(hayvanId)`** En yeni tartım kaydının kilosunu döndürür; yoksa `null`.
+- **`yasMetni(dogumTarihi)`** Doğum tarihinden ay farkını hesaplar (yıl farkı × 12 + ay farkı; bu ayın günü henüz gelmediyse 1 çıkarılır). 12 aydan küçükse "8 aylık", büyükse "3 yaş" döner.
+- **`sonrakiDurumu(tarih)`** Kalan güne göre rozet metni ve rengi verir: geçmişse "5 gün gecikti" (kırmızı), bugünse "Bugün", 7 gün içindeyse turuncu, daha uzaksa yeşil.
+- **`kiloMetni(kg)`** Sayıyı Türkçe biçimde yazar: 9.8 → "9,8 kg".
+- **`bosDurumOlustur(baslik, aciklama, dugmeMetni, dugmeSekmesi)`** Boş liste kutusu oluşturur. İsteğe bağlı düğmeye `data-sekmeye-git` niteliği verir; tıklama sekme bölümündeki ortak dinleyici tarafından yakalanır.
+
+#### Ekranı çizme
+
+- **`ekraniGuncelle()`** Panelin ana çizim fonksiyonu; veri her değiştiğinde çağrılır. Hayvan yoksa karşılama bölümünü gösterir, varsa paneli gösterir. Örnek veri varsa "Örnek verileri kaldır" düğmesini gösterir. Seçili hayvan silinmişse ilk hayvanı seçer. Sonra sırasıyla `hayvanCipleriniCiz`, `hayvanKartiniCiz`, `yaklasanlariCiz`, `yuruyusKartiniCiz`, `mamaDurumunuCiz`, `kiloGrafiginiCiz`, `karneyiCiz` çağrılır. Görünürlük `hidden` özelliğiyle değiştirilir; CSS'teki `[hidden] { display: none !important; }` kuralı bunun her zaman çalışmasını garanti eder.
+- **`hayvanCipleriniCiz()`** Her hayvan için bir çip düğmesi üretir; kimliği `data-hayvan-id` ile düğmeye iliştirir.
+- **`hayvanKartiniCiz()`** Sol taraftaki hayvan kartı. Fotoğraf varsa `<img>` (alt metni "Maya adlı köpeğin fotoğrafı"), yoksa adın baş harfinden bir "monogram" gösterir. Monogram süs olduğu için `aria-hidden="true"` verilir (ad zaten başlıkta yazıyor). Bilgi listesinde yalnızca dolu alanlar gösterilir; örnek veri ise "Örnek veri" rozeti eklenir.
+- **`yaklasanKayitlar(hayvanId)`** `kopru.js`'deki `yaklasanKayitlariBul`'u seçili hayvanın kayıtlarıyla çağırır.
+- **`yaklasanOgesiOlustur(hayvan, kayit)`** Yaklaşan bir tarih için kart üretir: takvim yaprağı görünümlü tarih bloğu (süs olduğu için `aria-hidden`), başlık, tür, tarih ve durum rozeti. Tarih geçmediyse Google Takvim bağlantısı (`target="_blank"`, `rel="noopener"` ve "yeni sekmede açılır" diyen `aria-label`), geçtiyse "Tarih geçti; veterinerinizle görüşün." uyarısı ekler.
+- **`yaklasanlariCiz()`** Yaklaşan liste boşsa açıklayıcı boş durum kutusu, değilse kartları çizer.
+- **`kayitEslesiyorMu(kayit)`** Karne filtresi: tür ve başlık, not ve tür adı içinde arama.
+- **`kayitOgesiOlustur(kayit)`** Karne listesindeki tek kayıt. Klinikten gelen kayıtlara "Klinikten (klinik adı) · doğrulanmadı" rozeti ekler. "Sil" düğmesine dinleyici eklenmez; yalnızca `data-kayit-id` verilir.
+- **`karneyiCiz()`** Hiç kayıt yoksa "Henüz kayıt yok", filtreye uyan yoksa "Eşleşen kayıt yok", varsa yeniden eskiye sıralı liste ve sonuç sayısı.
+
+#### Sekmeler
+
+- **`sekmeyiAc(sekmeAdi)`** Sekme düğmelerine `secili` class'ı ve `aria-pressed` verir; sekme panellerinden yalnızca `id`'si `sekme-<ad>` olanı görünür bırakır.
+- `dolu-panel` kapsayıcısındaki tek `click` dinleyicisi hem sekme düğmelerini (`[data-sekme]`) hem de "Kayıt ekle" gibi kısayol düğmelerini (`[data-sekmeye-git]`) yakalar. Boş durum kutularındaki dinamik düğmeler de bu sayede ek kod olmadan çalışır.
+
+#### Kayıt ekleme formu
+
+- **`tipeGoreFormuAyarla()`** Kayıt türü değişince çalışır (`change`). Tartımsa "Kilo" alanını gösterir ve "Sonraki tarih" alanını gizler; değilse tersini yapar. `<datalist>` önerilerini türe göre `createElement("option")` ile yeniden üretir. Tartım seçilince başlık boşsa "Tartım" yazar.
+- **`kayitFormunuHazirla()`** Tarih alanının en büyük değerini bugün yapar (`tarihAlani.max = bugunMetni()`, gelecekte uygulama tarihi girilemesin) ve varsayılan değeri bugün yapar.
+- **`sonrakiTarihHatasiGoster(mesaj)`** HTML nitelikleriyle ifade edilemeyen özel kural için hata gösterir: sonraki tarih uygulama tarihinden sonra olmalı.
+- **`kayitFormunuGonder(olay)`** `preventDefault`; `formuDogrula`; özel tarih kuralı; hata varsa ilk hatalı alana odak ve hata bildirimi. Geçerliyse yeni kayıt `kayitTemizle` ile oluşturulur, listeye eklenir, kaydedilir (başarısızsa geri alınır), form sıfırlanır, ekran güncellenir, "Karne" sekmesine geçilir ve "... kaydı eklendi." başarı bildirimi gösterilir.
+
+Ek dinleyiciler: formun `reset` olayı ("Temizle" düğmesi). Burada `setTimeout(..., 0)` kullanılır, çünkü `reset` olayı tarayıcı alanları temizlemeden **önce** çalışır; varsayılan değerleri (bugünün tarihi) tarayıcı temizledikten sonra geri koymak gerekir. "+1 ay / +3 ay / +1 yıl" düğmeleri `.hizli-sureler` kapsayıcısındaki tek dinleyiciyle `ayEkle` kullanarak sonraki tarihi doldurur. Karne arama kutusuna `input`, filtre çiplerine `click`. Kayıt silme `kayit-listesi` kapsayıcısında olay temsilciliğiyle yapılır: `closest(".kayit__sil")` ile düğme bulunur, `window.confirm` ile onay alınır, kayıt listeden `filter` ile çıkarılır.
+
+#### Hayvan ekleme ve düzenleme penceresi
+
+- **`fotoOnizlemesiniGuncelle()`** Seçilen fotoğrafın önizlemesini ya da "Fotoğraf yok" yazısını gösterir; "Fotoğrafı kaldır" düğmesini gerekirse gösterir.
+- **`hayvanPenceresiniAc(hayvan)`** Formu sıfırlar, hataları temizler, doğum tarihi için en büyük değeri bugün yapar. Hayvan verilmişse düzenleme kipindedir ve alanları doldurur (`alanlar.tur.value = ...` radyo grubunda doğru seçeneği işaretler); `null` verilmişse "Yeni hayvan" kipindedir. Sonra `showModal()` ve odak ad alanına.
+- **`fotografiKucult(dosya)`** async. Telefon fotoğrafları birkaç MB olduğu için küçültmeden saklamak localStorage'ı (genellikle yaklaşık 5 MB) hemen doldururdu. `createImageBitmap` ile görüntüyü açar, en uzun kenarı 480 piksel olacak oranı hesaplar (`Math.min(1, ...)` sayesinde küçük fotoğraf büyütülmez), bir `<canvas>` üzerine çizer ve `toDataURL("image/jpeg", 0.8)` ile metin olarak saklanabilen JPEG veri adresine çevirir.
+- Fotoğraf girdisinin `change` dinleyicisi dosyanın görsel olduğunu ve 20 MB'tan küçük olduğunu kontrol eder, küçültür, önizler. Sonda `fotoGirdisi.value = ""` yapılır ki aynı dosya tekrar seçilebilsin (değer değişmezse `change` olayı yeniden tetiklenmez).
+- Hayvan formunun `submit` dinleyicisi: doğrular, `hayvanTemizle` ile nesneyi kurar. Düzenlemede formda olmayan mama ve demo bilgisi eski hayvandan korunur. Kaydetme başarısız olursa önceki listeye geri döner (`oncekiListe = hayvanlar.slice()` kopya alınmıştır). Başarılıysa pencereyi kapatır, ekranı günceller, bildirim gösterir.
+- Pencerenin `click` dinleyicisi arka plana ya da `data-pencere-kapat` niteliği olan düğmelere tıklanınca kapatır. `data-hayvan-ekle` düğmeleri yeni hayvan penceresini açar. "Bilgileri düzenle", "Sil" (onaylı; hayvanla birlikte kayıtlarını da siler) ve hayvan çipleri (olay temsilciliği) için dinleyiciler vardır.
+- **`irkOnerileriniYukle()`** async. Irk alanının önerilerini `data/irklar.json`'dan `fetch` ile alır, "Melez" ekler ve `<datalist>`'e `<option>` olarak koyar. Hata olursa kullanıcıya bir şey gösterilmez, çünkü öneriler yalnızca kolaylıktır; alan önerisiz de çalışır.
+
+#### Mama takibi
+
+- **`mamaHesapla(mama)`** Paket gramı = kg × 1000. Geçen gün = `Math.max(0, -gunFarki(baslangic))` (başlangıç geçmişte olduğu için `gunFarki` eksi döner, eksi ile çarpılıp pozitif yapılır). Kalan gram ve `Math.floor` ile kalan gün hesaplanır, bitiş tarihi bugün + kalan gündür.
+- **`mamaDugmesi(metin, sinif, eylem)`** Eylemi `data-mama-eylem` niteliğinde taşıyan düğme üretir.
+- **`mamaDurumunuCiz()`** Mama bilgisi yoksa açıklama ve "Mama bilgisi ekle" düğmesi gösterir. Varsa büyük "kalan gün" sayısını, tahmini bitiş tarihini ve bir `<progress>` çubuğunu gösterir (`<progress>` yerleşik bir elemandır, ekran okuyucu da değerini okur). 5 gün veya daha az kaldıysa çubuk turuncuya döner (`mama-cubugu--az`). Kalan gün 3'ten fazlaysa "Bitmeden 3 gün önce hatırlat" Google Takvim bağlantısı ekler.
+- **`mamaBilgisiniKaydet(yeniMama)`** Seçili hayvanın mama bilgisini değiştirip kaydeder; başarısızsa eski değeri geri koyar.
+- **`mamaFormunuAc()`** Mama formunu doldurup gösterir.
+- `mama-durumu` kapsayıcısındaki tek dinleyici "ekle", "duzenle", "yeni" (yeni paket bugünden başlar; `Object.assign` ile eski bilgi kopyalanıp yalnızca başlangıç değiştirilir) ve "kaldir" eylemlerini ayırt eder.
+
+#### Kilo grafiği
+
+Grafik hiçbir kütüphane kullanmadan SVG ile çizilir.
+
+- **`svgOgesi(etiketAdi, nitelikler)`** `createElementNS` ile SVG elemanı üretir ve verilen nitelikleri `setAttribute` ile ekler.
+- **`kiloGrafiginiCiz()`** Seçili hayvanın tartım kayıtlarını eskiden yeniye sıralar. İkiden azsa açıklama yazar. Sonra:
+  - Çizim alanının genişliğini kutunun gerçek genişliğinden alır (`alan.clientWidth`, en az 280) ve `viewBox`'u bu genişlikte kurar. Böylece SVG ölçeklenmez ve etiketler telefonda küçülüp okunmaz hâle gelmez. Pencere boyutu değişince (`resize` olayı) grafik yeniden çizilir.
+  - En küçük ve en büyük kiloya %25 pay ekler (en az 0,5 kg), çizgi kenarlara yapışmasın diye; alt sınır sıfırın altına inmez.
+  - İçteki **`xKonumu(tarih)`** tarihi yatay konuma çevirir: ilk ve son tarih arasındaki oran × çizim genişliği. Tüm tartımlar aynı günse ortaya koyar. **`yKonumu(kg)`** kiloyu dikey konuma çevirir: `(enCok - kg)` kullanılır, çünkü SVG'de y ekseni aşağı doğru büyür; büyük kilo yukarıda görünsün diye ters çevrilir. **`kisaTarih(tarih)`** eksen etiketi için "12 Kas" gibi kısa tarih üretir.
+  - Üç yatay kılavuz çizgisi (`line`) ve kilo etiketleri (`text`), çizginin altındaki dolgu (`polygon`), çizginin kendisi (`polyline`), her tartım için bir nokta (`circle`) çizer. Her noktanın içine `<title>` konur; fare üzerine gelince tarih ve kilo görünür. Altta ilk ve son tarih etiketleri vardır.
+  - Erişilebilirlik için SVG'ye `role="img"` ve grafiğin özetini söyleyen bir `aria-label` verilir. Grafiğin üstüne ayrıca son kiloyu ve farkı yazan düz metin özet eklenir.
+  - Renkler SVG niteliği olarak değil CSS class'ı olarak verilir (`kilo-grafigi__cizgi` vb.); böylece grafik koyu temaya kendiliğinden uyar.
+
+#### Yürüyüş havası
+
+Yalnızca köpekler için görünür.
+
+- **`havaKoduMetni(kod)`** Open-Meteo'nun sayısal hava kodlarını ("WMO kodları") Türkçe metne çevirir: 0 açık, 61–67 yağmurlu, 95 ve üstü fırtına gibi.
+- **`basikBurunluMu(irk)`** Irk adında pug, bulldog, shih tzu gibi basık burunlu ırklardan biri geçiyor mu bakar; bu ırklar sıcağa daha hassastır.
+- **`yuruyusOnerisi(hava, irk)`** Hissedilen sıcaklık, yağış, hava kodu, rüzgâr ve UV'ye göre bir seviye (uygun / dikkat / riskli), başlık ve öneri maddeleri üretir. İçteki **`yukselt(yeniSeviye, yeniBaslik)`** yalnızca daha ciddi bir durum bulunursa seviyeyi yükseltir; böylece başlık en ciddi riski söyler, maddeler ise bütün uyarıları toplar.
+- **`havaVerisiniGetir(konum)`** async. `https://api.open-meteo.com/v1/forecast?latitude=..&longitude=..&current=...` adresinden anlık hava verisini alır. Aynı konum için 15 dakika içinde tekrar istek atmaz (`sonHavaVerisi` önbelleği). Yanıtın beklenen biçimde olup olmadığını kontrol eder.
+- **`yuruyusKartiniCiz()`** async. Hayvan köpek değilse kartı gizler. Kayıtlı konum yoksa şehir formunu gösterir. Varsa iskelet gösterir, veriyi bekler ve derece, hava durumu, öneri kutusu ve "Konumu değiştir" düğmesini çizer. Hata olursa hata kutusu ve "Tekrar dene".
+- **`konumuKaydet(ad, enlem, boylam)`** Koordinatları iki ondalığa (yaklaşık 1 km) yuvarlayarak saklar; gizlilik için tam konum saklanmaz.
+- Şehir formunun `submit` dinleyicisi `https://geocoding-api.open-meteo.com/v1/search?count=1&language=tr&countryCode=TR&name=...` adresinden şehrin koordinatını alır. Sonuç yoksa alanın altına "Bu adla bir yer bulunamadı" yazar.
+- "Konumumu kullan" düğmesi `navigator.geolocation.getCurrentPosition` ile tarayıcıdan konum ister. Kullanıcı izin vermezse bildirim gösterilir.
+
+#### Veterinerle paylaşma
+
+- **`paylasFormunuHazirla()`** Daha önce yazılmış sahip adını ve telefonunu forma geri koyar.
+- Paylaşım formunun `submit` dinleyicisi: doğrular, adı ve telefonu saklar, seçili hayvanın kayıtlarını alır ("Yalnızca son 12 ay" işaretliyse bir yıldan eskileri atar), `karneYukuOlustur` ve `paylasimLinkiOlustur` ile bağlantıyı üretir. Bağlantının uzunluğunu ve `BAGLANTI_SINIRI`'nı aşıp aşmadığını yazar, WhatsApp ve önizleme bağlantılarını hazırlar, sonuç kutusunu gösterir ve bağlantıyı seçili hâle getirir.
+- "Paylaş veya kopyala" düğmesi `paylasVeyaKopyala` kullanır; kopyalama başarısızsa kullanıcıya bağlantıyı elle seçip kopyalamasını söyler. Bağlantı kutusuna `focus` olunca tamamı seçilir.
+
+#### Örnek veriler, yedekleme ve silme
+
+- **`ornekVerileriYukle()`** "Maya" (köpek) ve "Pamuk" (kedi) adlı iki örnek hayvanı ve kayıtlarını, tarihleri bugüne göre hesaplayarak oluşturur. İçteki **`ornekKayit(...)`** "kaç gün önce yapıldı" ve "bugünden kaç gün sonra tekrar" bilgisinden kayıt üretir. Bütün örnekler `demo: true` ile işaretlenir. Dikkat: `veteriner.js`'de de aynı adlı bir fonksiyon var; ikisi farklı sayfalarda yüklendiği için çakışmazlar.
+- **`ornekVerileriKaldir()`** `demo` işaretli hayvanları ve kayıtları siler.
+- **`yedegiIndir()`** Bütün veriyi `uygulama: "patikarne"` etiketiyle JSON'a çevirip (`JSON.stringify(yedek, null, 2)` okunur girintiyle yazar) `dosyaIndir` ile indirir.
+- **`yedektenYukle(dosyaGirdisi)`** async. 10 MB'tan büyük dosyayı reddeder, `dosya.text()` ile okur, `JSON.parse` ve `yedekVerisiniTemizle` ile temizler. Geçersizse hata bildirimi. Cihazda veri varsa onay ister, sonra verinin yerine koyar; kaydedilemezse geri alır.
+- **`tumVerileriSil()`** Onay alıp bütün hayvanları ve kayıtları siler.
+
+Dosyanın sonunda: rol hiç seçilmemişse "sahip" olarak kaydedilir; beş form için `canliDogrulamayiKur`, `paylasFormunuHazirla`, `kayitFormunuHazirla`, `irkOnerileriniYukle` ve `ekraniGuncelle` çağrılır.
+
+### 4.8 `js/veteriner.js`
+
+**Amacı.** Klinik panelini (`veteriner.html`) çalıştırmak: örnek hastaları yüklemek, hatırlatma listesi, hasta listesi ve randevular, sahibe kayıt gönderme, klinik ayarları ve paylaşılan karneyi bağlantıdan açma.
+
+Değişkenler: `ornekHastalar`, `ornekRandevular`, `ornekVerilerYuklendi`, `hastaFiltresi`, `islemYapilanHastaId`.
+
+#### Veriler
+
+- **`klinikBilgisi()`** Kayıtlı klinik ayarını (ad, telefon, renk) okur. **`klinikAdi()`** ad yoksa "Kliniğimiz" döner.
+- **`ornekHastayiDonustur(ham)`** `demo-hastalar.json`'daki kayıtlarda tarih yoktur; "kaç gün önce" (`gunOnce`) ve "kaç gün sonra" (`sonrakiGun`) vardır. Bu fonksiyon onları bugüne göre gerçek tarihe çevirir. Böylece demo, hangi gün açılırsa açılsın "bu hafta aşısı gelen" hastalar gösterir. Yaş da `yasAy`'dan doğum tarihine çevrilir.
+- **`paylasilanHastalar()`** Sahiplerden gelip "Hasta listeme ekle" ile kaydedilmiş hastaları (`hastalar` anahtarı) okur ve temizler.
+- **`klinikEkKayitlari()`** Klinikte oluşturulup sahibe gönderilen kayıtları okur.
+- **`tumHastalar()`** Ekranda gösterilecek bütün hastaları birleştirir: örnekler (gizlenmediyse) + paylaşılanlar; her hastaya klinikte eklenen kendi kayıtlarını `concat` ile ekler. `Object.assign({}, hasta, ...)` yeni bir nesne üretir, orijinal nesneyi değiştirmez.
+- **`ornekVerileriYukle()`** async. İki listeye iskelet koyar, `fetch("data/demo-hastalar.json")` ile örnekleri alır, dönüştürür ve paneli çizer. Hata olursa yine paneli çizer (paylaşılan hastalar örnekler olmadan da gösterilebilir) ve hatırlatma listesine "Tekrar dene"li hata kutusu koyar.
+
+#### Hatırlatma listesi
+
+- **`hatirlatmaMesaji(hasta, kayit)`** Kişiselleştirilmiş WhatsApp mesajı üretir: sahibin ilk adı, klinik adı, hayvanın adı, uygulama ve tarih. Tarih geçtiyse cümle "idi." ile biter.
+- **`hatirlatmaOgesiOlustur(oge)`** Hatırlatma kartı: tarih bloğu, başlık, sahip ve tür, durum rozeti ve "WhatsApp hatırlatması" bağlantısı (`whatsappLinki`).
+- **`hatirlatmalariCiz(hastalar)`** Her hastanın yaklaşan kayıtlarından (`yaklasanKayitlariBul`) 30 güne kadar gecikmiş ve 7 gün içinde gelenleri toplar, tarihe göre sıralar. Telefonu olmayan hasta varsa en üste açıklama ekler (`unshift`).
+
+#### Hasta listesi ve randevular
+
+- **`hastaEslesiyorMu(hasta)`** Tür filtresi ve hasta adı, sahip adı, ırk üzerinde arama.
+- **`hastaKartiOlustur(hasta)`** Hasta kartı: tür, kaynak rozeti ("Paylaşılan karne" ya da "Örnek"), ad, ırk ve sahip, varsa alerji uyarısı, son işlem ve "Kayıt gönder" düğmesi (`data-hasta-id` ile).
+- **`hastalariCiz(hastalar)`** Boş durum, eşleşme yok ya da Türkçe alfabeye göre sıralı liste (`localeCompare(b.ad, "tr")`).
+- **`randevulariCiz(hastalar)`** Örnek randevuları saate göre sıralar ve hasta adıyla listeler.
+- **`paneliCiz()`** Demo şeritlerinin görünürlüğünü ayarlar ve üç çizim fonksiyonunu çağırır.
+
+Dinleyiciler: hasta arama kutusuna `input`, tür çiplerine `click` (olay temsilciliği), "Örnek hastaları gizle" ve "Yeniden göster" düğmeleri (`ornekHastalarGizli` anahtarı).
+
+#### Kayıt gönderme
+
+- **`islemFormunuTipeGoreAyarla()`** Sahip panelindeki `tipeGoreFormuAyarla`'nın klinik karşılığı: tartımda kilo alanını gösterir, sonraki tarihi gizler.
+- **`islemPenceresiniAc(hasta)`** Hangi hasta için açıldığını hatırlar, formu sıfırlar, başlığı ve açıklamayı yazar, tarihi bugün yapar ve pencereyi açar.
+- İşlem formunun `submit` dinleyicisi (async): doğrular ve "sonraki tarih uygulamadan sonra olmalı" kuralını uygular. Kaydı `kayitTemizle` ile kurar (kaynak "klinik"), klinikte de saklar (`klinikKayitlari`; böylece hatırlatma listesi yeni tarihi görür), `islemYukuOlustur` ve `paylasimLinkiOlustur` ile bağlantı üretir. Sahibe gidecek mesajı hazırlar, WhatsApp bağlantısını ayarlar, formu gizleyip sonuç kutusunu gösterir.
+- "Kopyala" düğmesi `panoyaKopyala` kullanır; başarısızsa bağlantıyı seçip kullanıcıdan elle kopyalamasını ister.
+- `hasta-listesi` kapsayıcısındaki tek dinleyici "Kayıt gönder" düğmelerini yakalar (liste dinamik olduğu için olay temsilciliği).
+
+#### Klinik ayarları
+
+`ACIK_ZEMIN = "#f5f7f9"` (açık temanın zemin rengi) ve `VARSAYILAN_RENK = "#0b5878"` (petrol mavisi).
+
+- **`renkBilgisiniGuncelle()`** Seçilen rengin açık zeminle kontrastını hesaplar ve "Kontrast 7,3:1 · metin için okunaklı" ya da "metin için yetersiz (en az 4,5:1)" yazar. Yeterliyse `true` döner.
+- **`klinikFormunuDoldur()`** Kayıtlı ayarları forma yazar; klinik adı yoksa uyarı kutusunu gösterir.
+- **`basligiGuncelle()`** Sayfanın üst başlığını klinik adıyla değiştirir.
+- Renk girdisine `input` dinleyicisi: renk seçerken anlık önizleme yapılır, ama yalnızca renk okunaklıysa. Okunaksız renk önizlemede bile uygulanmaz.
+- Klinik formunun `submit` dinleyicisi: doğrular; renk yetersizse alanın altına "Bu renk açık zeminde yeterince okunmuyor. Daha koyu bir ton seçin." yazar ve kaydetmez. Geçerliyse kaydeder, rengi uygular, başlığı ve paneli günceller.
+- "Varsayılan renk" düğmesi rengi sıfırlar.
+
+#### Paylaşılan karneyi bağlantıdan açma
+
+Karne açma formunun `submit` dinleyicisi bağlantıyı doğrular. HTML'deki `pattern=".*#veri=[A-Za-z0-9_\-.]+\s*"` niteliği bağlantıda `#veri=` bulunmasını şart koşar. Geçerliyse bağlantının yalnızca `#veri=` kısmını alır ve **bu sitedeki** `karne.html`'e ekleyerek oraya gider. Yapıştırılan bağlantının alan adı hiç kullanılmaz; başka bir siteye yönlendirme yapılamaz.
+
+Dosyanın sonunda: rol seçilmemişse "veteriner" kaydedilir, üstteki tarih Türkçe uzun biçimde yazılır ("Cuma, 27 Kasım 2026" gibi), üç forma canlı doğrulama kurulur, klinik formu doldurulur ve örnekler yüklenir.
+
+### 4.9 `js/karne.js`
+
+**Amacı.** Paylaşım bağlantısıyla açılan `karne.html#veri=...` sayfasını çalıştırmak: bağlantıdaki veriyi `kopru.js` ile çözüp temizlemek, karneyi salt okunur ve yazdırılabilir olarak göstermek, verinin türüne göre doğru eylemi sunmak. Hangi düğmenin görüneceğine kayıtlı rol değil **bağlantının türü** karar verir; böylece iki rol aynı tarayıcıda denenebilir.
+
+- **`karneBilgileriniCiz(yuk)`** Hayvanın adını, türünü ve ırkını, damgadaki tarihi ve bilgi listesini (doğum tarihi, cinsiyet, mikroçip, alerji, sahip, klinik; yalnızca dolu olanlar) yazar.
+- **`hucreOlustur(etiket, metin)`** Tablo hücresi (`<td>`) üretir ve sütun adını `data-etiket` niteliğine koyar. Telefonda CSS tabloyu kartlara dönüştürür ve `td::before { content: attr(data-etiket); }` kuralıyla her hücrenin önüne sütun adını yazar. Tablette tablo gerçek tabloya döner.
+- **`karneSatirlariniCiz(kayitlar)`** Kayıtları yeniden eskiye sıralayıp tablo satırlarına çevirir. Kayıt yoksa tabloyu gizleyip "Bu karnede henüz kayıt yok" yazar.
+- **`eylemDugmesi(metin, sinif, tiklaninca)`** Dinleyicisi hazır bir düğme üretir. **`yazdirDugmesi()`** `window.print()` çağıran "Yazdır veya PDF kaydet" düğmesi üretir. CSS'teki `@media print` kuralları yazdırırken menüleri ve düğmeleri gizler, renkleri açık yapar ve A4 sayfa boyutu ayarlar.
+- **`hastaListesineEkle(yuk)`** Sahipten gelen karneyi kliniğin hasta listesine ekler. Aynı kimlikli hasta varsa bilgilerini günceller ve yalnızca daha önce eklenmemiş kayıtları ekler (kimliğe göre); böylece aynı bağlantı iki kez açılsa da kayıtlar çiftlenmez.
+- **`karnemeEkle(yuk, hedefHayvanId)`** Klinikten gelen işlemi sahibin seçtiği hayvanın karnesine ekler. "yeni" seçildiyse yeni hayvan oluşturur; aynı kimlikte bir hayvan varsa çakışmasın diye yeni kimlik verir. Yine kimliğe göre tekrar eklemeyi önler. Başarılıysa eklenen hayvanı seçili yapar.
+- **`sonucMesajiGoster(mesaj, linkMetni, linkAdresi)`** Eylem alanını başarı paneliyle değiştirir, odağı panele taşır ve bildirim gösterir.
+- **`karneEylemleriniCiz(yuk)`** Sahipten gelen karne için "Hasta listeme ekle" ve yazdır düğmeleri. Kayıtlı rol veteriner değilse "Klinik değilseniz karneyi görüntüleyip yazdırabilirsiniz" notu ve rol değiştirme bağlantısı ekler.
+- **`islemEylemleriniCiz(yuk)`** Klinikten gelen işlem için. Bu tarayıcıda hiç hayvan yoksa, bağlantı büyük olasılıkla başka bir tarayıcıda (ör. Instagram'ın uygulama içi tarayıcısında) açılmıştır; kullanıcıya bunu açıklar ve "Bağlantıyı kopyala" ile "Yeni karne oluştur" seçeneklerini sunar. Hayvan varsa bir açılır liste oluşturur: önce aynı kimlikli, yoksa aynı adlı hayvanı önerir, yoksa "Yeni karne oluştur" seçili gelir. Açılır listeye `<label>` ile `htmlFor` bağlanır (erişilebilirlik).
+- **`karneSayfasiniHazirla()`** async. Sayfanın ana fonksiyonu. Adreste hash var mı bakar, varsa `paylasimYukunuCoz` ile çözer. Hash yoksa "Görüntülenecek karne yok" kutusu kalır. Hash var ama çözülemiyorsa "Bu bağlantı açılamadı" hata kutusu gösterir. Çözüldüyse türe göre sayfa başlığını, açıklamayı ve sekme başlığını (`document.title`) değiştirir, bilgileri ve tabloyu çizer, uygun eylem kutusunu gösterir.
+
+`window.addEventListener("hashchange", karneSayfasiniHazirla)` sayesinde aynı sekmede başka bir karne bağlantısı açılırsa sayfa yenilenmeden güncellenir.
+
+### 4.10 `css/style.css`
+
+**Amacı.** Projenin tek stil dosyası. Bütün sayfalar `<link rel="stylesheet" href="css/style.css">` ile bu dosyayı kullanır. Dosyanın başında 13 bölümlük bir içindekiler var. Tasarım "mobil öncelikli"dir: temel kurallar telefon içindir, medya sorguları daha geniş ekranlar için ekleme yapar.
+
+**1. Yazı tipleri.** `@font-face` ile Bricolage Grotesque (başlıklar) ve Onest (metin) `fonts/` klasöründen yüklenir; Google sunucusuna bağlanılmaz. `unicode-range` sayesinde tarayıcı Türkçe harfleri (ğ, ş, İ) içeren "latin-ext" dosyasını yalnızca gerektiğinde indirir. `font-display: swap` yazı tipi yüklenene kadar sistem yazı tipinin gösterilmesini sağlar.
+
+**2. Değişkenler ve koyu tema.** `:root` içinde bütün renkler (`--renk-zemin`, `--renk-vurgu` ...), yazı boyutları (`--boyut-h1: clamp(...)`; `clamp` en küçük, tercih edilen ve en büyük değeri vererek ekranla birlikte büyüyen başlık yapar), boşluklar (`--bosluk-1` ... `--bosluk-8`), köşe yarıçapları, gölge ve geçiş süresi (`--gecis: 180ms ease-out`) tanımlıdır. `:root.tema-koyu` yalnızca renk değişkenlerini yeniden tanımlar; sayfadaki hiçbir kural koyu tema için ayrıca yazılmaz. `color-scheme: dark` tarayıcının kendi form denetimlerini ve kaydırma çubuklarını da koyulaştırır. Renk değişkenlerinin yanındaki yorumlar kontrast oranlarını belirtir (ör. metin rengi zeminde yaklaşık 13:1).
+
+**3. Temel ayarlar.** `box-sizing: border-box` (genişliğe kenarlık ve iç boşluk dahil edilir, hesap kolaylaşır). `body` Flexbox sütunudur ve `main { flex: 1; }` ile alt bant kısa sayfalarda da en alta yaslanır. Bağlantılarda renk geçişi (`transition`) ve `:hover` vardır. `:focus-visible` klavyeyle gezinirken her zaman görünen bir odak halkası çizer; fareyle tıklayınca çıkmaz. `[hidden] { display: none !important; }` kuralı önemlidir: bir elemana CSS'te `display: flex` verilmişse tarayıcının `hidden` niteliği etkisiz kalırdı; bu kural `hidden`'ın her zaman çalışmasını garanti eder.
+
+**4. Yardımcı sınıflar.** `.kapsayici` içeriği ortalar ve en fazla 74rem genişlik verir. `.gorsel-gizli` bir metni ekrandan gizler ama ekran okuyucunun okumasına izin verir (ör. menü düğmesindeki "Menüyü aç"). `.atla-linki` "İçeriğe geç" bağlantısıdır: ekranın dışında durur, klavyeyle odaklanınca (`:focus`) yukarıdan kayarak görünür.
+
+**5. Üst bant ve menü.** `.ust-bant` `position: sticky` ile kaydırırken üstte kalır. `.ust-bant__ic` Flexbox ile logoyu ve menüyü iki uca yaslar. Telefonda `.ana-menu` mutlak konumlu bir paneldir ve başlangıçta `opacity: 0; visibility: hidden; transform: translateY(-8px)` ile gizlidir. `.ana-menu.acik` görünür yapar; geçişler opaklık ve kaydırmayı yumuşatır. `visibility` geçişinin kapanırken 180 ms gecikmeli olması, menünün kaybolma animasyonu bitmeden tıklanamaz hâle gelmemesi içindir. Menü düğmesinin ikonları `[aria-expanded="true"]` seçicisiyle değişir. Tema düğmesinde açık temada ay, koyu temada güneş ikonu gösterilir (`.tema-koyu .tema-dugmesi .ikon-gunes`).
+
+**6. Düğmeler.** `.dugme` temel düğme; `--birincil`, `--ikincil`, `--sade` türleri vardır. `:hover` renk değiştirir, `:active` düğmeyi 1 piksel aşağı iter, düğmedeki ok ikonu `:hover`'da sağa kayar. Dokunmatik ekranlar için en az 48 piksel yükseklik verilir. `.dugme-grubu` Flexbox ve `flex-wrap: wrap` ile dar ekranda alt satıra geçer.
+
+**7. Form alanları.** `.form`, `.alan` ve `.form-izgara` Grid kullanır. `.alan__girdi:focus` vurgu renginde kenarlık ve hafif bir dış halka verir. `.alan--hatali .alan__girdi` kırmızı kenarlık ve açık kırmızı zemin verir; bu class'ı JavaScript ekler. `.alan__hata:empty { display: none; }` boş hata paragrafının yer kaplamasını önler.
+
+**8. Ortak bileşenler.** Rozetler (`.rozet--yuksek/orta/dusuk`), filtre çipleri (`.cip.secili`), not kutuları, bildirimler (`@keyframes bildirim-gir` ile aşağıdan kayarak gelir), yükleniyor iskeleti (`@keyframes iskelet-parilti`: arka plan gradyanı kayarak parlama efekti verir), hata kutusu ve boş durum.
+
+**9. Karne motifi.** Türkiye'deki sarı aşı karnesinden esinlenen öğeler: `.asi-etiketi` (hafif eğik, barkodlu aşı şişesi etiketi; barkod `repeating-linear-gradient` ile çizilir), `.damga` (eğik kaşe), `.cetvel` (çizgili tablo).
+
+**10. Sayfa bölümleri.** Her sayfanın bileşenleri. Bazı önemli noktalar:
+- `.panel-icerik { min-width: 0; }`, `.vet-izgara__ana, .vet-izgara__yan { min-width: 0; }`, `.secim-grubu { min-width: 0; }` ve `.satir-form .alan__girdi { min-width: 0; }`. **Neden `min-width: 0`?** Grid ve Flexbox öğelerinin varsayılan en küçük genişliği `auto`'dur, yani içeriklerinin genişliğidir. Sekme çubuğu gibi yatay kaydırılması gereken uzun bir içerik, öğeyi ve dolayısıyla bütün ızgarayı ekrandan geniş hâle getirir ve sayfa yana taşar. `min-width: 0` öğenin içeriğinden dar olabilmesine izin verir; böylece taşma öğenin kendi içinde `overflow-x: auto` ile kaydırılır. `<fieldset>` elemanının da tarayıcıda varsayılan bir en küçük genişliği vardır, `.secim-grubu`'ndaki kural onu da sıfırlar.
+- `.secim:has(input:checked)` seçili radyo düğmesinin etiketini vurgular (`:has` "içinde şu olan" demektir).
+- `.karne-tablosu` telefonda `display: block` ile karta dönüşür; tablette yeniden tabloya döner.
+- `.pencere::backdrop` açık pencerenin arkasındaki karartmadır; `.pencere[open]` açılırken `pencere-gir` animasyonu oynar.
+- `.kilo-grafigi__*` sınıfları SVG'nin çizgi, dolgu ve nokta renklerini CSS değişkenlerinden alır; nokta `:hover`'da büyür.
+- `.mama-cubugu` `<progress>` elemanını tarayıcıya özel sözde elemanlarla (`::-webkit-progress-value`, `::-moz-progress-bar`) biçimlendirir.
+
+**11. Alt bant.** Her iki temada da koyu.
+
+**12. Medya sorguları.** İki kırılma noktası var:
+- `@media (min-width: 40em)` (640 piksel, tablet): menü düğmesi gizlenir, menü yatay olur; rol kartları, paketler ve form alanları iki sütuna geçer; besin ve ırk listeleri iki sütun olur; kayıtlar tablo satırı gibi dört sütunlu ızgaraya geçer; karne tablosu gerçek tabloya döner.
+- `@media (min-width: 64em)` (1024 piksel, masaüstü): ana sayfanın kahraman alanı asimetrik iki sütun olur; adımlar üç sütun; besinler üç, ırklar dört sütun; sahip panelinde hayvan kartı solda `position: sticky` ile sabit, içerik sağda; klinik panelinde `minmax(0, 2fr) minmax(0, 1fr)` ile listeler solda, ayarlar sağda. (`minmax(0, ...)` da `min-width: 0` ile aynı amaca hizmet eder.)
+
+`em` biriminin tercih edilmesi, kullanıcı tarayıcıda yazı boyutunu büyütürse düzenin de buna uyum sağlaması içindir.
+
+**13. Hareket azaltma ve yazdırma.** `@media (prefers-reduced-motion: reduce)` işletim sisteminde "hareketi azalt" açık olan kullanıcılar için bütün animasyon ve geçişleri neredeyse sıfıra indirir. `@media print` yazdırırken renkleri açık yapar, üst bandı, alt bandı, düğmeleri ve `.yazdirmada-gizle` öğelerini gizler, `@page { size: A4; }` ile sayfa boyutunu ayarlar.
+
+### 4.11 HTML sayfaları
+
+Altı sayfanın hepsi aynı iskelete sahiptir. Bu ortak yapı, sitenin tutarlı görünmesini ve ödevin "ortak menü" şartını sağlar.
+
+**`<head>` içinde:**
+- `<html lang="tr">`: sayfanın dili Türkçe (ekran okuyucu doğru telaffuz eder, `toLocaleLowerCase` gibi işlemler için de anlamlıdır).
+- `<meta charset="UTF-8">`: Türkçe karakterlerin doğru görünmesi.
+- `<meta name="viewport" content="width=device-width, initial-scale=1">`: telefonun sayfayı masaüstü genişliğinde küçültüp göstermemesi, gerçek ekran genişliğini kullanması. Bu olmadan medya sorguları telefonda çalışmazdı.
+- `<title>` ve `<meta name="description">`: sekme başlığı ve arama motoru açıklaması.
+- `<meta name="theme-color">`: telefonda tarayıcı çubuğunun rengi.
+- Logo `img/logo.svg` sekme simgesi (favicon) olarak.
+- Tek stil dosyası ve betikler (`tema.js` defer'sız, diğerleri defer'lı).
+
+**`<body>` içinde:**
+- `<a class="atla-linki" href="#icerik">İçeriğe geç</a>`: klavye kullanıcısının menüyü atlayıp doğrudan içeriğe geçmesi.
+- `<header class="ust-bant">`: logo (satır içi SVG, `aria-hidden="true"` çünkü yanında "Patikarne" yazısı var), menü düğmesi ve `<nav id="ana-menu" aria-label="Ana menü">`. Menü düğmesinde `aria-expanded="false"` ve `aria-controls="ana-menu"` vardır; ekran okuyucu düğmenin neyi açtığını ve açık olup olmadığını söyler. Menüde dört bağlantı vardır: Ana sayfa, Panelim, Rehber, Klinikler için. Bulunulan sayfanın bağlantısında `aria-current="page"` vardır; CSS bunu vurgular. Menüde ayrıca tema düğmesi (`aria-pressed`) bulunur.
+- `<main id="icerik">`: sayfanın ana içeriği. İçinde `<section aria-labelledby="...">` bölümleri; her bölüm başlığının id'sine bağlıdır, böylece ekran okuyucu bölümü adıyla tanıtır.
+- `<footer class="alt-bant">`: uyarı metni, alt menü (`<nav aria-label="Alt menü">`), kaynaklar (Vikipedi, Lucide ikonları).
+- HTML'de hiçbir yerde `onclick` gibi satır içi olay yoktur; bütün olaylar JavaScript dosyalarında `addEventListener` ile eklenir.
+
+**Sayfalara özel noktalar:**
+- **`index.html`**: kahraman bölümü, örnek karne kartı (`<article>` ve `<table>` ile, `<th scope="col">` başlıklarıyla), rol kartları (`data-rol-sec` düğmeleri), `<ol>` ile numaralı "Nasıl çalışır" adımları, klinik tanıtımı, gizlilik. Kahraman fotoğrafında `srcset` ve `sizes` vardır: telefon 800 piksellik küçük dosyayı, büyük ekran 1600 piksellik dosyayı indirir. Bütün `<img>`'lerde `width` ve `height` yazılıdır; tarayıcı fotoğraf yüklenmeden yerini ayırır ve sayfa zıplamaz. Ekranın altındaki fotoğraflarda `loading="lazy"` vardır. Bütün `alt` metinleri fotoğrafı gerçekten anlatır ("Muayene masasında bekleyen tekel köpeği; arkada stetoskoplu veteriner hekim").
+- **`klinikler.html`**: tanıtım, `<table>` ile sürüm karşılaştırması (`<caption>`, `<th scope="row">`), paketler ve `demo-formu`. Form `novalidate` niteliğine sahiptir. Alanlarda `required`, `minlength="3"`, `maxlength`, `type="email"`, `type="tel"`, `autocomplete`, `inputmode` vardır. Her alanın altında `aria-live="polite"` hata paragrafı vardır ve alan `aria-describedby` ile ona bağlıdır; ekran okuyucu hata mesajını okur. Şehir alanında `<datalist>` ile öneriler, aydınlatma metni için `<details>`/`<summary>` (tıklayınca açılan metin) vardır. Başarı paneli `hidden` ve `tabindex="-1"` ile başlar.
+- **`rehber.html`**: sayfa içi menü (`<nav aria-label="Bu sayfada">`), besin ve ırk arama kutuları (`type="search"`), filtre çip grupları (`data-filtre`, `role="group"`), sonuç sayısı paragrafları (`aria-live="polite"`), başlangıçta `aria-busy="true"` olan liste kapsayıcıları ve `<dialog id="irk-penceresi">`.
+- **`sahip.html`**: hayvan seçici, boş karşılama (`hidden`), dolu panel: solda `<aside class="hayvan-paneli">`, sağda sekmeler ve beş sekme paneli. Kayıt formunda `<select>`, `<datalist>`, `type="date"`, `type="number"` (`min`, `max`, `step`), `data-max-mesaji` gibi özel mesajlar vardır. Hayvan penceresi bir `<dialog>` içinde `<form>`'dur; tür seçimi `<fieldset>`/`<legend>` içinde radyo düğmeleridir, mikroçip alanında `pattern="\d{15}"` vardır. Dosya seçiciler `.gorsel-gizli` ile gizlenmiş, onları açan `<label for="...">` düğme gibi görünür.
+- **`veteriner.html`**: hatırlatma listesi, hasta listesi (arama ve tür filtresi), `<ol>` randevu listesi, karne açma formu (`pattern` ile `#veri=` kontrolü), klinik ayarları formu (`type="color"` renk seçici) ve `<dialog id="islem-penceresi">`.
+- **`karne.html`**: durum kutusu (`aria-live`), `<article id="karne-icerik">` (başlık, tanım listesi, tablo, `<footer>`), eylem alanı (`yazdirmada-gizle`), boş durum ve gizlilik notu (`<aside>`).
+
+### 4.12 `data/*.json` dosyaları
+
+Bu dosyalar projenin kendi veri dosyalarıdır; `fetch` ile okunurlar.
+
+- **`data/besinler.json`**: `guncelleme` (tarih), `uyari` (uyarı metni), `kaynaklar` (her biri `id`, `ad`, `url`; ASPCA, Pet Poison Helpline, AKC, MSD Veterinary Manual, VCA gibi) ve `besinler` dizisi. Her besinde `id`, `ad`, `esAnlamlilar` (arama için: "Alkol" için "bira", "şarap", "rakı"...), `turler` (kedi ve/veya köpek), `risk` (yuksek/orta/dusuk), `neden`, `belirtiler` ve `kaynak` (kaynaklardan birinin `id`'si) vardır. Dosyada 25 besin bulunuyor (12 yüksek, 7 orta, 6 düşük risk).
+- **`data/irklar.json`**: `kaynak` notu ve `irklar` dizisi. Her ırkta `id`, `ad`, `tur`, `koken`, `boyut`, `tuy`, `wiki` (`dil` ve Vikipedi madde `baslik`'ı) ve kısa `not` vardır. 32 ırk bulunuyor; Türkçe maddesi olmayan iki ırk için `dil: "en"` kullanılmış. Sahip panelindeki ırk önerileri de bu dosyadan gelir.
+- **`data/demo-hastalar.json`**: `aciklama`, `hastalar` ve `randevular`. Hastalarda `id`, `ad`, `tur`, `irk`, `cinsiyet`, `yasAy`, `kg`, `sahipAd`, `alerjiler` ve `kayitlar` vardır. Kayıtlarda tarih yerine `gunOnce` ve `sonrakiGun` vardır; `ornekHastayiDonustur` bunları bugüne göre tarihe çevirir. 12 hasta ve 4 randevu (`hastaId`, `saat`, `neden`) bulunuyor. Not: hasta seviyesindeki `kg` alanı kodda kullanılmıyor; kilo bilgisi tartım kayıtlarından okunuyor.
+
+Bütün dosyalarda, ekrana çıkan metinler JavaScript'te `textContent` ile yazılır ve adresler `guvenliAdresMi` kontrolünden geçer. Bu yüzden JSON dosyası değiştirilse bile sayfaya kod sokulamaz.
+
+---
+
+## 5. Gereksinim → nerede
+
+| Ödev gereksinimi | Nerede ve nasıl karşılanıyor |
+|---|---|
+| En az 3 sayfa ve ortak menü | 6 sayfa: `index.html`, `sahip.html`, `veteriner.html`, `rehber.html`, `klinikler.html`, `karne.html`. Hepsinde aynı `<header class="ust-bant">` ve `<nav id="ana-menu">`; bulunulan sayfa `aria-current="page"` ile işaretli. |
+| Semantik etiketler | Her sayfada `header`, `nav`, `main`, `section`, `footer`. `article`: rol kartları, örnek karne, `besinKartiOlustur`, `irkKartiOlustur`, `kayitOgesiOlustur`, `hastaKartiOlustur`, `karne-icerik`. Ayrıca `aside`, `dialog`, `details`, `fieldset`, `dl`, `table`, `progress`. |
+| meta viewport | Altı sayfanın `<head>`'inde `<meta name="viewport" content="width=device-width, initial-scale=1">`. |
+| Doğrulama nitelikli form | `klinikler.html` `demo-formu`: `required`, `type="email"` (`eposta`), `minlength` (`ad-soyad`, `klinik-adi`, `sehir`, `mesaj`), `maxlength`. Diğer formlarda ayrıca `min`, `max`, `step`, `pattern`. |
+| Anlamlı alt metni | `index.html`, `klinikler.html`, `sahip.html` fotoğrafları; JS'de `hayvanKartiniCiz`, `irkAyrintisiniGoster`, `fotoOnizlemesiniGuncelle` içinde üretilen `alt`'lar. Süs SVG'leri `aria-hidden="true"`. |
+| Tek harici CSS dosyası | `css/style.css`; bütün sayfalarda tek `<link rel="stylesheet">`. |
+| Flexbox | `.ust-bant__ic`, `.dugme-grubu`, `.cip-grubu`, `.ana-menu__liste`, `body`, `.sekmeler`, `.rol-karti__govde`, `.besin-karti__ust`, `.satir-form`. |
+| Grid | `.form`, `.form-izgara`, `.rol-izgara`, `.besin-listesi`, `.irk-listesi`, `.panel-izgara`, `.vet-izgara`, `.kayit`, `.yaklasan`, `.alt-bant__izgara`, `.kahraman__izgara`. |
+| En az 2 kırılma noktası | `@media (min-width: 40em)` ve `@media (min-width: 64em)` (`style.css` bölüm 12). Ek olarak `prefers-reduced-motion` ve `print`. |
+| Mobil açılır menü | HTML: `.menu-dugmesi` (`aria-expanded`, `aria-controls`). JS: `ortak.js` `menuyuKur` / `menuyuAyarla` (`classList.toggle("acik")`, Escape ile kapanma). CSS: `.ana-menu`, `.ana-menu.acik`; 40em üstünde `.menu-dugmesi { display: none; }`. |
+| CSS değişkenleri (:root) | `style.css` bölüm 2: `:root { --renk-..., --boyut-..., --bosluk-..., --gecis }`; koyu tema `:root.tema-koyu`; klinik rengi `--klinik-vurgu`. |
+| transition / animation | `--gecis` ile `.dugme`, `a`, `.ana-menu`, `.cip`, `.rol-karti` geçişleri; `@keyframes bildirim-gir`, `iskelet-parilti`, `pencere-gir`. |
+| :hover ve :focus | `.dugme--birincil:hover`, `.rol-karti:hover`, `.cip:hover`, `.kilo-grafigi__nokta:hover`; `.alan__girdi:focus`, `.atla-linki:focus`, `:focus-visible`, `.basari-paneli:focus`. |
+| Harici JS, satır içi olay yok | `js/` klasöründe 10 dosya; HTML'de hiçbir `onclick` vb. yok. Bütün olaylar `addEventListener` ile. |
+| addEventListener ile en az 3 farklı olay | 10 farklı olay: `click` (ör. `menuyuKur`), `input` (`besin-arama`), `submit` (`formuGonder`), `change` (`tipeGoreFormuAyarla`), `keydown` (Escape, `menuyuKur`), `focusout` (`canliDogrulamayiKur`), `focus` (`paylas-baglanti`), `reset` (`kayit-formu`), `resize` (`kiloGrafiginiCiz`), `hashchange` (`karneSayfasiniHazirla`). |
+| Dizi/JSON'dan createElement ile dinamik eleman | `ortak.js` `ogeOlustur`; `rehber.js` `besinKartiOlustur`, `irkKartiOlustur`; `sahip.js` `kayitOgesiOlustur`, `yaklasanOgesiOlustur`, `tipeGoreFormuAyarla` (`option`), `kiloGrafiginiCiz` (`createElementNS`); `veteriner.js` `hastaKartiOlustur`, `hatirlatmaOgesiOlustur`; `karne.js` `karneSatirlariniCiz`. |
+| Arama veya filtreleme | `rehber.js` `besinEslesiyorMu`, `irkEslesiyorMu`, `cipGrubunuKur`; `sahip.js` `kayitEslesiyorMu`; `veteriner.js` `hastaEslesiyorMu`; ortak sadeleştirme `aramaMetni`. |
+| classList ile görünüm değişimi | `menuyuAyarla` (`acik`), `temaDugmesiniKur` ve `kayitliTemayiUygula` (`tema-koyu`), `cipSeciminiGuncelle` ve `sekmeyiAc` (`secili`), `alaniDogrula` (`alan--hatali`), `bildirimGoster` (`bildirim--hata`), `mamaDurumunuCiz` (`mama-cubugu--az`). |
+| fetch + async/await | Proje verisi: `besinleriYukle`, `irklariYukle`, `irkOnerileriniYukle`, `veteriner.js` `ornekVerileriYukle`. Anahtarsız dış API: `vikipediOzetiGetir` (Vikipedi), `havaVerisiniGetir` (Open-Meteo), şehir formunun `submit` dinleyicisi (Open-Meteo geocoding). |
+| Yükleniyor ve hata durumları ekranda | `ortak.js` `yukleniyorGoster` (iskelet + `aria-busy`), `hataKutusuGoster` ("Tekrar dene" düğmesi, `file://` açıklaması); `karneSayfasiniHazirla` içindeki "Bu bağlantı açılamadı" kutusu. |
+| localStorage | `ortak.js` `depoOku`, `depoYaz`, `depoSil`; `tema.js` `kayitliTemayiUygula`. Anahtarlar: tema, rol, hayvanlar, kayitlar, seciliHayvan, konum, sahipBilgisi, klinik, hastalar, klinikKayitlari, ornekHastalarGizli, demoTaslak, demoTalepleri. |
+| Gönderimde JS doğrulama, preventDefault, alan yanında hata, başarı geri bildirimi | `klinikler.js` `formuGonder` (`preventDefault`, `formuDogrula`, ilk hatalı alana odak, `basari-paneli`); hata mesajı `ortak.js` `alaniDogrula` ile `<alan id>-hata` paragrafına. Aynı kalıp `kayitFormunuGonder` ve diğer formlarda. |
+| Kullanıcı girdisi textContent ile, innerHTML yok | Bütün metinler `ogeOlustur` ve `textContent` ile; ek metin `createTextNode` ile. Projede `innerHTML`, `insertAdjacentHTML` ve `outerHTML` hiç kullanılmıyor. |
+| API anahtarı yok | Vikipedi REST, Open-Meteo forecast ve geocoding anahtarsız; Google Takvim ve wa.me yalnızca bağlantı. Kodda hiçbir anahtar yok. |
+| GitHub deposu ve anlamlı commit'ler | `github.com/beyzanuryavuztr/patikarne`; commit'ler küçük parçalar hâlinde, her biri yapılan işi Türkçe anlatan mesajlarla (ör. "Köprü: sıkıştırılmış paylaşım bağlantısı, bağlantı çözme ve WhatsApp yardımcıları"). |
+| Düzenli klasörler | `css/`, `js/`, `img/` (ve `img/fotograflar/`), ek olarak `data/`, `fonts/`, `docs/`. |
+
+---
+
+## 6. Hoca sorarsa: hazır cevaplar
+
+**1. Neden innerHTML kullanmadın?**
+`innerHTML` kendisine verilen metni HTML olarak yorumlar. Kullanıcı bir alana `<img src=x onerror="...">` yazarsa ve ben bunu `innerHTML` ile ekrana koyarsam, o kod çalışır; buna XSS (siteler arası betik çalıştırma) denir. Bu yüzden ekrana yazdığım her metni `textContent` ile yazdım; `textContent` metni her zaman düz yazı olarak koyar. Bunu tek bir yardımcı fonksiyonda (`ogeOlustur`) topladım, böylece unutma ihtimali kalmadı. Projede `innerHTML` hiç geçmiyor.
+
+**2. Sayfa yenilenince veriler nasıl kalıyor?**
+Verileri tarayıcının `localStorage` hafızasında tutuyorum. `localStorage` yalnızca metin sakladığı için diziyi `JSON.stringify` ile metne çevirip yazıyorum, okurken `JSON.parse` ile geri nesneye çeviriyorum. Bu işleri `depoYaz` ve `depoOku` fonksiyonları yapıyor. Her anahtarın başına `patikarne:` ekliyorum. Okuduğum veriyi de `hayvanTemizle` ve `kayitTemizle` ile temizliyorum ki elle bozulmuş bir kayıt ekranı bozmasın.
+
+**3. fetch başarısız olursa ne oluyor?**
+Her `fetch` bir `try/catch` içinde. `fetch` yalnızca ağ hatasında reddedildiği için `yanit.ok` değerine de bakıyorum; 404 gibi bir durumda kendim hata fırlatıyorum. Hata olursa `hataKutusuGoster` ile ekranda "Bilgiler yüklenemedi" kutusu ve bir "Tekrar dene" düğmesi gösteriyorum. Sayfa bilgisayardan dosya olarak açıldıysa nedenini açıklayıp canlı siteye bağlantı veriyorum. Veri gelene kadar da `yukleniyorGoster` ile yanıp sönen iskelet kutular gösteriyorum.
+
+**4. Paylaşım bağlantısı nasıl çalışıyor, veri neden sunucuya gitmiyor?**
+Sitenin sunucusu olmadığı için veriyi bağlantının içinde taşıyorum. Karneyi JSON'a çeviriyorum, tarayıcının `CompressionStream` özelliğiyle sıkıştırıyorum, base64url ile adrese uygun metne çeviriyorum ve `karne.html#veri=z.<kod>` adresine yazıyorum. Karşı taraf bağlantıyı açınca `karne.js` adresin `#` sonrasını okuyup tersini yapıyor. Tarayıcı bir sayfayı isterken adresin `#` sonrasını sunucuya göndermez, o kısım yalnızca tarayıcıda kalır. Bu yüzden veri GitHub Pages'e ulaşmaz. Ama bağlantıyı alan herkes veriyi görebilir; bunu sayfada kullanıcıya açıkça yazdım.
+
+**5. Form doğrulamayı nasıl yaptın, neden novalidate?**
+HTML'de alanlara `required`, `minlength`, `type="email"` gibi nitelikler koydum. Forma `novalidate` ekledim; bu, tarayıcının kendi uyarı baloncuklarını kapatıyor ama niteliklerin çalışmasını durdurmuyor. Gönderimde `submit` olayında `preventDefault()` ile sayfanın yenilenmesini engelliyorum, `formuDogrula` her alanın `validity` bilgisini okuyup Türkçe bir mesaj üretiyor ve mesajı alanın hemen altındaki paragrafa yazıyor. Böylece mesajlar her tarayıcıda aynı, Türkçe ve alanın yanında oluyor. Hata varsa odağı ilk hatalı alana taşıyorum; hata yoksa başarı panelini gösteriyorum.
+
+**6. Mobil menü nasıl açılıp kapanıyor?**
+Telefonda menü başlangıçta CSS ile gizli (`opacity: 0; visibility: hidden`). Menü düğmesine tıklayınca `menuyuKur` içindeki dinleyici menüye `acik` class'ını ekliyor ve `.ana-menu.acik` kuralı menüyü kayarak gösteriyor. Aynı anda düğmenin `aria-expanded` değeri değişiyor, ikon hamburgerden çarpıya dönüyor. Escape tuşu ya da menüdeki bir bağlantıya tıklamak menüyü kapatıyor. Ekran 40em'den genişse medya sorgusu düğmeyi gizliyor ve menüyü yatay gösteriyor.
+
+**7. Koyu tema nasıl çalışıyor ve neden sayfa açılırken beyaz parlamıyor?**
+Bütün renkler CSS değişkeni. Koyu temada `<html>` etiketine `tema-koyu` class'ı ekleniyor ve `:root.tema-koyu` kuralı yalnızca değişkenlerin değerini değiştiriyor. Tercih `localStorage`'da saklanıyor; kayıt yoksa işletim sisteminin tercihine bakılıyor. Parlama olmamasının nedeni `tema.js`'yi `<head>` içinde `defer` olmadan yüklemem: tarayıcı onu sayfayı çizmeye başlamadan çalıştırıyor, class daha ilk çizimde hazır oluyor.
+
+**8. Kilo grafiğini kütüphanesiz nasıl çizdin?**
+SVG kullandım. Elemanları `createElementNS` ile oluşturdum, çünkü SVG elemanları HTML'den farklı bir ad alanında. Her tartımın tarihini yatay konuma, kilosunu dikey konuma çeviren iki küçük fonksiyon yazdım (`xKonumu`, `yKonumu`); SVG'de y ekseni aşağı doğru büyüdüğü için kiloyu ters çevirdim. Sonra kılavuz çizgilerini, `polyline` ile çizgiyi, `polygon` ile altındaki dolguyu ve `circle` ile noktaları ekledim. Grafiği kutunun gerçek genişliğinde çiziyorum, pencere boyutu değişince yeniden çiziyorum. Renkleri CSS'ten aldığım için koyu temaya da uyuyor. Ekran okuyucu için `aria-label` ile özet verdim.
+
+**9. Klinik rengi okunaksızsa ne oluyor?**
+Seçilen rengin açık zeminle kontrast oranını WCAG formülüyle hesaplıyorum (`kontrastOrani`). Oran 4,5:1'in altındaysa renk önizlemede bile uygulanmıyor, alanın altında "Bu renk açık zeminde yeterince okunmuyor" uyarısı çıkıyor ve form kaydedilmiyor. Renk uygunsa düğme yazısının beyaz mı koyu mu olacağını da aynı formülle seçiyorum. Koyu temada klinik rengini hiç kullanmıyorum, çünkü koyu bir renk koyu zeminde okunmaz.
+
+**10. Event delegation nedir, nerede kullandın?**
+Her düğmeye ayrı dinleyici eklemek yerine onların ortak kapsayıcısına tek dinleyici ekliyorum. Tıklama olayı içten dışa doğru yükseldiği için kapsayıcı da yakalıyor; `olay.target.closest(...)` ile hangi düğmeye basıldığını buluyorum. Listelerim sürekli yeniden çizildiği için bu çok işime yaradı: yeni düğmelere tek tek dinleyici eklemem gerekmiyor. Örnekler: sahip panelinde kayıt silme (`kayit-listesi`), hayvan çipleri, sekmeler, mama düğmeleri; klinik panelinde "Kayıt gönder" düğmeleri; rehberdeki filtre çipleri (`cipGrubunuKur`); formların canlı doğrulaması (`canliDogrulamayiKur`).
+
+**11. Hangi API'leri kullandın, anahtar gerekiyor mu?**
+Üç anahtarsız API kullandım: Vikipedi REST özet API'si (ırk açıklaması ve fotoğrafı), Open-Meteo hava tahmini API'si ve Open-Meteo konum arama API'si (yürüyüş önerisi). Hiçbiri anahtar istemiyor. Ayrıca projenin kendi JSON dosyalarını `fetch` ile okuyorum. Google Takvim ve WhatsApp için yalnızca hazır doldurulmuş bağlantı üretiyorum, bunlar API çağrısı değil.
+
+**12. Yapay zekâyı nasıl kullandın?**
+Kodu Anthropic'in Claude adlı yapay zekâ asistanıyla, benim yönlendirmemle yazdım. Ne yapılacağına, hangi özelliklerin olacağına ve tasarıma ben karar verdim; asistan kodu yazdı, ben siteyi tarayıcıda test ettim, hataları ve istediğim değişiklikleri geri bildirdim. Web geliştirmede yeni olduğum için kodun her bölümünü bu çalışma kılavuzuyla tek tek inceledim ve öğrendim. Bu beyanı proje teslimine de açıkça ekliyorum.
+
+**13. Neden defer kullandın?**
+`defer`'lı betikler HTML okunurken paralel iniyor, ama HTML tamamen okunduktan sonra ve sırayla çalışıyor. Böylece kodum çalıştığında bütün elemanlar hazır oluyor ve `ortak.js` her zaman sayfaya özel dosyadan önce çalışıyor; sayfa dosyaları ortak fonksiyonları güvenle kullanabiliyor. Tek istisna `tema.js`; onun neden defer'sız olduğunu tema sorusunda anlattım.
+
+**14. Tarihleri neden metin olarak saklıyorsun, neden toISOString kullanmadın?**
+Tarihleri "YYYY-AA-GG" metni olarak saklıyorum; bu biçim alfabetik sıralanınca tarih sırasına da giriyor, karşılaştırması kolay. `toISOString` tarihi UTC'ye çevirdiği için Türkiye'de gece 00:00–03:00 arasında bir önceki günü veriyor. Bu yüzden `tarihMetni` fonksiyonunda yerel saati kullanan `getFullYear`, `getMonth`, `getDate` ile tarihi kendim oluşturuyorum.
+
+**15. Arama nasıl çalışıyor, Türkçe karakter sorunu var mı?**
+Kullanıcı her harf yazdığında `input` olayı çalışıyor, arama metni bir durum nesnesine yazılıyor ve liste `filter` ile süzülüp yeniden çiziliyor. Hem aranan metni hem de besin adını `aramaMetni` ile sadeleştiriyorum: Türkçe kurallarla küçük harfe çeviriyorum ve ç, ğ, ı, ö, ş, ü harflerini İngilizce karşılıklarına dönüştürüyorum. Böylece "cikolata" yazan da "Çikolata"yı buluyor. Besinlerde eş anlamlıların içinde de arıyorum.
+
+**16. Yükleniyor durumunu nasıl gösteriyorsun?**
+`yukleniyorGoster` veri gelecek kutunun içine gri, parlayan iskelet kutular koyuyor; parlama efekti CSS'te `@keyframes iskelet-parilti` ile yapılıyor. Ekran okuyucu kullanıcıları için görünmez bir "Yükleniyor…" metni ve `aria-busy="true"` ekliyorum. Veri gelince `replaceChildren` ile iskeletin yerine gerçek içerik konuyor.
+
+**17. Responsive tasarımı nasıl yaptın?**
+Mobil öncelikli çalıştım: temel CSS kuralları telefon için, iki medya sorgusu (40em tablet, 64em masaüstü) geniş ekranlar için ekleme yapıyor. Grid ile sütun sayısını değiştiriyorum (ör. ırk listesi 1, 2, 4 sütun). Meta viewport etiketi sayfanın telefonda gerçek genişlikte açılmasını sağlıyor. Uzun içeriklerin sayfayı yana taşırmaması için grid öğelerine `min-width: 0` verdim. Karne tablosu telefonda karta dönüşüyor.
+
+**18. `min-width: 0` neden gerekti?**
+Grid ve Flexbox öğelerinin varsayılan en küçük genişliği içeriklerinin genişliği. Sahip panelindeki sekme çubuğu gibi yatay kaydırılan uzun bir içerik, öğeyi ekrandan geniş yapıyor ve bütün sayfa yana kayıyordu. `min-width: 0` öğenin içeriğinden dar olmasına izin veriyor; taşma öğenin kendi içinde `overflow-x: auto` ile kaydırılıyor.
+
+**19. Bağlantıdan gelen veriye neden güvenmiyorsun?**
+Bağlantı ya da yedek dosyası elle değiştirilebilir. Bu yüzden `kopru.js`'de her alanı tek tek kontrol ediyorum: metin mi, uzunluğu makul mü, tarih geçerli mi, tür bilinen değerlerden biri mi. Bilinmeyen her şeyi atıyorum, uzunluklara ve kayıt sayısına sınır koyuyorum. Klinikten gelen kayıtları her zaman "Klinikten · doğrulanmadı" olarak işaretliyorum. Adresleri yalnızca `https://` ile başlıyorsa bağlantı yapıyorum. Ekrana da yine `textContent` ile yazıyorum.
+
+**20. Fotoğrafları nasıl saklıyorsun?**
+Telefon fotoğrafları birkaç MB olduğu için olduğu gibi saklasam `localStorage` dolardı. `fotografiKucult` fotoğrafı bir `<canvas>`'a en uzun kenarı 480 piksel olacak şekilde çiziyor ve `toDataURL` ile JPEG metnine çeviriyor; bu metni hayvan kaydında saklıyorum. Fotoğraf paylaşım bağlantısına hiç girmiyor. Hafıza dolarsa `depoYaz` `false` döndürüyor ve kullanıcıyı uyarıyorum.
+
+**21. `<dialog>` kullanmanın avantajı ne?**
+`<dialog>` tarayıcının yerleşik penceresi. `showModal()` ile açınca arkayı karartıyor, odağı pencerenin içine alıyor ve Escape tuşuyla kapanıyor; bunları kendim yazmam gerekmedi. Ben ek olarak arkadaki karartılmış alana tıklanınca da kapanmasını sağladım: tıklanan eleman pencerenin kendisiyse (`olay.target === pencere`) tıklama içeriğe değil arka plana yapılmış demektir.
+
+**22. Erişilebilirlik için neler yaptın?**
+Semantik etiketler, anlamlı `alt` metinleri, her alanın `<label>`'ı, hata mesajlarının `aria-live` ve `aria-describedby` ile ekran okuyucuya bildirilmesi, menü düğmesinde `aria-expanded`, seçili çiplerde `aria-pressed`, "İçeriğe geç" bağlantısı, klavyede görünen odak halkası (`:focus-visible`), en az 4,5:1 kontrast, "hareketi azalt" tercihine uyum ve süs ikonlarında `aria-hidden`. Liste güncellemelerinde sonuç sayısını da `aria-live` ile duyuruyorum.
+
+**23. Yedekleme nasıl çalışıyor?**
+`yedegiIndir` bütün veriyi JSON'a çevirip bir `Blob` oluşturuyor, geçici bir adres verip görünmez bir `<a download>` ile indiriyor. Geri yüklerken `yedektenYukle` dosyayı okuyor, `JSON.parse` ediyor ve `yedekVerisiniTemizle` ile temizliyor. Dosya Patikarne yedeği değilse ya da bozuksa hata bildirimi gösteriyorum. Mevcut veri varsa önce onay alıyorum.
+
+**24. Hatırlatma listesinde eski aşı neden tekrar görünmüyor?**
+`yaklasanKayitlariBul` aynı türdeki ve aynı adlı uygulamaların yalnızca en son kaydına bakıyor. Örneğin geçen yıl yapılan kuduz aşısının "sonraki tarihi" geçmiş olsa da, bu yıl yeni bir kuduz aşısı kaydı varsa eski kayıt hesaba katılmıyor. Liste yalnızca gerçekten yaklaşan ya da geciken uygulamaları gösteriyor.
+
+**25. Klinik paneli demo verileri neden her gün güncel görünüyor?**
+`demo-hastalar.json`'da sabit tarih yok; her kaydın "kaç gün önce yapıldığı" ve "kaç gün sonra tekrar gerektiği" yazıyor. `ornekHastayiDonustur` bu sayıları bugünün tarihine ekleyip çıkararak gerçek tarihe çeviriyor. Böylece site hangi gün açılırsa açılsın "bu hafta aşısı gelen" örnek hastalar görünüyor.
+
+**26. Yazdırma nasıl çalışıyor?**
+Karne sayfasındaki düğme `window.print()` çağırıyor. CSS'teki `@media print` bölümü yazdırırken menüyü, alt bandı, düğmeleri gizliyor, renkleri açık yapıyor ve `@page { size: A4; }` ile sayfa boyutunu ayarlıyor. Kullanıcı yazdır penceresinden PDF olarak da kaydedebiliyor.
+
+---
+
+## 7. Kendini sına
+
+1. `ogeOlustur` fonksiyonu hangi üç işi yapar ve neden projede bu kadar sık kullanılır?
+2. `formuDogrula`, `[hidden]` bir bölümün içindeki alanları neden atlar? Bunun sahip panelindeki kayıt formunda somut bir örneğini verin.
+3. `paylasimLinkiOlustur` ürettiği bağlantıda `z.` öneki ne anlama gelir; tarayıcı `CompressionStream` desteklemezse ne olur?
+4. `btoa("aşı")` neden hata verir ve `kopru.js` bu sorunu nasıl çözer?
+5. `canliDogrulamayiKur` neden `blur` yerine `focusout` olayını kullanır?
+6. Koyu temada klinik rengi neden uygulanmaz? Bunu sağlayan CSS kuralı hangisidir?
+7. Kilo grafiğinde `yKonumu` fonksiyonu neden `(enCok - kg)` ile hesap yapar?
+8. `karne.js`'de hangi düğmenin gösterileceğine kayıtlı rol değil bağlantının türü karar verir. Bunun nedeni nedir?
+9. `fetch("data/besinler.json")` 404 döndürürse `catch` bloğu kendiliğinden çalışır mı? Koddaki hangi satır bunu sağlar?
+10. Sahip panelinde "Temizle" düğmesine basılınca varsayılan tarihin geri gelmesi için neden `setTimeout(..., 0)` kullanılmıştır?
