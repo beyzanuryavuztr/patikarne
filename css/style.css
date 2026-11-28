@@ -3390,6 +3390,33 @@ code {
   white-space: pre-line;
 }
 
+/* CSV içe aktarma önizlemesi (klinik paneli) */
+.aktarim-onizleme {
+  display: grid;
+  gap: var(--bosluk-2);
+  margin-top: var(--bosluk-3);
+}
+
+.aktarim-onizleme:empty {
+  display: none;
+}
+
+.aktarim-onizleme p {
+  margin: 0;
+}
+
+.aktarim-onizleme__ozet {
+  font-weight: 700;
+  color: var(--renk-baslik);
+}
+
+.aktarim-onizleme__liste {
+  display: grid;
+  gap: 0.3rem;
+  padding-left: 1.1rem;
+  font-size: 0.9375rem;
+}
+
 /* Paneller (geliştirme sürecindeki sayfalar) */
 .panel-basi {
   padding-block: var(--bosluk-6) var(--bosluk-4);

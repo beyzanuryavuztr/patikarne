@@ -7,7 +7,8 @@
    3. Dosya indirme: yedek dosyasını kullanıcının cihazına kaydeder.
    4-6. Paylaşım bağlantısı, WhatsApp ve yaklaşan tarihler.
    7. Klinik davet bağlantısı (white-label: kliniğin adı ve rengiyle açılış).
-   8. Takvim dosyası (.ics): iPhone ve Outlook takvimleri için. */
+   8. Takvim dosyası (.ics): iPhone ve Outlook takvimleri için.
+   9. Excel/CSV'den hasta içe aktarma (klinik paneli). */
 
 const KAYIT_TIPLERI = ["asi", "ilac", "parazit", "ziyaret", "tartim"];
 const KAYIT_TIP_ADLARI = { asi: "Aşı", ilac: "İlaç", parazit: "Parazit", ziyaret: "Muayene", tartim: "Tartım" };
@@ -488,4 +489,205 @@ function icsMetni(baslik, tarih, aciklama) {
     "END:VCALENDAR"
   ];
   return satirlar.map(icsSatiriKatla).join("\r\n") + "\r\n";
+}
+
+
+/* ---------- 9. Excel/CSV'den hasta içe aktarma ----------
+   Klinik, kendi yazılımından veya Excel'den "CSV" olarak kaydettiği hasta listesini yükler.
+   Türkçe Excel genellikle noktalı virgül (;) ayırıcı ve Windows-1254 kodlaması kullanır;
+   ikisi de otomatik algılanır. Sütun başlıkları farklı yazılsa da tanınır. */
+
+// Dosya baytlarını metne çevirir: önce UTF-8 denenir, geçersizse Türkçe Windows kodlaması
+function csvMetniniCoz(baytlar) {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(baytlar).replace(/^﻿/, "");
+  } catch (hata) {
+    return new TextDecoder("windows-1254").decode(baytlar);
+  }
+}
+
+// Tırnak içindeki ayırıcıları ve satır sonlarını doğru işleyen CSV okuyucu.
+// Sonuç: satır dizisi; her satır bir hücre dizisidir.
+function csvAyristir(metin) {
+  // Ayırıcı: ilk satırda en çok geçen ; , veya sekme
+  const ilkSatir = metin.split(/\r?\n/)[0];
+  let ayirici = ",";
+  let enCok = 0;
+  [";", "\t", ","].forEach(function (aday) {
+    const sayi = ilkSatir.split(aday).length;
+    if (sayi > enCok) {
+      enCok = sayi;
+      ayirici = aday;
+    }
+  });
+
+  const satirlar = [];
+  let satir = [];
+  let hucre = "";
+  let tirnakIcinde = false;
+
+  function satiriBitir() {
+    satir.push(hucre);
+    hucre = "";
+    const boslukDisindaVarMi = satir.some(function (h) {
+      return h.trim() !== "";
+    });
+    if (boslukDisindaVarMi) {
+      satirlar.push(satir);
+    }
+    satir = [];
+  }
+
+  for (let i = 0; i < metin.length; i++) {
+    const karakter = metin[i];
+    if (tirnakIcinde) {
+      if (karakter === '"' && metin[i + 1] === '"') {
+        hucre += '"'; // "" → tırnak işaretinin kendisi
+        i++;
+      } else if (karakter === '"') {
+        tirnakIcinde = false;
+      } else {
+        hucre += karakter;
+      }
+    } else if (karakter === '"') {
+      tirnakIcinde = true;
+    } else if (karakter === ayirici) {
+      satir.push(hucre);
+      hucre = "";
+    } else if (karakter === "\n" || karakter === "\r") {
+      if (karakter === "\r" && metin[i + 1] === "\n") {
+        i++;
+      }
+      satiriBitir();
+    } else {
+      hucre += karakter;
+    }
+  }
+  satiriBitir();
+  return satirlar;
+}
+
+// "05.12.2026", "5/12/2026", "2026-12-05" → "2026-12-05"; tanınmazsa null
+function csvTarihi(metin) {
+  const deger = String(metin || "").trim();
+  if (tarihAyristir(deger)) {
+    return deger;
+  }
+  const eslesme = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(deger);
+  if (!eslesme) {
+    return null;
+  }
+  return tarihAl(eslesme[3] + "-" + ikiHane(Number(eslesme[2])) + "-" + ikiHane(Number(eslesme[1])));
+}
+
+// Her alan için kabul edilen sütun başlıkları (aramaMetni ile sadeleştirilmiş hâlleri)
+const CSV_SUTUNLARI = {
+  ad: ["hasta adi", "hasta", "hayvan adi", "hayvan", "ad", "adi", "isim"],
+  tur: ["tur", "turu", "cins", "hayvan turu"],
+  irk: ["irk", "irki"],
+  sahipAd: ["sahip adi", "sahip", "sahibi", "sahip ad soyad", "musteri", "musteri adi"],
+  sahipTel: ["sahip telefonu", "telefon", "tel", "gsm", "cep", "cep telefonu", "sahip tel", "telefon no"],
+  uygulama: ["uygulama", "asi", "asi adi", "islem", "yapilan islem"],
+  tarih: ["son uygulama tarihi", "uygulama tarihi", "tarih", "son tarih", "yapilma tarihi"],
+  sonrakiTarih: ["sonraki tarih", "sonraki", "hatirlatma tarihi", "tekrar tarihi", "gelecek tarih", "sonraki doz"]
+};
+
+function csvSutunlariniBul(baslikSatiri) {
+  const eslesme = {};
+  baslikSatiri.forEach(function (baslik, sira) {
+    const sade = aramaMetni(baslik).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+    Object.keys(CSV_SUTUNLARI).forEach(function (alan) {
+      if (eslesme[alan] === undefined && CSV_SUTUNLARI[alan].indexOf(sade) !== -1) {
+        eslesme[alan] = sira;
+      }
+    });
+  });
+  return eslesme;
+}
+
+// Uygulama adından kayıt türünü tahmin eder
+function uygulamaTuru(ad) {
+  const sade = aramaMetni(ad);
+  if (sade.indexOf("parazit") !== -1) {
+    return "parazit";
+  }
+  if (sade.indexOf("muayene") !== -1 || sade.indexOf("kontrol") !== -1) {
+    return "ziyaret";
+  }
+  if (sade.indexOf("ilac") !== -1 || sade.indexOf("tedavi") !== -1) {
+    return "ilac";
+  }
+  return "asi";
+}
+
+// Satırları hastalara dönüştürür. Aynı ad + telefon tek hasta sayılır; kimlikler satır
+// içeriğinden üretildiği için aynı liste tekrar yüklenince kayıtlar çoğalmaz.
+function csvHastalariniOku(satirlar, sutunlar) {
+  const hucre = function (satir, alan) {
+    return sutunlar[alan] === undefined ? "" : String(satir[sutunlar[alan]] || "").trim();
+  };
+  const hastalar = {};
+  const atlananlar = [];
+  let kayitSayisi = 0;
+
+  satirlar.slice(1, 3001).forEach(function (satir, sira) {
+    const satirNo = sira + 2; // başlık 1. satır
+    const ad = metinAl(hucre(satir, "ad"), 30);
+    const turMetni = aramaMetni(hucre(satir, "tur"));
+    const tur = turMetni.indexOf("kedi") === 0 || turMetni === "cat" ? "kedi" : (turMetni.indexOf("kopek") === 0 || turMetni === "dog" ? "kopek" : null);
+    if (ad.length < 2) {
+      atlananlar.push({ satir: satirNo, neden: "hasta adı yok" });
+      return;
+    }
+    if (!tur) {
+      atlananlar.push({ satir: satirNo, neden: "tür \"kedi\" veya \"köpek\" olmalı" });
+      return;
+    }
+    const uygulama = metinAl(hucre(satir, "uygulama"), 60);
+    const sonraki = csvTarihi(hucre(satir, "sonrakiTarih"));
+    const tarih = csvTarihi(hucre(satir, "tarih"));
+    // Hatalı satır hiçbir iz bırakmamalı: kontrol, hasta oluşturulmadan önce yapılır
+    if (hucre(satir, "sonrakiTarih") && !sonraki) {
+      atlananlar.push({ satir: satirNo, neden: "sonraki tarih okunamadı (ör. 05.12.2026)" });
+      return;
+    }
+
+    const tel = telefonuDuzenle(hucre(satir, "sahipTel"));
+    const kimlik = ("akt-" + aramaMetni(ad).replace(/[^a-z0-9]+/g, "-") + "-" + (tel || "tel-yok")).slice(0, 60);
+    if (!hastalar[kimlik]) {
+      hastalar[kimlik] = {
+        id: kimlik, ad: ad, tur: tur, irk: metinAl(hucre(satir, "irk"), 40),
+        sahipAd: metinAl(hucre(satir, "sahipAd"), 60), sahipTel: tel, kaynak: "aktarim", kayitlar: []
+      };
+    }
+    if (!uygulama && !sonraki && !tarih) {
+      return; // Yalnızca hasta bilgisi olan satır
+    }
+    const baslik = uygulama || "Kontrol";
+    const kayit = kayitTemizle({
+      id: (kimlik + "-" + aramaMetni(baslik).replace(/[^a-z0-9]+/g, "-") + "-" + (tarih || sonraki || "")).slice(0, 60),
+      hayvanId: kimlik,
+      tip: uygulamaTuru(baslik),
+      baslik: baslik,
+      tarih: tarih || bugunMetni(),
+      sonrakiTarih: sonraki,
+      not: tarih ? "" : "Uygulama tarihi listede yoktu.",
+      kaynak: "klinik"
+    });
+    if (kayit) {
+      hastalar[kimlik].kayitlar.push(kayit);
+      kayitSayisi++;
+    }
+  });
+  return { hastalar: Object.values(hastalar), kayitSayisi: kayitSayisi, atlananlar: atlananlar };
+}
+
+// Excel'de açılınca Türkçe harfleri doğru gösteren örnek şablon (UTF-8 + BOM, ; ayırıcı)
+function csvSablonu() {
+  const satirlar = [
+    "Hasta adı;Tür;Irk;Sahip adı;Sahip telefonu;Uygulama;Son uygulama tarihi;Sonraki tarih",
+    "Pamuk;Kedi;Van kedisi;Elif Kaya;0532 000 00 00;Karma aşı (FVRCP);05.12.2025;05.12.2026",
+    "Karabaş;Köpek;Kangal;Murat Demir;0533 000 00 00;Kuduz aşısı;10.12.2025;10.12.2026"
+  ];
+  return "﻿" + satirlar.join("\r\n") + "\r\n";
 }

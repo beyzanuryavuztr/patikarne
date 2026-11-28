@@ -137,6 +137,18 @@
           <div id="davet-icerik" class="davet-icerik"></div>
         </section>
 
+        <!-- Hasta listesini Excel/CSV'den içe aktarma -->
+        <section id="aktarim-bolumu" class="vet-bolum vet-kutu" aria-labelledby="aktarim-baslik">
+          <h2 id="aktarim-baslik" class="vet-kutu__baslik">Hasta listenizi aktarın</h2>
+          <p class="kucuk-metin ikincil-metin">Klinik yazılımınızdan veya Excel'den "aşısı yaklaşanlar" listesini CSV olarak kaydedip yükleyin; hatırlatma listesi hemen dolar. Aynı dosyayı tekrar yüklemek kayıtları çoğaltmaz.</p>
+          <div class="dugme-grubu">
+            <label class="dugme dugme--birincil" for="aktarim-dosyasi">CSV dosyası seç</label>
+            <input id="aktarim-dosyasi" class="gorsel-gizli" type="file" accept=".csv,text/csv,.txt">
+            <button id="sablon-indir" class="dugme dugme--sade" type="button">Örnek şablonu indir</button>
+          </div>
+          <div id="aktarim-onizleme" class="aktarim-onizleme" aria-live="polite"></div>
+        </section>
+
         <!-- Bugünkü randevular -->
         <section class="vet-bolum vet-kutu" aria-labelledby="randevu-baslik">
           <h2 id="randevu-baslik" class="vet-kutu__baslik">Bugünkü randevular</h2>

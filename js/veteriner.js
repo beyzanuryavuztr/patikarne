@@ -8,6 +8,7 @@
    4. Kayıt gönderme: muayenede yapılan işlem bir bağlantıya dönüştürülüp sahibe gönderilir.
    5. Klinik ayarları: ad, WhatsApp numarası ve kurumsal renk (kontrast kontrolüyle).
    5b. Müşteri daveti: kliniğe özel bağlantı ve QR'lı tezgâh afişi.
+   5c. Excel/CSV'den hasta içe aktarma (önizlemeli).
    6. Paylaşılan karneyi bağlantıdan açma. */
 
 const TUR_ADLARI = { kedi: "Kedi", kopek: "Köpek" };
@@ -62,7 +63,7 @@ function paylasilanHastalar() {
       id: hayvan.id, ad: hayvan.ad, tur: hayvan.tur, irk: hayvan.irk, cinsiyet: hayvan.cinsiyet,
       dogumTarihi: hayvan.dogumTarihi, alerjiler: hayvan.alerjiler,
       sahipAd: metinAl(ham.sahipAd, 60), sahipTel: telefonuDuzenle(ham.sahipTel || ""),
-      kaynak: "paylasim", kayitlar: kayitlar
+      kaynak: ham.kaynak === "aktarim" ? "aktarim" : "paylasim", kayitlar: kayitlar
     };
   }).filter(Boolean);
 }
@@ -288,7 +289,8 @@ function hastaKartiOlustur(hasta) {
   const kart = ogeOlustur("article", "hasta-karti");
   const ust = ogeOlustur("div", "hasta-karti__ust");
   ust.appendChild(ogeOlustur("p", "irk-karti__tur", TUR_ADLARI[hasta.tur]));
-  ust.appendChild(ogeOlustur("span", "rozet", hasta.kaynak === "paylasim" ? "Paylaşılan karne" : "Örnek"));
+  const kaynakAdlari = { paylasim: "Paylaşılan karne", aktarim: "Aktarıldı", ornek: "Örnek" };
+  ust.appendChild(ogeOlustur("span", "rozet", kaynakAdlari[hasta.kaynak]));
   kart.appendChild(ust);
   kart.appendChild(ogeOlustur("h3", "hasta-karti__ad", hasta.ad));
   kart.appendChild(ogeOlustur("p", "hasta-karti__bilgi", [hasta.irk, hasta.sahipAd ? "Sahibi: " + hasta.sahipAd : ""].filter(Boolean).join(" · ")));
@@ -657,6 +659,136 @@ function davetBolumunuCiz() {
   dugmeler.append(afis, kopyala, whatsapp);
   icerik.replaceChildren(etiket, girdi, dugmeler);
 }
+
+
+/* ---------- 5c. Excel/CSV'den hasta içe aktarma ----------
+   Dosya okunur, kopru.js'deki fonksiyonlarla ayrıştırılır, önce önizleme gösterilir;
+   klinik onaylarsa hastalar "hastalar" listesine eklenir (aynı kimlik varsa güncellenir). */
+
+const aktarimOnizleme = document.getElementById("aktarim-onizleme");
+let bekleyenAktarim = null;
+
+function aktarimHatasiGoster(mesaj) {
+  const kutu = ogeOlustur("div", "hata-kutusu");
+  kutu.setAttribute("role", "alert");
+  kutu.appendChild(ogeOlustur("p", "hata-kutusu__baslik", "Dosya içe aktarılamadı"));
+  kutu.appendChild(ogeOlustur("p", null, mesaj));
+  aktarimOnizleme.replaceChildren(kutu);
+}
+
+async function aktarimDosyasiniOku(dosya) {
+  bekleyenAktarim = null;
+  if (dosya.size > 5 * 1024 * 1024) {
+    aktarimHatasiGoster("Dosya 5 MB'tan büyük. Yalnızca gerekli sütunları içeren bir liste kaydedin.");
+    return;
+  }
+  const metin = csvMetniniCoz(new Uint8Array(await dosya.arrayBuffer()));
+  const satirlar = csvAyristir(metin);
+  if (satirlar.length < 2) {
+    aktarimHatasiGoster("Dosyada başlık satırından sonra veri bulunamadı.");
+    return;
+  }
+  const sutunlar = csvSutunlariniBul(satirlar[0]);
+  if (sutunlar.ad === undefined || sutunlar.tur === undefined) {
+    aktarimHatasiGoster("\"Hasta adı\" ve \"Tür\" sütunları bulunamadı. Örnek şablondaki başlıkları kullanın.");
+    return;
+  }
+  const sonuc = csvHastalariniOku(satirlar, sutunlar);
+  if (sonuc.hastalar.length === 0) {
+    aktarimHatasiGoster("Geçerli hasta satırı bulunamadı. Hasta adı ve türün (kedi/köpek) dolu olduğundan emin olun.");
+    return;
+  }
+  bekleyenAktarim = sonuc;
+  aktarimOnizlemesiniCiz(sonuc);
+}
+
+function aktarimOnizlemesiniCiz(sonuc) {
+  const parcalar = [];
+  parcalar.push(ogeOlustur("p", "aktarim-onizleme__ozet", sonuc.hastalar.length + " hasta, " + sonuc.kayitSayisi + " uygulama okundu."));
+  if (sonuc.atlananlar.length > 0) {
+    const atlananMetni = sonuc.atlananlar.slice(0, 4).map(function (atlanan) {
+      return atlanan.satir + ". satır: " + atlanan.neden;
+    }).join(" · ");
+    const devami = sonuc.atlananlar.length > 4 ? " …" : "";
+    parcalar.push(ogeOlustur("p", "kucuk-metin ikincil-metin", sonuc.atlananlar.length + " satır atlandı. " + atlananMetni + devami));
+  }
+  const liste = ogeOlustur("ul", "aktarim-onizleme__liste");
+  sonuc.hastalar.slice(0, 5).forEach(function (hasta) {
+    const yaklasan = yaklasanKayitlariBul(hasta.kayitlar)[0];
+    const metin = hasta.ad + " (" + TUR_ADLARI[hasta.tur] + ")" +
+      (hasta.sahipAd ? " · " + hasta.sahipAd : "") +
+      (yaklasan ? " · sonraki: " + tarihGoster(yaklasan.sonrakiTarih) : "");
+    liste.appendChild(ogeOlustur("li", null, metin));
+  });
+  parcalar.push(liste);
+  if (sonuc.hastalar.length > 5) {
+    parcalar.push(ogeOlustur("p", "kucuk-metin ikincil-metin", "ve " + (sonuc.hastalar.length - 5) + " hasta daha"));
+  }
+  const dugmeler = ogeOlustur("div", "dugme-grubu");
+  const ekle = ogeOlustur("button", "dugme dugme--birincil", sonuc.hastalar.length + " hastayı ekle");
+  ekle.type = "button";
+  ekle.addEventListener("click", aktarimiTamamla);
+  const vazgec = ogeOlustur("button", "dugme dugme--sade", "Vazgeç");
+  vazgec.type = "button";
+  vazgec.addEventListener("click", function () {
+    bekleyenAktarim = null;
+    aktarimOnizleme.replaceChildren();
+  });
+  dugmeler.append(ekle, vazgec);
+  parcalar.push(dugmeler);
+  aktarimOnizleme.replaceChildren(...parcalar);
+}
+
+function aktarimiTamamla() {
+  if (!bekleyenAktarim) {
+    return;
+  }
+  const hastalar = depoOku("hastalar", []);
+  let yeniSayisi = 0;
+  bekleyenAktarim.hastalar.forEach(function (gelen) {
+    const mevcut = hastalar.find(function (h) {
+      return h.id === gelen.id;
+    });
+    if (!mevcut) {
+      hastalar.push(gelen);
+      yeniSayisi++;
+      return;
+    }
+    // Var olan hastanın bilgileri güncellenir, yeni uygulamaları eklenir
+    const kimlikler = (mevcut.kayitlar || []).map(function (kayit) {
+      return kayit.id;
+    });
+    mevcut.kayitlar = (mevcut.kayitlar || []).concat(gelen.kayitlar.filter(function (kayit) {
+      return kimlikler.indexOf(kayit.id) === -1;
+    }));
+    mevcut.irk = gelen.irk || mevcut.irk;
+    mevcut.sahipAd = gelen.sahipAd || mevcut.sahipAd;
+  });
+  if (!depoYaz("hastalar", hastalar)) {
+    aktarimHatasiGoster("Tarayıcı hafızası dolu; daha kısa bir liste deneyin.");
+    return;
+  }
+  const guncellenenSayisi = bekleyenAktarim.hastalar.length - yeniSayisi;
+  bekleyenAktarim = null;
+  const sonucMetni = yeniSayisi + " yeni hasta eklendi" + (guncellenenSayisi > 0 ? ", " + guncellenenSayisi + " hasta güncellendi." : ".");
+  aktarimOnizleme.replaceChildren(ogeOlustur("p", "durum-var", sonucMetni));
+  paneliCiz();
+  bildirimGoster("Hasta listesi içe aktarıldı.");
+}
+
+document.getElementById("aktarim-dosyasi").addEventListener("change", function (olay) {
+  const dosya = olay.target.files[0];
+  olay.target.value = ""; // Aynı dosya tekrar seçilebilsin
+  if (dosya) {
+    aktarimDosyasiniOku(dosya).catch(function () {
+      aktarimHatasiGoster("Dosya okunamadı. CSV biçiminde kaydedildiğinden emin olun.");
+    });
+  }
+});
+
+document.getElementById("sablon-indir").addEventListener("click", function () {
+  dosyaIndir("patikarne-hasta-sablonu.csv", csvSablonu(), "text/csv;charset=utf-8");
+});
 
 
 /* ---------- 6. Paylaşılan karneyi bağlantıdan açma ---------- */
