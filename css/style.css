@@ -921,6 +921,13 @@ textarea.alan__girdi {
   gap: var(--bosluk-3);
 }
 
+/* Çok sütunlu listelerde (ırk, besin, hasta) durum kutuları bütün satırı kaplar */
+.iskelet-listesi,
+.hata-kutusu,
+.bos-durum {
+  grid-column: 1 / -1;
+}
+
 .iskelet {
   height: 7.5rem;
   border-radius: var(--kose);
