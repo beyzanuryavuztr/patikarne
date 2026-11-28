@@ -8,7 +8,7 @@
    5b. Mama takibi ve kilo grafiği (SVG)
    5c. Yürüyüş havası (Open-Meteo API, yalnızca köpekler)
    6. Veterinerle paylaşma (bağlantı ve WhatsApp)
-   6b. Kliniğim (davet bağlantısı), kayıp ilanı, uygulama kurulumu
+   6b. Kliniğim (davet bağlantısı), bakıcı notu, kayıp ilanı, uygulama kurulumu
    7. Örnek veriler, yedekleme ve silme
    Ekrana yazılan her kullanıcı girdisi textContent ile yazılır. */
 
@@ -151,6 +151,7 @@ function ekraniGuncelle() {
   hayvanKartiniCiz();
   yaklasanlariCiz();
   kayipFormunuHazirla();
+  bakiciFormunuHazirla();
   yuruyusKartiniCiz();
   mamaDurumunuCiz();
   kiloGrafiginiCiz();
@@ -1353,6 +1354,84 @@ function klinigimiCiz() {
   document.getElementById("klinigim-icerik").replaceChildren(...parcalar);
 }
 
+// --- Bakıcı notu: bakım talimatları bir bağlantıya dönüştürülür ---
+
+const bakiciFormu = document.getElementById("bakici-formu");
+
+function bakiciFormunuHazirla() {
+  const hayvan = seciliHayvan();
+  const onceki = depoOku("bakiciNotu", null);
+  const sahipBilgisi = depoOku("sahipBilgisi", { ad: "", tel: "" });
+  bakiciFormu.reset();
+  formHatalariniTemizle(bakiciFormu);
+  document.getElementById("bakici-sonuc").hidden = true;
+  const alanlar = bakiciFormu.elements;
+  alanlar.baslangic.min = bugunMetni();
+  alanlar.bitis.min = bugunMetni();
+  alanlar.tel.value = sahipBilgisi.tel || "";
+  alanlar.ad.value = sahipBilgisi.ad || "";
+  if (onceki && onceki.hayvanId === hayvan.id) {
+    ["baslangic", "bitis", "beslenme", "ilaclar", "aliskanliklar", "notlar"].forEach(function (ad) {
+      alanlar[ad].value = onceki[ad] || "";
+    });
+  } else if (hayvan.mama) {
+    // Mama takibi varsa beslenme satırı hazır gelir
+    alanlar.beslenme.value = "Günde " + hayvan.mama.gunlukGram + " g mama. Suyunu her gün tazeleyin.";
+  }
+}
+
+bakiciFormu.addEventListener("submit", async function (olay) {
+  olay.preventDefault();
+  let ilkHataliAlan = formuDogrula(bakiciFormu);
+  const alanlar = bakiciFormu.elements;
+  if (alanlar.baslangic.value && alanlar.bitis.value && alanlar.bitis.value < alanlar.baslangic.value) {
+    document.getElementById("bakici-bitis-hata").textContent = "Bitiş, başlangıçtan önce olamaz.";
+    alanlar.bitis.closest(".alan").classList.add("alan--hatali");
+    alanlar.bitis.setAttribute("aria-invalid", "true");
+    if (ilkHataliAlan === null) {
+      ilkHataliAlan = alanlar.bitis;
+    }
+  }
+  if (ilkHataliAlan !== null) {
+    ilkHataliAlan.focus();
+    return;
+  }
+
+  const hayvan = seciliHayvan();
+  const bakim = {
+    baslangic: alanlar.baslangic.value,
+    bitis: alanlar.bitis.value,
+    beslenme: alanlar.beslenme.value.trim(),
+    ilaclar: alanlar.ilaclar.value.trim(),
+    aliskanliklar: alanlar.aliskanliklar.value.trim(),
+    notlar: alanlar.notlar.value.trim()
+  };
+  depoYaz("bakiciNotu", Object.assign({ hayvanId: hayvan.id }, bakim));
+  depoYaz("sahipBilgisi", { ad: alanlar.ad.value.trim(), tel: alanlar.tel.value.trim() });
+
+  const baglanti = await paylasimLinkiOlustur(bakiciYukuOlustur(hayvan, bakim, alanlar.ad.value, alanlar.tel.value, depoOku("benimKlinigim", null)));
+  document.getElementById("bakici-baglanti").value = baglanti;
+  document.getElementById("bakici-whatsapp").href = whatsappLinki("", hayvan.ad + " için bakım notları: " + baglanti);
+  document.getElementById("bakici-onizle").href = baglanti;
+  document.getElementById("bakici-sonuc").hidden = false;
+  document.getElementById("bakici-baglanti").focus();
+});
+
+document.getElementById("bakici-kopyala").addEventListener("click", async function () {
+  const girdi = document.getElementById("bakici-baglanti");
+  const sonuc = await panoyaKopyala(girdi.value);
+  if (sonuc === "kopyalandi") {
+    bildirimGoster("Bakıcı bağlantısı kopyalandı.");
+  } else {
+    girdi.select();
+    bildirimGoster("Bağlantıyı seçip kopyalayın.", "hata");
+  }
+});
+
+document.getElementById("bakici-baglanti").addEventListener("focus", function (olay) {
+  olay.target.select();
+});
+
 // --- Kayıp ilanı: bilgiler kaydedilir, afis.html sayfası A4 ilanı çizer ---
 
 const kayipFormu = document.getElementById("kayip-formu");
@@ -1582,6 +1661,7 @@ canliDogrulamayiKur(paylasFormu);
 canliDogrulamayiKur(mamaFormu);
 canliDogrulamayiKur(sehirFormu);
 canliDogrulamayiKur(kayipFormu);
+canliDogrulamayiKur(bakiciFormu);
 klinikDavetiniIsle();
 kurulumKartiniCiz();
 paylasFormunuHazirla();

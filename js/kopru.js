@@ -279,7 +279,7 @@ async function paylasimYukunuCoz(hashMetni) {
   } catch (hata) {
     return null;
   }
-  if (!ham || ham.v !== 1 || (ham.tip !== "karne" && ham.tip !== "islem")) {
+  if (!ham || ham.v !== 1 || ["karne", "islem", "bakici"].indexOf(ham.tip) === -1) {
     return null;
   }
   const hayvan = hayvanTemizle(ham.hayvan);
@@ -308,7 +308,35 @@ async function paylasimYukunuCoz(hashMetni) {
     return kayit;
   });
 
-  return { tip: ham.tip, tarih: tarihAl(ham.tarih), hayvan: hayvan, kayitlar: kayitlar, sahip: sahip, klinik: klinik };
+  // Bakıcı notu: tarihler ve serbest metin talimatlar
+  let bakim = null;
+  if (ham.tip === "bakici" && ham.bakim && typeof ham.bakim === "object") {
+    bakim = {
+      baslangic: tarihAl(ham.bakim.baslangic),
+      bitis: tarihAl(ham.bakim.bitis),
+      beslenme: metinAl(ham.bakim.beslenme, 300),
+      ilaclar: metinAl(ham.bakim.ilaclar, 300),
+      aliskanliklar: metinAl(ham.bakim.aliskanliklar, 300),
+      notlar: metinAl(ham.bakim.notlar, 300)
+    };
+  }
+  if (ham.tip === "bakici" && bakim === null) {
+    return null;
+  }
+
+  return { tip: ham.tip, tarih: tarihAl(ham.tarih), hayvan: hayvan, kayitlar: kayitlar, sahip: sahip, klinik: klinik, bakim: bakim };
+}
+
+// Sahipten bakıcıya: bakım talimatları (kayıt listesi taşınmaz, yalnızca bakım için gerekenler)
+function bakiciYukuOlustur(hayvan, bakim, sahipAdi, sahipTelefonu, klinik) {
+  return {
+    v: 1, tip: "bakici", tarih: bugunMetni(),
+    hayvan: paylasilacakHayvan(hayvan),
+    sahip: bosAlanlariAt({ ad: metinAl(sahipAdi, 60), tel: telefonuDuzenle(sahipTelefonu) }),
+    klinik: bosAlanlariAt({ ad: klinik ? metinAl(klinik.ad, 80) : "", tel: klinik ? telefonuDuzenle(klinik.tel || "") : "" }),
+    bakim: bosAlanlariAt(bakim),
+    kayitlar: []
+  };
 }
 
 

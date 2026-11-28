@@ -5,6 +5,7 @@
    3. Gelen verinin türüne göre eylem sunulur:
       - "karne" (sahipten): klinik hasta listesine ekleme
       - "islem" (klinikten): sahibin karnesine ekleme
+      - "bakici" (sahipten bakıcıya): bakım talimatları ve arama düğmeleri
    Hangi düğmenin görüneceğine kayıtlı rol değil, bağlantının türü karar verir;
    böylece iki rol aynı tarayıcıda denenebilir. */
 
@@ -293,12 +294,87 @@ async function karneSayfasiniHazirla() {
   }
 
   karneBilgileriniCiz(yuk);
+  const bakimNotu = document.getElementById("bakim-notu");
+  bakimNotu.hidden = yuk.tip !== "bakici";
+
+  if (yuk.tip === "bakici") {
+    document.getElementById("karne-ust-baslik").textContent = "Bakım notu";
+    document.getElementById("sayfa-baslik").textContent = yuk.hayvan.ad + " için bakım notu";
+    document.getElementById("karne-aciklama").textContent = (yuk.sahip.ad || "Sahibi") + " sizin için hazırladı. Teşekkürler.";
+    document.title = yuk.hayvan.ad + " · bakım notu — Patikarne";
+    document.querySelector(".karne-tablosu").hidden = true;
+    document.getElementById("karne-kayit-yok").hidden = true;
+    bakimNotunuCiz(yuk);
+    bakiciEylemleriniCiz(yuk);
+    return;
+  }
+
   karneSatirlariniCiz(yuk.kayitlar);
   if (yuk.tip === "karne") {
     karneEylemleriniCiz(yuk);
   } else {
     islemEylemleriniCiz(yuk);
   }
+}
+
+
+/* ---------- 4. Bakıcı notu görünümü ---------- */
+
+function bakimNotunuCiz(yuk) {
+  const bakim = yuk.bakim;
+  const bolumler = [];
+  if (bakim.baslangic && bakim.bitis) {
+    bolumler.push(ogeOlustur("p", "bakim-notu__tarih", tarihGoster(bakim.baslangic) + " – " + tarihGoster(bakim.bitis)));
+  }
+  [
+    ["Beslenme", bakim.beslenme],
+    ["İlaçlar ve saatleri", bakim.ilaclar],
+    ["Yürüyüş, oyun ve alışkanlıklar", bakim.aliskanliklar],
+    ["Diğer notlar", bakim.notlar]
+  ].forEach(function (bolum) {
+    if (bolum[1]) {
+      const kutu = ogeOlustur("section", "bakim-notu__bolum");
+      kutu.appendChild(ogeOlustur("h3", null, bolum[0]));
+      kutu.appendChild(ogeOlustur("p", null, bolum[1]));
+      bolumler.push(kutu);
+    }
+  });
+  if (yuk.hayvan.alerjiler) {
+    const uyari = ogeOlustur("p", "not-kutusu not-kutusu--uyari", "Alerji / sürekli ilaç: " + yuk.hayvan.alerjiler);
+    bolumler.push(uyari);
+  }
+  document.getElementById("bakim-notu").replaceChildren(...bolumler);
+}
+
+function aramaBaglantisi(metin, numara, sinif) {
+  const link = ogeOlustur("a", "dugme " + sinif, metin);
+  link.href = "tel:+" + numara;
+  return link;
+}
+
+function bakiciEylemleriniCiz(yuk) {
+  const kutu = ogeOlustur("div", "eylem-kutusu");
+  kutu.appendChild(ogeOlustur("h2", "eylem-kutusu__baslik", "Bir sorun olursa"));
+  kutu.appendChild(ogeOlustur("p", null, "Acil bir durumda önce kliniği, ardından sahibini arayın."));
+  const dugmeler = ogeOlustur("div", "dugme-grubu");
+  // Sıra metinle aynı: önce klinik (varsa birincil düğme), sonra sahibi
+  if (yuk.klinik.tel) {
+    dugmeler.appendChild(aramaBaglantisi((yuk.klinik.ad || "Kliniği") + " ara", yuk.klinik.tel, "dugme--birincil"));
+  } else if (yuk.klinik.ad) {
+    kutu.appendChild(ogeOlustur("p", "kucuk-metin ikincil-metin", "Kliniği: " + yuk.klinik.ad));
+  }
+  if (yuk.sahip.tel) {
+    const sahipSinifi = yuk.klinik.tel ? "dugme--ikincil" : "dugme--birincil";
+    dugmeler.appendChild(aramaBaglantisi((yuk.sahip.ad ? yuk.sahip.ad.split(" ")[0] : "Sahibini") + " ara", yuk.sahip.tel, sahipSinifi));
+    const whatsapp = ogeOlustur("a", "dugme dugme--ikincil", "WhatsApp'tan yaz");
+    whatsapp.href = whatsappLinki(yuk.sahip.tel, "Merhaba, " + yuk.hayvan.ad + " hakkında yazıyorum.");
+    whatsapp.target = "_blank";
+    whatsapp.rel = "noopener";
+    dugmeler.appendChild(whatsapp);
+  }
+  dugmeler.appendChild(yazdirDugmesi());
+  kutu.appendChild(dugmeler);
+  karneEylemleri.replaceChildren(kutu);
 }
 
 // Aynı sekmede başka bir bağlantı açılırsa sayfa yenilenmeden güncellenir

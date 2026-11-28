@@ -3359,6 +3359,37 @@ code {
   color: var(--renk-karne);
 }
 
+/* Bakıcı notu görünümü (karne.html) */
+.bakim-notu {
+  display: grid;
+  gap: var(--bosluk-3);
+  margin-bottom: var(--bosluk-3);
+}
+
+.bakim-notu__tarih {
+  margin: 0;
+  font-family: var(--yazi-baslik);
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--renk-vurgu);
+}
+
+.bakim-notu__bolum {
+  padding: var(--bosluk-3) var(--bosluk-4);
+  border-radius: var(--kose-kucuk);
+  background-color: var(--renk-yuzey-koyu);
+}
+
+.bakim-notu__bolum h3 {
+  margin: 0 0 var(--bosluk-1);
+  font-size: 1rem;
+}
+
+.bakim-notu__bolum p {
+  margin: 0;
+  white-space: pre-line;
+}
+
 /* Paneller (geliştirme sürecindeki sayfalar) */
 .panel-basi {
   padding-block: var(--bosluk-6) var(--bosluk-4);

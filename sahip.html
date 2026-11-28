@@ -332,6 +332,66 @@
           </div>
           <p class="not-kutusu kaynak-notu">Bağlantı karnedeki bilgileri içinde taşır; bağlantıyı alan herkes bu bilgileri görebilir. Fotoğraf bağlantıya eklenmez. Yalnızca güvendiğiniz kişilere gönderin.</p>
 
+          <!-- Bakıcı notu: bakıcıya gönderilen bakım talimatları bağlantısı -->
+          <section class="kayip-bolumu" aria-labelledby="bakici-baslik">
+            <h3 id="bakici-baslik">Bakıcıya not bırakın</h3>
+            <p class="ikincil-metin">Tatile mi gidiyorsunuz? Beslenme, ilaç ve alışkanlık bilgilerini tek bir bağlantıyla bakıcıya gönderin. Bağlantıda sizi ve kliniğinizi tek dokunuşla arama düğmeleri de bulunur.</p>
+            <form id="bakici-formu" class="form form-kutusu" novalidate>
+              <div class="form-izgara">
+                <div class="alan">
+                  <label class="alan__etiket" for="bakici-baslangic">Başlangıç <span class="alan__zorunlu">(zorunlu)</span></label>
+                  <input class="alan__girdi" id="bakici-baslangic" name="baslangic" type="date" required aria-describedby="bakici-baslangic-hata">
+                  <p class="alan__hata" id="bakici-baslangic-hata" aria-live="polite"></p>
+                </div>
+                <div class="alan">
+                  <label class="alan__etiket" for="bakici-bitis">Bitiş <span class="alan__zorunlu">(zorunlu)</span></label>
+                  <input class="alan__girdi" id="bakici-bitis" name="bitis" type="date" required aria-describedby="bakici-bitis-hata">
+                  <p class="alan__hata" id="bakici-bitis-hata" aria-live="polite"></p>
+                </div>
+                <div class="alan">
+                  <label class="alan__etiket" for="bakici-tel">Size ulaşılacak telefon <span class="alan__zorunlu">(zorunlu)</span></label>
+                  <input class="alan__girdi" id="bakici-tel" name="tel" type="tel" inputmode="tel" required maxlength="20" placeholder="05XX XXX XX XX" aria-describedby="bakici-tel-hata">
+                  <p class="alan__hata" id="bakici-tel-hata" aria-live="polite"></p>
+                </div>
+                <div class="alan">
+                  <label class="alan__etiket" for="bakici-ad">Adınız</label>
+                  <input class="alan__girdi" id="bakici-ad" name="ad" type="text" maxlength="60" autocomplete="name" aria-describedby="bakici-ad-hata">
+                  <p class="alan__hata" id="bakici-ad-hata" aria-live="polite"></p>
+                </div>
+                <div class="alan alan--genis">
+                  <label class="alan__etiket" for="bakici-beslenme">Beslenme</label>
+                  <textarea class="alan__girdi alan__girdi--kisa" id="bakici-beslenme" name="beslenme" maxlength="300" placeholder="Ör. Sabah ve akşam 90 g kuru mama; suyunu her gün tazeleyin." aria-describedby="bakici-beslenme-hata"></textarea>
+                  <p class="alan__hata" id="bakici-beslenme-hata" aria-live="polite"></p>
+                </div>
+                <div class="alan alan--genis">
+                  <label class="alan__etiket" for="bakici-ilaclar">İlaçlar ve saatleri</label>
+                  <textarea class="alan__girdi alan__girdi--kisa" id="bakici-ilaclar" name="ilaclar" maxlength="300" placeholder="Yoksa boş bırakın." aria-describedby="bakici-ilaclar-hata"></textarea>
+                  <p class="alan__hata" id="bakici-ilaclar-hata" aria-live="polite"></p>
+                </div>
+                <div class="alan alan--genis">
+                  <label class="alan__etiket" for="bakici-aliskanliklar">Yürüyüş, oyun ve alışkanlıklar</label>
+                  <textarea class="alan__girdi alan__girdi--kisa" id="bakici-aliskanliklar" name="aliskanliklar" maxlength="300" placeholder="Ör. Günde iki yürüyüş; bisikletlerden korkar, tasmayı bırakmayın." aria-describedby="bakici-aliskanliklar-hata"></textarea>
+                  <p class="alan__hata" id="bakici-aliskanliklar-hata" aria-live="polite"></p>
+                </div>
+                <div class="alan alan--genis">
+                  <label class="alan__etiket" for="bakici-notlar">Diğer notlar</label>
+                  <textarea class="alan__girdi alan__girdi--kisa" id="bakici-notlar" name="notlar" maxlength="300" aria-describedby="bakici-notlar-hata"></textarea>
+                  <p class="alan__hata" id="bakici-notlar-hata" aria-live="polite"></p>
+                </div>
+              </div>
+              <button class="dugme dugme--birincil" type="submit">Bakıcı bağlantısı oluştur</button>
+            </form>
+            <div id="bakici-sonuc" class="paylas-sonuc" hidden>
+              <label class="alan__etiket" for="bakici-baglanti">Bakıcı bağlantınız hazır</label>
+              <input class="alan__girdi" id="bakici-baglanti" type="text" readonly>
+              <div class="dugme-grubu">
+                <a id="bakici-whatsapp" class="dugme dugme--birincil" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp ile gönder</a>
+                <button id="bakici-kopyala" class="dugme dugme--ikincil" type="button">Kopyala</button>
+                <a id="bakici-onizle" class="dugme dugme--sade" href="karne.html" target="_blank" rel="noopener">Önizle</a>
+              </div>
+            </div>
+          </section>
+
           <!-- Kayıp ilanı: yazdırılabilir A4 afiş -->
           <section class="kayip-bolumu" aria-labelledby="kayip-baslik">
             <h3 id="kayip-baslik">Kayıp ilanı hazırlayın</h3>
