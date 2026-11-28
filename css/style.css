@@ -3314,6 +3314,51 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   color: #c9d6e1;
 }
 
+/* Metin ağırlıklı sayfalar (gizlilik ve koşullar) */
+.metin-sayfasi {
+  display: grid;
+  gap: var(--bosluk-6);
+  max-width: 50rem;
+  padding-block: var(--bosluk-5) var(--bosluk-6);
+}
+
+.metin-sayfasi h2 {
+  margin-bottom: var(--bosluk-3);
+}
+
+.metin-sayfasi h3 {
+  margin: var(--bosluk-4) 0 var(--bosluk-2);
+  font-size: 1.1875rem;
+}
+
+.metin-listesi {
+  display: grid;
+  gap: 0.7rem;
+  padding-left: 1.2rem;
+}
+
+code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background-color: var(--renk-yuzey-koyu);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.bulunamadi {
+  max-width: 44rem;
+}
+
+.bulunamadi__kod {
+  margin: 0;
+  font-family: var(--yazi-baslik);
+  font-size: clamp(5rem, 3rem + 10vw, 9rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: var(--renk-karne);
+}
+
 /* Paneller (geliştirme sürecindeki sayfalar) */
 .panel-basi {
   padding-block: var(--bosluk-6) var(--bosluk-4);
