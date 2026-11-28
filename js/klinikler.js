@@ -4,7 +4,8 @@
      ortak.js'deki formuDogrula / alaniDogrula fonksiyonlarındadır.
    - Hata mesajları ilgili alanın hemen altına yazılır.
    - Yazılanlar taslak olarak localStorage'da saklanır; sayfa yenilense de kaybolmaz.
-   - Başarılı gönderimde teşekkür paneli gösterilir. */
+   - Başarılı gönderimde teşekkür paneli gösterilir.
+   Ayrıca sayfadaki kazanç hesaplayıcı: kaydırıcılar değiştikçe ("input" olayı) sonuç yenilenir. */
 
 const demoFormu = document.getElementById("demo-formu");
 const basariPaneli = document.getElementById("basari-paneli");
@@ -84,6 +85,48 @@ function yeniTalepBaslat() {
   demoFormu.hidden = false;
   demoFormu.elements.adSoyad.focus();
 }
+
+// --- Kazanç hesaplayıcı ---
+// Kaçırılan = randevu × kaçırma oranı; geri kazanılan = kaçırılan × geri kazanım payı
+
+const hesapFormu = document.getElementById("hesap-formu");
+
+function paraMetni(tutar) {
+  return Math.round(tutar).toLocaleString("tr-TR") + " ₺";
+}
+
+function kazanciHesapla() {
+  const alanlar = hesapFormu.elements;
+  const randevu = Number(alanlar.randevu.value);
+  const ucret = Number(alanlar.ucret.value);
+  const kacirma = Number(alanlar.kacirma.value) / 100;
+  const geri = Number(alanlar.geri.value) / 100;
+
+  // Kaydırıcıların yanındaki değerler
+  hesapFormu.querySelectorAll(".hesap__deger").forEach(function (cikti) {
+    const kaydirici = document.getElementById(cikti.htmlFor.value);
+    const birim = cikti.dataset.birim;
+    if (birim === "₺") {
+      cikti.textContent = paraMetni(Number(kaydirici.value));
+    } else if (birim === "%") {
+      cikti.textContent = "%" + kaydirici.value;
+    } else {
+      cikti.textContent = kaydirici.value + " " + birim;
+    }
+  });
+
+  const geriGelen = Math.round(randevu * kacirma * geri);
+  document.getElementById("hesap-hasta").textContent = String(geriGelen);
+  document.getElementById("hesap-aylik").textContent = paraMetni(geriGelen * ucret);
+  document.getElementById("hesap-yillik").textContent = paraMetni(geriGelen * ucret * 12);
+}
+
+hesapFormu.addEventListener("input", kazanciHesapla);
+hesapFormu.addEventListener("submit", function (olay) {
+  olay.preventDefault();
+});
+kazanciHesapla();
+
 
 // --- Olay dinleyicileri ---
 
