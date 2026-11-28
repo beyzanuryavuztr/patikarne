@@ -2106,10 +2106,22 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   color: var(--renk-metin-ikincil);
 }
 
-.yaklasan__link,
+.yaklasan__eylemler,
 .yaklasan__uyari {
   grid-column: 2;
   margin: 0;
+  font-size: var(--boyut-kucuk);
+}
+
+.yaklasan__eylemler {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem var(--bosluk-3);
+}
+
+.yaklasan__eylemler .metin-dugmesi {
+  font-weight: 600;
   font-size: var(--boyut-kucuk);
 }
 
@@ -3194,6 +3206,114 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   color: #f5a65b;
 }
 
+/* Kazanç hesaplayıcı (klinikler.html) */
+.hesap {
+  gap: var(--bosluk-4);
+}
+
+.hesap__satir {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--bosluk-3);
+}
+
+.hesap__deger {
+  font-family: var(--yazi-baslik);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--renk-vurgu);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hesap__kaydirici {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--renk-vurgu);
+  cursor: pointer;
+}
+
+.hesap__sonuc {
+  padding: var(--bosluk-4);
+  border-radius: var(--kose);
+  background-color: var(--renk-marka);
+  color: #e4edf4;
+}
+
+.hesap__sonuc p {
+  margin: 0;
+}
+
+.hesap__etiket {
+  font-size: var(--boyut-kucuk);
+  font-weight: 600;
+  color: #c9d6e1;
+}
+
+.hesap__buyuk {
+  font-family: var(--yazi-baslik);
+  font-size: clamp(2.25rem, 1.6rem + 2.5vw, 3.25rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--renk-karne);
+  font-variant-numeric: tabular-nums;
+}
+
+.hesap__alt {
+  color: #c9d6e1;
+}
+
+.hesap .dugme {
+  justify-self: start;
+}
+
+/* Klinik panelindeki "Bu ay" özet kutuları */
+.istatistikler {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--bosluk-2);
+}
+
+.istatistik {
+  padding: var(--bosluk-3) var(--bosluk-4);
+  border: 1px solid var(--renk-cizgi);
+  border-radius: var(--kose);
+  background-color: var(--renk-yuzey);
+}
+
+.istatistik p {
+  margin: 0;
+}
+
+.istatistik__deger {
+  font-family: var(--yazi-baslik);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--renk-baslik);
+  font-variant-numeric: tabular-nums;
+}
+
+.istatistik__etiket {
+  font-size: var(--boyut-kucuk);
+  color: var(--renk-metin-ikincil);
+}
+
+.istatistik--vurgulu {
+  border-color: transparent;
+  background-color: var(--renk-marka);
+}
+
+.istatistik--vurgulu .istatistik__deger {
+  color: var(--renk-karne);
+}
+
+.istatistik--vurgulu .istatistik__etiket {
+  color: #c9d6e1;
+}
+
 /* Paneller (geliştirme sürecindeki sayfalar) */
 .panel-basi {
   padding-block: var(--bosluk-6) var(--bosluk-4);
@@ -3403,6 +3523,10 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
     grid-template-columns: auto 1fr;
   }
 
+  .istatistikler {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
   .afis__govde {
     grid-template-columns: 1.1fr 1fr;
     align-items: start;
@@ -3446,10 +3570,15 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
     grid-template-columns: 3.75rem 1fr auto;
   }
 
-  .yaklasan__link,
+  .yaklasan__eylemler,
   .yaklasan__uyari {
     grid-column: 3;
     grid-row: 1;
+  }
+
+  .yaklasan__eylemler {
+    flex-direction: column;
+    align-items: flex-end;
   }
 
   /* Tablette karne yeniden gerçek tabloya döner */

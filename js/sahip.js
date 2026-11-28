@@ -240,7 +240,8 @@ function yaklasanOgesiOlustur(hayvan, kayit) {
   oge.appendChild(govde);
 
   if (gunFarki(kayit.sonrakiTarih) >= 0) {
-    const takvimLinki = ogeOlustur("a", "ok-linki yaklasan__link", "Takvime ekle");
+    const eylemler = ogeOlustur("div", "yaklasan__eylemler");
+    const takvimLinki = ogeOlustur("a", "ok-linki", "Google Takvim");
     takvimLinki.href = googleTakvimLinki(
       hayvan.ad + " — " + kayit.baslik,
       kayit.sonrakiTarih,
@@ -249,7 +250,17 @@ function yaklasanOgesiOlustur(hayvan, kayit) {
     takvimLinki.target = "_blank";
     takvimLinki.rel = "noopener";
     takvimLinki.setAttribute("aria-label", kayit.baslik + " tarihini Google Takvim'e ekle (yeni sekmede açılır)");
-    oge.appendChild(takvimLinki);
+
+    // iPhone / Outlook: .ics dosyası indirilir, telefon takvime eklemeyi önerir
+    const icsDugmesi = ogeOlustur("button", "metin-dugmesi metin-dugmesi--dugme", "iPhone takvimi (.ics)");
+    icsDugmesi.type = "button";
+    icsDugmesi.setAttribute("aria-label", kayit.baslik + " tarihini takvim dosyası olarak indir");
+    icsDugmesi.addEventListener("click", function () {
+      const dosyaAdi = aramaMetni(hayvan.ad + "-" + kayit.baslik).replace(/[^a-z0-9]+/g, "-") + ".ics";
+      dosyaIndir(dosyaAdi, icsMetni(hayvan.ad + " — " + kayit.baslik, kayit.sonrakiTarih, "Patikarne hatırlatması. Kesin bilgi için veterinerinize danışın."), "text/calendar;charset=utf-8");
+    });
+    eylemler.append(takvimLinki, icsDugmesi);
+    oge.appendChild(eylemler);
   } else {
     oge.appendChild(ogeOlustur("p", "yaklasan__uyari", "Tarih geçti; veterinerinizle görüşün."));
   }

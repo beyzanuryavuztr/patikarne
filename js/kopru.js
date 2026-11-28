@@ -6,7 +6,8 @@
    2. Google Takvim bağlantısı (anahtarsız): yaklaşan tarihi telefonun takvimine ekler.
    3. Dosya indirme: yedek dosyasını kullanıcının cihazına kaydeder.
    4-6. Paylaşım bağlantısı, WhatsApp ve yaklaşan tarihler.
-   7. Klinik davet bağlantısı (white-label: kliniğin adı ve rengiyle açılış). */
+   7. Klinik davet bağlantısı (white-label: kliniğin adı ve rengiyle açılış).
+   8. Takvim dosyası (.ics): iPhone ve Outlook takvimleri için. */
 
 const KAYIT_TIPLERI = ["asi", "ilac", "parazit", "ziyaret", "tartim"];
 const KAYIT_TIP_ADLARI = { asi: "Aşı", ilac: "İlaç", parazit: "Parazit", ziyaret: "Muayene", tartim: "Tartım" };
@@ -402,4 +403,61 @@ function klinikDavetiniCoz(hashMetni) {
   } catch (hata) {
     return null;
   }
+}
+
+
+/* ---------- 8. Takvim dosyası (.ics) ----------
+   iPhone ve Outlook takvimleri için standart (RFC 5545) etkinlik dosyası üretir.
+   Kurallar: satırlar CRLF ile biter, 75 bayttan uzun satırlar katlanır (Türkçe harfler
+   bölünmez), özel karakterler kaçışlanır. Hatırlatma bir gün önce saat 09:00'da çalar. */
+
+function icsKacis(metin) {
+  return String(metin).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+}
+
+// 75 bayttan uzun satırı böler; devam satırları bir boşlukla başlar
+function icsSatiriKatla(satir) {
+  const kodlayici = new TextEncoder();
+  let sonuc = "";
+  let parca = "";
+  let bayt = 0;
+  for (const harf of satir) {
+    const harfBayti = kodlayici.encode(harf).length;
+    if (bayt + harfBayti > 75) {
+      sonuc += parca + "\r\n ";
+      parca = "";
+      bayt = 1;
+    }
+    parca += harf;
+    bayt += harfBayti;
+  }
+  return sonuc + parca;
+}
+
+function icsMetni(baslik, tarih, aciklama) {
+  const simdi = new Date();
+  const damga = simdi.getUTCFullYear() + ikiHane(simdi.getUTCMonth() + 1) + ikiHane(simdi.getUTCDate()) +
+    "T" + ikiHane(simdi.getUTCHours()) + ikiHane(simdi.getUTCMinutes()) + ikiHane(simdi.getUTCSeconds()) + "Z";
+  const satirlar = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Patikarne//Saglik Karnesi//TR",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    "UID:" + kimlikUret() + "@patikarne",
+    "DTSTAMP:" + damga,
+    "DTSTART;VALUE=DATE:" + tarih.replace(/-/g, ""),
+    "DTEND;VALUE=DATE:" + gunEkle(tarih, 1).replace(/-/g, ""),
+    "SUMMARY:" + icsKacis(baslik),
+    "DESCRIPTION:" + icsKacis(aciklama),
+    "BEGIN:VALARM",
+    "TRIGGER:-PT15H",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:" + icsKacis(baslik),
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ];
+  return satirlar.map(icsSatiriKatla).join("\r\n") + "\r\n";
 }
