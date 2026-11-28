@@ -4,6 +4,7 @@
       (tarihler bugüne göre hesaplanır); sahiplerden gelen karneler localStorage'dadır.
    2. Hatırlatma listesi: 7 gün içinde gelen ve geciken uygulamalar, WhatsApp mesajıyla.
    2b. Bu ayın özeti: gönderilen hatırlatma, geri dönen hasta ve tahmini ek gelir.
+   2c. Hatırlatmaları sırayla gönderme (toplu akış) ve düzenlenebilir mesaj şablonu.
    3. Hasta listesi: arama ve tür filtresi.
    4. Kayıt gönderme: muayenede yapılan işlem bir bağlantıya dönüştürülüp sahibe gönderilir.
    5. Klinik ayarları: ad, WhatsApp numarası ve kurumsal renk (kontrast kontrolüyle).
@@ -110,13 +111,27 @@ async function ornekVerileriYukle() {
 
 /* ---------- 2. Hatırlatma listesi ---------- */
 
+// Klinik ayarlarında mesaj yazılmamışsa kullanılan şablon
+const VARSAYILAN_MESAJ = "Merhaba {sahip}, {klinik} olarak hatırlatmak isteriz: {hayvan} için {uygulama} tarihi {tarih}. Size uygun bir gün ve saati bu mesajı yanıtlayarak bildirebilirsiniz.";
+
+// Şablondaki {sahip}, {hayvan}, {uygulama}, {tarih}, {klinik} alanlarını doldurur
 function hatirlatmaMesaji(hasta, kayit) {
+  const sablon = klinikBilgisi().mesaj || VARSAYILAN_MESAJ;
   const gecikti = gunFarki(kayit.sonrakiTarih) < 0;
-  const selam = hasta.sahipAd ? "Merhaba " + hasta.sahipAd.split(" ")[0] + ", " : "Merhaba, ";
-  return selam + klinikAdi() + " olarak hatırlatmak isteriz: " + hasta.ad + " için " +
-    kayit.baslik.toLocaleLowerCase("tr") + " tarihi " + tarihGoster(kayit.sonrakiTarih) +
-    (gecikti ? " idi. " : ". ") +
-    "Size uygun bir gün ve saati bu mesajı yanıtlayarak bildirebilirsiniz.";
+  const degerler = {
+    sahip: hasta.sahipAd ? hasta.sahipAd.split(" ")[0] : "",
+    klinik: klinikAdi(),
+    hayvan: hasta.ad,
+    // Yalnızca ilk harf küçülür: "Karma aşı (DHPPi/L)" → "karma aşı (DHPPi/L)"
+    uygulama: kayit.baslik.charAt(0).toLocaleLowerCase("tr") + kayit.baslik.slice(1),
+    tarih: tarihGoster(kayit.sonrakiTarih) + (gecikti ? " (tarih geçti)" : "")
+  };
+  let metin = sablon;
+  Object.keys(degerler).forEach(function (alan) {
+    metin = metin.split("{" + alan + "}").join(degerler[alan]);
+  });
+  // Sahip adı boşsa "Merhaba ," gibi kalıntıları temizle
+  return metin.replace(/ +,/g, ",").replace(/ {2,}/g, " ").trim();
 }
 
 function hatirlatmaOgesiOlustur(oge) {
@@ -165,8 +180,8 @@ function hatirlatmaOgesiOlustur(oge) {
   return kart;
 }
 
-function hatirlatmalariCiz(hastalar) {
-  // Her hastanın en son kayıtlarına bakılır; 30 güne kadar geciken ve 7 gün içinde gelenler alınır
+// Her hastanın en son kayıtlarına bakılır; 30 güne kadar geciken ve 7 gün içinde gelenler alınır
+function hatirlatmaOgeleriniBul(hastalar) {
   const ogeler = [];
   hastalar.forEach(function (hasta) {
     yaklasanKayitlariBul(hasta.kayitlar).forEach(function (kayit) {
@@ -179,7 +194,26 @@ function hatirlatmalariCiz(hastalar) {
   ogeler.sort(function (a, b) {
     return a.kayit.sonrakiTarih.localeCompare(b.kayit.sonrakiTarih);
   });
+  return ogeler;
+}
+
+// Son 7 günde hatırlatılmamış olanlar (sırayla gönderim için)
+function gonderilecekHatirlatmalar(hastalar) {
+  return hatirlatmaOgeleriniBul(hastalar).filter(function (oge) {
+    const onceki = sonHatirlatma(oge.kayit.id);
+    return !onceki || gunFarki(onceki.tarih) < -7;
+  });
+}
+
+function hatirlatmalariCiz(hastalar) {
+  const ogeler = hatirlatmaOgeleriniBul(hastalar);
   hatirlatmaListesi.setAttribute("aria-busy", "false");
+
+  // "Sırayla gönder" düğmesi: gönderilecek hatırlatma sayısıyla
+  const siraDugmesi = document.getElementById("sira-baslat");
+  const gonderilecekSayisi = gonderilecekHatirlatmalar(hastalar).length;
+  siraDugmesi.hidden = gonderilecekSayisi === 0;
+  siraDugmesi.textContent = "Sırayla gönder (" + gonderilecekSayisi + ")";
 
   if (ogeler.length === 0) {
     const bos = ogeOlustur("div", "bos-durum");
@@ -274,6 +308,90 @@ function istatistikleriCiz() {
   );
 }
 
+
+/* ---------- 2c. Hatırlatmaları sırayla gönderme ----------
+   Hekim her hastayı tek tek aramak yerine sırayla ilerler: mesajı görür, isterse düzenler,
+   WhatsApp'ta açar ve pencere kendiliğinden sıradaki hastaya geçer. */
+
+const siraPenceresi = document.getElementById("sira-penceresi");
+const siraMesaji = document.getElementById("sira-mesaj");
+const siraGonder = document.getElementById("sira-gonder");
+const siraDurumu = { ogeler: [], sira: 0, gonderilen: 0, atlanan: 0 };
+
+function siradakiniGoster() {
+  const toplam = siraDurumu.ogeler.length;
+  const cubuk = document.getElementById("sira-cubugu");
+  cubuk.max = toplam;
+  cubuk.value = siraDurumu.sira;
+
+  if (siraDurumu.sira >= toplam) {
+    document.getElementById("sira-icerik").hidden = true;
+    document.getElementById("sira-son").hidden = false;
+    document.getElementById("sira-ilerleme").textContent = "Tamamlandı";
+    document.getElementById("sira-sonuc").textContent =
+      siraDurumu.gonderilen + " hatırlatma gönderildi" + (siraDurumu.atlanan > 0 ? ", " + siraDurumu.atlanan + " atlandı." : ".");
+    paneliCiz();
+    return;
+  }
+
+  const oge = siraDurumu.ogeler[siraDurumu.sira];
+  const kalanGun = gunFarki(oge.kayit.sonrakiTarih);
+  const durum = kalanGun < 0 ? Math.abs(kalanGun) + " gün gecikti" : (kalanGun === 0 ? "bugün" : kalanGun + " gün sonra");
+  document.getElementById("sira-ilerleme").textContent = (siraDurumu.sira + 1) + " / " + toplam;
+  document.getElementById("sira-hasta").textContent = oge.hasta.ad + " · " + oge.kayit.baslik;
+  document.getElementById("sira-bilgi").textContent =
+    (oge.hasta.sahipAd || "Sahip bilgisi yok") + " · " + tarihGoster(oge.kayit.sonrakiTarih) + " (" + durum + ")" +
+    (oge.hasta.sahipTel ? "" : " · telefon yok: WhatsApp kişi seçmenizi ister");
+  siraMesaji.value = hatirlatmaMesaji(oge.hasta, oge.kayit);
+  siraBaglantisiniGuncelle();
+}
+
+function siraBaglantisiniGuncelle() {
+  const oge = siraDurumu.ogeler[siraDurumu.sira];
+  if (oge) {
+    siraGonder.href = whatsappLinki(oge.hasta.sahipTel, siraMesaji.value);
+  }
+}
+
+function sirayiBaslat() {
+  siraDurumu.ogeler = gonderilecekHatirlatmalar(tumHastalar());
+  siraDurumu.sira = 0;
+  siraDurumu.gonderilen = 0;
+  siraDurumu.atlanan = 0;
+  document.getElementById("sira-icerik").hidden = false;
+  document.getElementById("sira-son").hidden = true;
+  siradakiniGoster();
+  siraPenceresi.showModal();
+}
+
+document.getElementById("sira-baslat").addEventListener("click", sirayiBaslat);
+
+// Mesaj düzenlendikçe WhatsApp bağlantısı güncellenir
+siraMesaji.addEventListener("input", siraBaglantisiniGuncelle);
+
+// WhatsApp yeni sekmede açılır; kayıt tutulur ve pencere sıradakine geçer
+siraGonder.addEventListener("click", function () {
+  const oge = siraDurumu.ogeler[siraDurumu.sira];
+  hatirlatmaKaydet(oge.hasta, oge.kayit);
+  siraDurumu.gonderilen++;
+  siraDurumu.sira++;
+  setTimeout(siradakiniGoster, 0); // Bağlantı açıldıktan sonra içerik değişsin
+});
+
+document.getElementById("sira-atla").addEventListener("click", function () {
+  siraDurumu.atlanan++;
+  siraDurumu.sira++;
+  siradakiniGoster();
+});
+
+siraPenceresi.addEventListener("click", function (olay) {
+  if (olay.target === siraPenceresi || olay.target.closest("[data-pencere-kapat]")) {
+    siraPenceresi.close();
+  }
+});
+
+// Pencere nasıl kapanırsa kapansın (Escape dahil) liste güncellenir
+siraPenceresi.addEventListener("close", paneliCiz);
 
 /* ---------- 3. Hasta listesi ve randevular ---------- */
 
@@ -552,6 +670,8 @@ function klinikFormunuDoldur() {
   klinikFormu.elements.ad.value = klinik.ad || "";
   klinikFormu.elements.tel.value = klinik.tel || "";
   klinikFormu.elements.ucret.value = klinik.ucret || "";
+  klinikFormu.elements.mesaj.value = klinik.mesaj || "";
+  klinikFormu.elements.mesaj.placeholder = VARSAYILAN_MESAJ;
   renkGirdisi.value = klinik.renk || VARSAYILAN_RENK;
   document.getElementById("ayar-uyari").hidden = Boolean(klinik.ad);
   renkBilgisiniGuncelle();
@@ -592,6 +712,7 @@ klinikFormu.addEventListener("submit", function (olay) {
     ad: klinikFormu.elements.ad.value.trim(),
     tel: klinikFormu.elements.tel.value.trim(),
     ucret: klinikFormu.elements.ucret.value === "" ? "" : Math.round(Number(klinikFormu.elements.ucret.value)),
+    mesaj: metinAl(klinikFormu.elements.mesaj.value, 500),
     renk: renkGirdisi.value
   };
   depoYaz("klinik", klinik);

@@ -99,8 +99,11 @@
         <!-- Hatırlatma listesi -->
         <section class="vet-bolum" aria-labelledby="hatirlatma-baslik">
           <header class="sekme-paneli__ust">
-            <h2 id="hatirlatma-baslik">Hatırlatma listesi</h2>
-            <p class="kucuk-metin ikincil-metin">Önümüzdeki 7 gün ve geciken uygulamalar</p>
+            <div>
+              <h2 id="hatirlatma-baslik">Hatırlatma listesi</h2>
+              <p class="kucuk-metin ikincil-metin">Önümüzdeki 7 gün ve geciken uygulamalar</p>
+            </div>
+            <button id="sira-baslat" class="dugme dugme--birincil" type="button" hidden>Sırayla gönder</button>
           </header>
           <div id="hatirlatma-listesi" class="hatirlatma-listesi" aria-live="polite"></div>
         </section>
@@ -191,6 +194,12 @@
               <p class="alan__hata" id="klinik-ucret-hata" aria-live="polite"></p>
             </div>
             <div class="alan">
+              <label class="alan__etiket" for="klinik-mesaj">Hatırlatma mesajı</label>
+              <textarea class="alan__girdi alan__girdi--kisa" id="klinik-mesaj" name="mesaj" maxlength="500" aria-describedby="klinik-mesaj-ipucu klinik-mesaj-hata"></textarea>
+              <p class="alan__ipucu" id="klinik-mesaj-ipucu">Kullanılabilecek alanlar: {sahip} {hayvan} {uygulama} {tarih} {klinik}. Boş bırakılırsa varsayılan mesaj kullanılır.</p>
+              <p class="alan__hata" id="klinik-mesaj-hata" aria-live="polite"></p>
+            </div>
+            <div class="alan">
               <label class="alan__etiket" for="klinik-renk">Kurumsal renk</label>
               <div class="renk-secici">
                 <input class="renk-secici__girdi" id="klinik-renk" name="renk" type="color" value="#0b5878" aria-describedby="klinik-renk-bilgi klinik-renk-hata">
@@ -206,6 +215,39 @@
         </section>
       </div>
     </div>
+
+    <!-- Hatırlatmaları sırayla gönderme penceresi -->
+    <dialog id="sira-penceresi" class="pencere" aria-labelledby="sira-baslik">
+      <div class="pencere__ic">
+        <header class="pencere__ust">
+          <div>
+            <h2 id="sira-baslik" class="pencere__baslik">Hatırlatmaları sırayla gönderin</h2>
+            <p id="sira-ilerleme" class="kucuk-metin ikincil-metin" aria-live="polite"></p>
+          </div>
+          <button class="menu-dugmesi pencere__kapat" type="button" data-pencere-kapat>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            <span class="gorsel-gizli">Pencereyi kapat</span>
+          </button>
+        </header>
+        <progress id="sira-cubugu" class="mama-cubugu" max="1" value="0" aria-label="Gönderim ilerlemesi"></progress>
+        <div id="sira-icerik" class="sira-icerik">
+          <p id="sira-hasta" class="sira-hasta"></p>
+          <p id="sira-bilgi" class="kucuk-metin ikincil-metin"></p>
+          <div class="alan">
+            <label class="alan__etiket" for="sira-mesaj">Mesaj (gönderimden önce düzenleyebilirsiniz)</label>
+            <textarea class="alan__girdi" id="sira-mesaj" maxlength="600"></textarea>
+          </div>
+          <div class="dugme-grubu">
+            <a id="sira-gonder" class="dugme dugme--birincil" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp'ta aç ve sıradakine geç</a>
+            <button id="sira-atla" class="dugme dugme--ikincil" type="button">Atla</button>
+          </div>
+        </div>
+        <div id="sira-son" class="sira-son" hidden>
+          <p id="sira-sonuc" class="sira-hasta"></p>
+          <button class="dugme dugme--birincil" type="button" data-pencere-kapat>Kapat</button>
+        </div>
+      </div>
+    </dialog>
 
     <!-- Kayıt gönderme penceresi -->
     <dialog id="islem-penceresi" class="pencere" aria-labelledby="islem-penceresi-baslik">
