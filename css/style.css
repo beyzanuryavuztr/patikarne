@@ -2585,7 +2585,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   gap: var(--bosluk-1);
   padding: var(--bosluk-4);
   border: 1px solid var(--renk-cizgi);
-  border-radius: var(--kose-kucuk);
+  border-radius: var(--kose);
   background-color: var(--renk-yuzey);
   transition: border-color var(--gecis);
 }
@@ -3794,8 +3794,40 @@ code {
     grid-template-columns: auto 1fr auto 1fr;
   }
 
+  /* Tablet ve masaüstünde hastalar satır satır okunur:
+     solda hasta, ortada son işlem, sağda düğme */
   .hasta-listesi {
-    grid-template-columns: repeat(2, 1fr);
+    gap: var(--bosluk-2);
+  }
+
+  .hasta-karti {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    column-gap: var(--bosluk-4);
+    row-gap: 0;
+    align-items: center;
+    padding: var(--bosluk-3) var(--bosluk-4);
+  }
+
+  .hasta-karti > * {
+    grid-column: 1;
+  }
+
+  .hasta-karti__ad {
+    font-size: 1.125rem;
+  }
+
+  .hasta-karti__son {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: center;
+  }
+
+  .hasta-karti__dugme {
+    grid-column: 3;
+    grid-row: 1 / span 4;
+    align-self: center;
+    margin: 0;
   }
 
   .hatirlatma__dugme {
