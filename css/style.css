@@ -336,26 +336,11 @@ hr {
 }
 
 .ust-baslik {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-bottom: var(--bosluk-3);
-  padding: 0.3rem 0.8rem 0.3rem 0.65rem;
-  border-radius: 999px;
-  background-color: var(--renk-pastel-acik);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  display: block;
+  margin-bottom: var(--bosluk-2);
+  font-size: var(--boyut-kucuk);
+  font-weight: 700;
   color: var(--renk-vurgu);
-}
-
-.ust-baslik::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--renk-karne);
-  box-shadow: 0 0 0 2px var(--renk-vurgu);
 }
 
 .giris-metni {
