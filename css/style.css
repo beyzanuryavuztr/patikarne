@@ -88,6 +88,8 @@
   --renk-nane: #8fd8bd;              /* nane yeşili: süs */
   --renk-nane-acik: #e3f6ee;
   --renk-bal-acik: #fff4d1;          /* bal sarısının açığı: zemin */
+  --renk-kedi: #f0a35e;              /* karnenin arkasından bakan kedinin kürkü */
+  --renk-kedi-acik: #fff1e3;         /* kedinin patileri */
   --renk-gradyan: linear-gradient(100deg, #6a4fc9 10%, #d2558f 90%); /* yalnızca önemli vurgu */
   --renk-basari: #1d7550;
   --renk-basari-acik: #e1f2ea;
@@ -4163,4 +4165,132 @@ code {
 /* Son bölüm renkliyse alt banda yapışır, arada boş şerit kalmaz */
 main:has(> .bolum--nane:last-child, > .bolum--pembe:last-child) + .alt-bant {
   margin-top: 0;
+}
+
+
+/* ---------- Ana sayfa hareketleri ----------
+   Hepsi süstür ve aria-hidden ile ekran okuyuculardan gizlidir.
+   "Hareketi azalt" tercihinde en alttaki kural hepsini durdurur. */
+
+/* Karnenin üst kenarından bakan kedi: sayfa açılınca yukarı süzülür, ara sıra göz kırpar,
+   karta gelince kulaklarını oynatır */
+.kedi {
+  position: absolute;
+  top: -60px;
+  right: 5.5rem;
+  width: 104px;
+  height: 70px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.kedi__svg {
+  width: 100%;
+  height: 100%;
+  animation: kedi-belir 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 900ms both;
+}
+
+.kedi__kurk {
+  fill: var(--renk-kedi);
+}
+
+.kedi__kulak-ic,
+.kedi__burun {
+  fill: var(--renk-pembe);
+}
+
+.kedi__goz {
+  fill: var(--sabit-koyu);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: goz-kirp 5s ease-in-out 2s infinite;
+}
+
+.kedi__pati {
+  fill: var(--renk-kedi-acik);
+  stroke: var(--renk-kedi);
+  stroke-width: 1.5;
+}
+
+.kedi__kulak {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.ornek-karne:hover .kedi__kulak--sol {
+  animation: kulak-oynat 600ms ease-in-out;
+}
+
+.ornek-karne:hover .kedi__kulak--sag {
+  animation: kulak-oynat 600ms ease-in-out 120ms;
+}
+
+@keyframes kedi-belir {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes goz-kirp {
+  0%, 90%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.1); }
+}
+
+@keyframes kulak-oynat {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-12deg); }
+  65% { transform: rotate(8deg); }
+}
+
+/* "Takvime eklendi" damgası kaşe gibi basılır */
+.ornek-karne__damga {
+  animation: damga-bas 450ms cubic-bezier(0.2, 0.9, 0.3, 1.3) 1.5s both;
+}
+
+@keyframes damga-bas {
+  from { opacity: 0; transform: rotate(-14deg) scale(1.8); }
+  to { opacity: 0.9; transform: rotate(-4deg) scale(1); }
+}
+
+/* Giriş alanının altından geçen kedinin pati izleri: sırayla belirip kaybolur */
+.pati-yolu {
+  display: none;
+}
+
+@media (min-width: 64em) {
+  .pati-yolu {
+    display: block;
+    position: absolute;
+    left: calc(max(0px, (100% - var(--icerik-genislik)) / 2) + var(--kenar-boslugu));
+    bottom: 1.5rem;
+    width: 28rem;
+    height: 3.5rem;
+    pointer-events: none;
+  }
+
+  .pati-yolu span {
+    position: absolute;
+    width: 1.6rem;
+    height: 1.6rem;
+    background-color: var(--renk-pembe);
+    -webkit-mask: var(--sekil-pati) center / contain no-repeat;
+    mask: var(--sekil-pati) center / contain no-repeat;
+    opacity: 0;
+    animation: pati-bas 7s ease-out infinite;
+  }
+
+  .pati-yolu span:nth-child(odd) { top: 0; }
+  .pati-yolu span:nth-child(even) { top: 1.8rem; }
+  .pati-yolu span:nth-child(1) { left: 0; animation-delay: 0s; }
+  .pati-yolu span:nth-child(2) { left: 4.4rem; animation-delay: 0.45s; }
+  .pati-yolu span:nth-child(3) { left: 8.8rem; animation-delay: 0.9s; }
+  .pati-yolu span:nth-child(4) { left: 13.2rem; animation-delay: 1.35s; }
+  .pati-yolu span:nth-child(5) { left: 17.6rem; animation-delay: 1.8s; }
+  .pati-yolu span:nth-child(6) { left: 22rem; animation-delay: 2.25s; }
+}
+
+@keyframes pati-bas {
+  0% { opacity: 0; transform: rotate(90deg) scale(0.4); }
+  6% { opacity: 0.8; transform: rotate(90deg) scale(1); }
+  50% { opacity: 0.8; transform: rotate(90deg) scale(1); }
+  65%, 100% { opacity: 0; transform: rotate(90deg) scale(1); }
 }
