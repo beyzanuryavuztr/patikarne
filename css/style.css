@@ -1569,25 +1569,26 @@ textarea.alan__girdi {
 
 .besin-karti {
   display: grid;
-  gap: var(--bosluk-3);
+  align-content: start;
+  gap: var(--bosluk-2);
   padding: var(--bosluk-4);
   border: 1px solid var(--renk-cizgi);
-  border-left: 3px solid var(--renk-cizgi-belirgin);
-  border-radius: var(--kose-kucuk);
+  border-top: 4px solid var(--renk-cizgi-belirgin);
+  border-radius: var(--kose);
   background-color: var(--renk-yuzey);
   transition: border-color var(--gecis);
 }
 
 .besin-karti--yuksek {
-  border-left-color: var(--renk-hata);
+  border-top-color: var(--renk-hata);
 }
 
 .besin-karti--orta {
-  border-left-color: var(--renk-uyari);
+  border-top-color: var(--renk-uyari);
 }
 
 .besin-karti--dusuk {
-  border-left-color: var(--renk-basari);
+  border-top-color: var(--renk-basari);
 }
 
 .besin-karti:hover {
@@ -1612,10 +1613,23 @@ textarea.alan__girdi {
   color: var(--renk-metin-ikincil);
 }
 
+.besin-karti__ayrinti summary {
+  width: fit-content;
+  padding-block: var(--bosluk-1);
+  font-size: var(--boyut-kucuk);
+  font-weight: 700;
+  color: var(--renk-vurgu);
+  cursor: var(--imlec-tikla);
+}
+
+.besin-karti__ayrinti[open] summary {
+  margin-bottom: var(--bosluk-2);
+}
+
 .besin-karti dl {
   display: grid;
   gap: var(--bosluk-2);
-  margin: 0;
+  margin: 0 0 var(--bosluk-2);
 }
 
 .besin-karti dt {

@@ -91,7 +91,8 @@ function besinEslesiyorMu(besin) {
   return aranacakMetin.indexOf(besinDurumu.arama) !== -1;
 }
 
-function besinKartiOlustur(besin) {
+// Ayrıntılar (neden, belirtiler, kaynak) katlanır alanda durur; az sonuç varsa açık gelir
+function besinKartiOlustur(besin, acikMi) {
   const kart = ogeOlustur("article", "besin-karti besin-karti--" + besin.risk);
 
   const ust = ogeOlustur("header", "besin-karti__ust");
@@ -101,12 +102,16 @@ function besinKartiOlustur(besin) {
 
   kart.appendChild(ogeOlustur("p", "besin-karti__turler", turMetni(besin.turler)));
 
+  const ayrinti = ogeOlustur("details", "besin-karti__ayrinti");
+  ayrinti.open = acikMi === true;
+  ayrinti.appendChild(ogeOlustur("summary", null, "Neden tehlikeli?"));
+
   const tanimListesi = ogeOlustur("dl");
   tanimListesi.appendChild(ogeOlustur("dt", null, "Neden"));
   tanimListesi.appendChild(ogeOlustur("dd", null, besin.neden));
   tanimListesi.appendChild(ogeOlustur("dt", null, "Olası belirtiler"));
   tanimListesi.appendChild(ogeOlustur("dd", null, besin.belirtiler));
-  kart.appendChild(tanimListesi);
+  ayrinti.appendChild(tanimListesi);
 
   const kaynak = besinDurumu.kaynaklar[besin.kaynak];
   if (kaynak && guvenliAdresMi(kaynak.url)) {
@@ -115,8 +120,9 @@ function besinKartiOlustur(besin) {
     link.href = kaynak.url;
     link.rel = "noopener";
     kaynakSatiri.appendChild(link);
-    kart.appendChild(kaynakSatiri);
+    ayrinti.appendChild(kaynakSatiri);
   }
+  kart.appendChild(ayrinti);
   return kart;
 }
 
@@ -133,7 +139,10 @@ function besinleriGoster() {
     return;
   }
 
-  const kartlar = eslesenler.map(besinKartiOlustur);
+  const azSonucMu = eslesenler.length <= 3;
+  const kartlar = eslesenler.map(function (besin) {
+    return besinKartiOlustur(besin, azSonucMu);
+  });
   besinListesi.replaceChildren(...kartlar);
   besinSonucSayisi.textContent = besinDurumu.tumu.length + " besinden " + eslesenler.length + " tanesi gösteriliyor.";
 }
