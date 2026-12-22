@@ -4294,3 +4294,96 @@ main:has(> .bolum--nane:last-child, > .bolum--pembe:last-child) + .alt-bant {
   50% { opacity: 0.8; transform: rotate(90deg) scale(1); }
   65%, 100% { opacity: 0; transform: rotate(90deg) scale(1); }
 }
+
+
+/* ---------- Küçük etkileşimler ----------
+   Düğmeler yaylanarak yükselir, kartlar çıkartma gibi hafifçe eğilir,
+   logodaki pati sallanır, adımlar arasındaki patika yürür. */
+:root {
+  --yay: cubic-bezier(0.34, 1.56, 0.64, 1); /* hedefini biraz geçip geri dönen, yaylı hareket */
+}
+
+.dugme {
+  transition: background-color var(--gecis), color var(--gecis), border-color var(--gecis), transform 260ms var(--yay), box-shadow var(--gecis);
+}
+
+.dugme:hover {
+  transform: translateY(-2px);
+}
+
+.dugme--birincil:hover {
+  box-shadow: 0 10px 20px -10px var(--renk-vurgu);
+}
+
+.dugme:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.marka:hover .marka__isaret {
+  animation: pati-salla 600ms ease-in-out;
+}
+
+@keyframes pati-salla {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-14deg); }
+  60% { transform: rotate(10deg); }
+}
+
+.tema-dugmesi svg {
+  transition: transform 400ms var(--yay);
+}
+
+.tema-dugmesi:hover svg {
+  transform: rotate(-25deg) scale(1.1);
+}
+
+/* Rol kartları: üzerine gelince çıkartma gibi hafifçe eğilir */
+.rol-karti {
+  transition: transform 350ms var(--yay), box-shadow var(--gecis);
+}
+
+.rol-karti:nth-child(1):hover {
+  transform: translateY(-6px) rotate(-1deg);
+}
+
+.rol-karti:nth-child(2):hover {
+  transform: translateY(-6px) rotate(1deg);
+}
+
+/* Adımlar arasındaki patika yavaşça yürür */
+@media (min-width: 64em) {
+  .adim:not(:last-child)::after {
+    animation: patika-yuru 2.4s linear infinite;
+  }
+}
+
+@keyframes patika-yuru {
+  from { -webkit-mask-position: 0 50%; mask-position: 0 50%; }
+  to { -webkit-mask-position: 2.25rem 50%; mask-position: 2.25rem 50%; }
+}
+
+/* Adım numaraları ve besin kartları üzerine gelince zıplar */
+.adim:hover::before,
+.kazanim:hover::before {
+  animation: zipla 500ms var(--yay);
+}
+
+@keyframes zipla {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-6px) scale(1.08); }
+}
+
+.besin-karti,
+.irk-karti,
+.hasta-karti,
+.yaklasan,
+.istatistik {
+  transition: transform 300ms var(--yay), border-color var(--gecis), box-shadow var(--gecis);
+}
+
+.besin-karti:hover,
+.irk-karti:hover,
+.istatistik:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--golge);
+}
