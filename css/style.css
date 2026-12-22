@@ -69,55 +69,54 @@
 
 :root {
   /* Renkler: açık tema */
-  --renk-zemin: #fbf8ff;             /* lila-beyaz */
+  --renk-zemin: #fff6e9;             /* krem: çıkartma albümünün kâğıdı */
   --renk-yuzey: #ffffff;
-  --renk-yuzey-koyu: #f1ecfb;
-  --renk-cizgi: #e8e1f3;
-  --renk-cizgi-belirgin: #cfc4e3;
-  --renk-baslik: #2b2142;            /* koyu mürdüm, zeminde 14,3:1 */
-  --renk-metin: #3b3452;             /* zeminde 11,1:1 */
-  --renk-metin-ikincil: #625a78;     /* zeminde 6,1:1 */
-  --renk-pastel: #cdbff5;            /* yalnızca süs; metin için kullanılmaz */
-  --renk-pastel-acik: #f1ecfb;
-  --renk-vurgu: var(--klinik-vurgu, #6a4fc9);          /* lavanta, zeminde 5,6:1 */
+  --renk-yuzey-koyu: #fbeedb;
+  --renk-cizgi: #efdfc8;
+  --renk-cizgi-belirgin: #d8c3a5;
+  --renk-baslik: #1f1a2e;            /* mürekkep, zeminde 16:1 */
+  --renk-metin: #2e2a3d;             /* zeminde 13:1 */
+  --renk-metin-ikincil: #5d5670;     /* zeminde 6,5:1 */
+  --renk-pastel: #9fdcff;            /* gök mavisi: yalnızca süs */
+  --renk-pastel-acik: #e2f4ff;
+  --renk-vurgu: var(--klinik-vurgu, #c4302a);          /* koyu mercan, zeminde 5,1:1 */
   --renk-vurgu-metin: var(--klinik-vurgu-metin, #ffffff);
-  --renk-vurgu-acik: #ece6fb;
-  --renk-karne: #ffd66b;             /* bal sarısı: aşı etiketi rengi */
-  --renk-pembe: #f7a8c4;             /* pati ve kalp süsleri */
-  --renk-pembe-acik: #fde8f0;
-  --renk-nane: #8fd8bd;              /* nane yeşili: süs */
-  --renk-nane-acik: #e3f6ee;
-  --renk-bal-acik: #fff4d1;          /* bal sarısının açığı: zemin */
-  --renk-kedi: #f0a35e;              /* karnenin arkasından bakan kedinin kürkü */
-  --renk-kedi-acik: #fff1e3;         /* kedinin patileri */
-  --renk-gradyan: linear-gradient(100deg, #6a4fc9 10%, #d2558f 90%); /* yalnızca önemli vurgu */
+  --renk-vurgu-acik: #ffe3dc;
+  --renk-karne: #ffd23f;             /* limon sarısı: aşı etiketi rengi */
+  --renk-pembe: #ff8fb8;             /* pati ve kalp süsleri */
+  --renk-pembe-acik: #ffe4ee;
+  --renk-nane: #3ec98e;              /* çimen yeşili: süs */
+  --renk-nane-acik: #dcf7e9;
+  --renk-bal-acik: #fff1bf;          /* limonun açığı: zemin */
+  --renk-kedi: #ff9f45;              /* karnenin arkasından bakan kedinin kürkü */
+  --renk-kedi-acik: #fff0de;         /* kedinin patileri */
   --renk-basari: #1d7550;
   --renk-basari-acik: #e1f2ea;
   --renk-uyari: #8a5a00;
   --renk-uyari-acik: #fdf1cf;
   --renk-hata: #b3261e;
   --renk-hata-acik: #fbe6e3;
-  --renk-odak: var(--klinik-vurgu, #6a4fc9);
-  --renk-marka: #2b2142;             /* tanıtım sahnesi */
-  --renk-alt-bant: #2b2142;          /* alt bant her iki temada da koyu */
-  --renk-alt-bant-metin: #ebe6f5;
-  --renk-alt-bant-ikincil: #b4aacb;
+  --renk-odak: var(--klinik-vurgu, #c4302a);
+  --renk-marka: #1f1a2e;             /* tanıtım sahnesi */
+  --renk-alt-bant: #1f1a2e;          /* alt bant her iki temada da koyu */
+  --renk-alt-bant-metin: #fbf1e2;
+  --renk-alt-bant-ikincil: #c9bda9;
 
   /* Temaya göre değişmeyen renkler: koyu sahne üstündeki yazılar ve yazdırılan afişler */
-  --sabit-koyu: #2b2142;
+  --sabit-koyu: #1f1a2e;
   --sabit-beyaz: #ffffff;
-  --sabit-acik-metin: #ebe6f5;
-  --sabit-soluk-metin: #c9bfe0;
-  --sabit-ikincil: #625a78;
-  --sabit-vurgu: #6a4fc9;
-  --sabit-cizgi: #e8e1f3;
-  --sabit-yuzey-koyu: #f1ecfb;
+  --sabit-acik-metin: #fbf1e2;
+  --sabit-soluk-metin: #e0d3bf;
+  --sabit-ikincil: #5d5670;
+  --sabit-vurgu: #c4302a;
+  --sabit-cizgi: #efdfc8;
+  --sabit-yuzey-koyu: #fbeedb;
   --sabit-hata: #b3261e;
-  --sabit-bal: #ffd66b;
-  --sabit-pembe: #d2558f;
+  --sabit-bal: #ffd23f;
+  --sabit-pembe: #ff5c8a;
   --sabit-bildirim-hata-metin: #ffffff;
-  --sabit-uyari-metin: #2b2142;
-  --sabit-golge-rengi: rgba(43, 33, 66, 0.55);
+  --sabit-uyari-metin: #1f1a2e;
+  --sabit-golge-rengi: rgba(31, 26, 46, 0.55);
 
   /* Fare imleci: dokunmatik olmayan ekranlarda pati biçiminde (aşağıdaki medya sorgusu).
      Varsayılan değerler sıradan imleçtir. */
@@ -151,11 +150,15 @@
   --bosluk-7: 4.5rem;
   --bosluk-8: 6rem;
 
-  /* Biçim: yumuşak köşeler, hap biçimli düğmeler */
-  --kose-kucuk: 12px;
-  --kose: 20px;
-  --kose-buyuk: 28px;
-  --golge: 0 1px 2px rgba(43, 33, 66, 0.05), 0 14px 34px -18px rgba(43, 33, 66, 0.22);
+  /* Biçim: yuvarlak köşeler, kalın kenar ve sert gölgeli "çıkartmalar" */
+  --kose-kucuk: 10px;
+  --kose: 16px;
+  --kose-buyuk: 22px;
+  --renk-mercan: #ff6b5b;            /* birincil düğme; üstündeki mürekkep yazı 6:1 */
+  --renk-cerceve: #1f1a2e;           /* çıkartmaların kalın kenarı */
+  --cerceve: 2px solid var(--renk-cerceve);
+  --golge: 4px 4px 0 var(--renk-cerceve);          /* sert, kaymış gölge: çıkartma hissi */
+  --golge-buyuk: 7px 7px 0 var(--renk-cerceve);
   --gecis: 180ms ease-out;
   --icerik-genislik: 74rem;
   --metin-genislik: 38rem;
@@ -165,36 +168,37 @@
 /* Koyu tema: tema.js <html> etiketine "tema-koyu" sınıfını ekler.
    Klinik rengi koyu temada kullanılmaz (koyu bir renk koyu zeminde okunmaz). */
 :root.tema-koyu {
-  --renk-zemin: #17121f;
-  --renk-yuzey: #1f1a2b;
-  --renk-yuzey-koyu: #2a2338;
-  --renk-cizgi: #342c45;
-  --renk-cizgi-belirgin: #4a4060;
-  --renk-baslik: #f4f0fb;
-  --renk-metin: #e6e0f1;
-  --renk-metin-ikincil: #b3a9c8;
-  --renk-pastel: #4d3f70;
-  --renk-pastel-acik: #2a2240;
-  --renk-vurgu: #b9a6ff;
-  --renk-vurgu-metin: #1b1430;
-  --renk-vurgu-acik: #33295a;
-  --renk-karne: #ffd66b;
-  --renk-pembe: #f7a8c4;
-  --renk-pembe-acik: #3a2333;
-  --renk-nane: #4f8f78;
-  --renk-nane-acik: #1c2e29;
-  --renk-bal-acik: #332a12;
-  --renk-gradyan: linear-gradient(100deg, #b9a6ff 10%, #f7a8c4 90%);
+  --renk-zemin: #17141f;
+  --renk-yuzey: #221d2e;
+  --renk-yuzey-koyu: #2c263a;
+  --renk-cizgi: #3a3349;
+  --renk-cizgi-belirgin: #544a66;
+  --renk-baslik: #fff6e9;
+  --renk-metin: #efe6d8;
+  --renk-metin-ikincil: #bfb3a3;
+  --renk-pastel: #2f5f80;
+  --renk-pastel-acik: #1b2a38;
+  --renk-vurgu: #ff8a7a;
+  --renk-vurgu-metin: #1f1a2e;
+  --renk-vurgu-acik: #3d2220;
+  --renk-karne: #ffd23f;
+  --renk-pembe: #ff8fb8;
+  --renk-pembe-acik: #3a2030;
+  --renk-nane: #2f9e70;
+  --renk-nane-acik: #173027;
+  --renk-bal-acik: #332a10;
   --renk-basari: #7fd3a8;
   --renk-basari-acik: #12302a;
   --renk-uyari: #f0c35a;
   --renk-uyari-acik: #33290f;
   --renk-hata: #ff8f80;
   --renk-hata-acik: #3a1d19;
-  --renk-odak: #b9a6ff;
-  --renk-marka: #120e1a;
-  --renk-alt-bant: #100c17;
-  --golge: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 34px -18px rgba(0, 0, 0, 0.7);
+  --renk-odak: #ff8a7a;
+  --renk-marka: #110e18;
+  --renk-alt-bant: #0f0c15;
+  --golge: 4px 4px 0 #000000;
+  --renk-cerceve: #000000;
+  --golge-buyuk: 7px 7px 0 #000000;
   color-scheme: dark;
 }
 
@@ -1136,9 +1140,8 @@ textarea.alan__girdi {
   overflow: hidden;
   padding-block: var(--bosluk-6) var(--bosluk-7);
   background:
-    radial-gradient(38rem 26rem at 88% 18%, var(--renk-pastel-acik), transparent 70%),
-    radial-gradient(30rem 22rem at 8% 92%, var(--renk-pembe-acik), transparent 70%),
-    var(--renk-zemin);
+    radial-gradient(var(--renk-cizgi) 1.5px, transparent 1.6px) 0 0 / 22px 22px,
+    var(--renk-zemin); /* noktalı albüm kâğıdı */
 }
 
 .kahraman__izgara {
@@ -1153,10 +1156,11 @@ textarea.alan__girdi {
 
 .kahraman__baslik em {
   font-style: normal;
-  background: var(--renk-gradyan);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  padding-inline: 0.12em;
+  color: var(--sabit-koyu);
+  background: linear-gradient(transparent 18%, var(--renk-karne) 18%, var(--renk-karne) 88%, transparent 88%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .kahraman__gorsel {
@@ -4447,4 +4451,155 @@ main:has(> .bolum--nane:last-child, > .bolum--pembe:last-child) + .alt-bant {
   0% { transform: scale(0); }
   60% { transform: scale(1.3); }
   100% { transform: scale(1); }
+}
+
+
+/* ---------- Çıkartma görünümü ----------
+   Sayfa bir çıkartma albümü gibi: krem kâğıt, kalın mürekkep kenarlı ve sert gölgeli kartlar,
+   hafif eğik yapıştırılmış fotoğraflar. Kenar ve gölge rengi --renk-cerceve'den gelir. */
+
+/* Düğmeler: basılınca gölgesine doğru "çöken" çıkartmalar */
+.dugme {
+  border: var(--cerceve);
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--renk-cerceve);
+  transition: background-color var(--gecis), color var(--gecis), transform 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+.dugme:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--renk-cerceve);
+}
+
+.dugme:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--renk-cerceve);
+}
+
+.dugme--birincil {
+  background-color: var(--klinik-vurgu, var(--renk-mercan));
+  color: var(--klinik-vurgu-metin, var(--sabit-koyu));
+}
+
+.dugme--birincil:hover {
+  background-color: var(--klinik-vurgu, var(--renk-mercan));
+  color: var(--klinik-vurgu-metin, var(--sabit-koyu));
+  box-shadow: 5px 5px 0 var(--renk-cerceve);
+}
+
+.dugme--ikincil {
+  background-color: var(--renk-yuzey);
+  border-color: var(--renk-cerceve);
+  color: var(--renk-baslik);
+}
+
+.dugme--ikincil:hover {
+  background-color: var(--renk-karne);
+  border-color: var(--renk-cerceve);
+  color: var(--sabit-koyu);
+}
+
+/* Giriş alanı: eğik yapıştırılmış fotoğraf ve karne */
+.kahraman__foto {
+  border: 3px solid var(--renk-cerceve);
+  border-radius: var(--kose-buyuk);
+  box-shadow: var(--golge-buyuk);
+  transform: rotate(2deg);
+}
+
+.kahraman__karne.ornek-karne {
+  border: var(--cerceve);
+  border-radius: var(--kose);
+  box-shadow: var(--golge-buyuk);
+  transform: rotate(-2.5deg);
+}
+
+.kahraman__gorsel::before {
+  background-color: var(--renk-mercan);
+}
+
+.kedi__kurk,
+.kedi__pati {
+  stroke: var(--renk-cerceve);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* Kalp, kemik ve yıldız çıkartmaları: renkli dolgu, mürekkep kenar, hafifçe sallanır */
+.cikartma {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+  animation: cikartma-sallan 4s ease-in-out infinite;
+}
+
+.cikartma svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--renk-cerceve);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  filter: drop-shadow(2px 2px 0 var(--renk-cerceve));
+}
+
+.cikartma--kemik {
+  top: 8%;
+  right: -0.75rem;
+  width: 4.5rem;
+  height: 2.25rem;
+  --aci: 18deg;
+}
+
+.cikartma--kemik svg { fill: var(--sabit-beyaz); }
+
+.cikartma--yildiz {
+  top: 38%;
+  left: -1rem;
+  width: 3rem;
+  height: 3rem;
+  --aci: -12deg;
+  animation-delay: -1.3s;
+}
+
+.cikartma--yildiz svg { fill: var(--renk-karne); }
+
+.cikartma--kalp {
+  top: 4%;
+  left: 38%;
+  width: 2.75rem;
+  height: 2.75rem;
+  --aci: 10deg;
+  animation-delay: -2.6s;
+}
+
+.cikartma--kalp svg { fill: var(--renk-pembe); }
+
+@keyframes cikartma-sallan {
+  0%, 100% { transform: rotate(var(--aci, 0deg)) translateY(0); }
+  50% { transform: rotate(calc(var(--aci, 0deg) * -0.4)) translateY(-6px); }
+}
+
+.pati-yolu span {
+  background-color: var(--renk-mercan);
+}
+
+/* Üst menü: altında mürekkep çizgi */
+.ust-bant {
+  border-bottom: var(--cerceve);
+}
+
+@media (min-width: 64em) {
+  .ana-menu__liste a[aria-current="page"] {
+    color: var(--sabit-koyu);
+    background-color: var(--renk-karne);
+    box-shadow: inset 0 0 0 2px var(--renk-cerceve);
+  }
+}
+
+.menu-dugmesi {
+  border: var(--cerceve);
+  box-shadow: 2px 2px 0 var(--renk-cerceve);
 }
