@@ -161,9 +161,9 @@ Bütün formlar bu fonksiyonları ortak kullanır. Kural şu: bir alanın hata m
 
 #### Klinik rengi ve kontrast
 
-- **`goreliParlaklik(hexRenk)`** "#0b5878" gibi bir rengin WCAG'e göre göreli parlaklığını (0 siyah, 1 beyaz) hesaplar. Kırmızı, yeşil ve mavi kanallar onaltılık sistemden sayıya çevrilir (`parseInt(..., 16) / 255`), WCAG'in gama düzeltmesi uygulanır ve gözün renklere duyarlılığına göre ağırlıklandırılır (yeşil en ağır: 0.7152).
+- **`goreliParlaklik(hexRenk)`** "#6a4fc9" gibi bir rengin WCAG'e göre göreli parlaklığını (0 siyah, 1 beyaz) hesaplar. Kırmızı, yeşil ve mavi kanallar onaltılık sistemden sayıya çevrilir (`parseInt(..., 16) / 255`), WCAG'in gama düzeltmesi uygulanır ve gözün renklere duyarlılığına göre ağırlıklandırılır (yeşil en ağır: 0.7152).
 - **`kontrastOrani(renk1, renk2)`** `(parlak + 0.05) / (koyu + 0.05)` formülüyle iki renk arasındaki kontrast oranını verir (1 ile 21 arası).
-- **`klinikRenginiUygula(renk)`** Renk geçerli bir altı haneli hex kodu değilse klinik değişkenlerini kaldırır. Geçerliyse `<html>` elemanına satır içi stil olarak `--klinik-vurgu` değişkenini verir. Düğme yazısının rengini de hesaplar: rengin beyazla kontrastı 4.5:1 veya üstüyse beyaz, değilse koyu kahverengi (`#1a120d`). CSS'te `--renk-vurgu: var(--klinik-vurgu, #0b5878)` yazdığı için klinik rengi varsa o, yoksa varsayılan petrol mavisi kullanılır. Koyu temada `:root.tema-koyu` kuralı `--renk-vurgu`'yu doğrudan açık maviye ayarladığı için klinik rengi koyu temada etkisiz kalır (koyu bir renk koyu zeminde okunmaz).
+- **`klinikRenginiUygula(renk)`** Renk geçerli bir altı haneli hex kodu değilse klinik değişkenlerini kaldırır. Geçerliyse `<html>` elemanına satır içi stil olarak `--klinik-vurgu` değişkenini verir. Düğme yazısının rengini de hesaplar: rengin beyazla kontrastı 4.5:1 veya üstüyse beyaz, değilse koyu kahverengi (`#1a120d`). CSS'te `--renk-vurgu: var(--klinik-vurgu, #6a4fc9)` yazdığı için klinik rengi varsa o, yoksa varsayılan petrol mavisi kullanılır. Koyu temada `:root.tema-koyu` kuralı `--renk-vurgu`'yu doğrudan açık maviye ayarladığı için klinik rengi koyu temada etkisiz kalır (koyu bir renk koyu zeminde okunmaz).
 - **`kayitliKlinikRenginiUygula()`** Kayıtlı klinik ayarında renk varsa sayfa açılırken uygular.
 
 ### 4.3 `js/kopru.js`
@@ -435,7 +435,7 @@ Dinleyiciler: hasta arama kutusuna `input`, tür çiplerine `click` (olay temsil
 
 #### Klinik ayarları
 
-`ACIK_ZEMIN = "#f5f7f9"` (açık temanın zemin rengi) ve `VARSAYILAN_RENK = "#0b5878"` (petrol mavisi).
+`ACIK_ZEMIN = "#fbf8ff"` (açık temanın zemin rengi) ve `VARSAYILAN_RENK = "#6a4fc9"` (Patikarne lavantası).
 
 - **`renkBilgisiniGuncelle()`** Seçilen rengin açık zeminle kontrastını hesaplar ve "Kontrast 7,3:1 · metin için okunaklı" ya da "metin için yetersiz (en az 4,5:1)" yazar. Yeterliyse `true` döner.
 - **`klinikFormunuDoldur()`** Kayıtlı ayarları forma yazar; klinik adı yoksa uyarı kutusunu gösterir.
@@ -473,7 +473,9 @@ Dosyanın sonunda: rol seçilmemişse "veteriner" kaydedilir, üstteki tarih Tü
 
 **1. Yazı tipleri.** `@font-face` ile Nunito (başlıklar) ve Onest (metin) `fonts/` klasöründen yüklenir; Google sunucusuna bağlanılmaz. `unicode-range` sayesinde tarayıcı Türkçe harfleri (ğ, ş, İ) içeren "latin-ext" dosyasını yalnızca gerektiğinde indirir. `font-display: swap` yazı tipi yüklenene kadar sistem yazı tipinin gösterilmesini sağlar.
 
-**2. Değişkenler ve koyu tema.** `:root` içinde bütün renkler (`--renk-zemin`, `--renk-vurgu` ...), yazı boyutları (`--boyut-h1: clamp(...)`; `clamp` en küçük, tercih edilen ve en büyük değeri vererek ekranla birlikte büyüyen başlık yapar), boşluklar (`--bosluk-1` ... `--bosluk-8`), köşe yarıçapları, gölge ve geçiş süresi (`--gecis: 180ms ease-out`) tanımlıdır. `:root.tema-koyu` yalnızca renk değişkenlerini yeniden tanımlar; sayfadaki hiçbir kural koyu tema için ayrıca yazılmaz. `color-scheme: dark` tarayıcının kendi form denetimlerini ve kaydırma çubuklarını da koyulaştırır. Renk değişkenlerinin yanındaki yorumlar kontrast oranlarını belirtir (ör. metin rengi zeminde yaklaşık 13:1).
+**2. Değişkenler ve koyu tema.** `:root` içinde bütün renkler (`--renk-zemin`, `--renk-vurgu` ...), yazı boyutları (`--boyut-h1: clamp(...)`; `clamp` en küçük, tercih edilen ve en büyük değeri vererek ekranla birlikte büyüyen başlık yapar), boşluklar (`--bosluk-1` ... `--bosluk-8`), köşe yarıçapları, gölge ve geçiş süresi (`--gecis: 180ms ease-out`) tanımlıdır. `:root.tema-koyu` yalnızca renk değişkenlerini yeniden tanımlar; sayfadaki hiçbir kural koyu tema için ayrıca yazılmaz. `color-scheme: dark` tarayıcının kendi form denetimlerini ve kaydırma çubuklarını da koyulaştırır. Renk değişkenlerinin yanındaki yorumlar kontrast oranlarını belirtir (ör. metin rengi zeminde yaklaşık 11:1). Palet "Lavanta Pati" adını taşır; paleti değiştirmek için yalnızca bu bölümdeki değerleri değiştirmek yeterlidir. `--sabit-...` ile başlayan değişkenler temaya göre değişmez; koyu sahne üstündeki yazılar ve yazdırılan afişler bunları kullanır. Başlıktaki vurgu kelimesinin renk geçişi `--renk-gradyan` ile yapılır: `background-clip: text` geçişi yalnızca yazının içine boyar, `color: transparent` da yazının kendi rengini gizler.
+
+**Pati süsleri ve imleç.** Pati çizimi `--sekil-pati` değişkeninde bir SVG olarak durur. Süslerde `mask` ile kullanılır: maske şeklin dışını gizler, rengi `background-color`'dan gelir; böylece aynı çizim temaya göre renk değiştirir. Ana sayfadaki adımlar arasındaki "patika", sağa bakan tek bir patinin (`--sekil-pati-izi`) `repeat-x` ile yan yana tekrarlanmasıdır ve yalnızca masaüstünde görünür. Fare imleci `@media (hover: hover) and (pointer: fine)` sorgusunun içinde pati olur, yani yalnızca fareyle kullanılan cihazlarda; yazı alanlarında `cursor: text` ile normal yazı imleci korunur.
 
 **3. Temel ayarlar.** `box-sizing: border-box` (genişliğe kenarlık ve iç boşluk dahil edilir, hesap kolaylaşır). `body` Flexbox sütunudur ve `main { flex: 1; }` ile alt bant kısa sayfalarda da en alta yaslanır. Bağlantılarda renk geçişi (`transition`) ve `:hover` vardır. `:focus-visible` klavyeyle gezinirken her zaman görünen bir odak halkası çizer; fareyle tıklayınca çıkmaz. `[hidden] { display: none !important; }` kuralı önemlidir: bir elemana CSS'te `display: flex` verilmişse tarayıcının `hidden` niteliği etkisiz kalırdı; bu kural `hidden`'ın her zaman çalışmasını garanti eder.
 
@@ -665,7 +667,7 @@ Tarayıcının sayfadan ayrı çalıştırdığı bir betik. Sitemin isteklerini
 QR kodunu kendim çizmedim; anahtarsız `api.qrserver.com` hizmetinin döndürdüğü görseli `<img>` ile gösteriyorum. Bu servis QR'a dönüştürülecek metni gördüğü için QR'a yalnızca zaten herkese açık bilgileri koyuyorum: kliniğin davet bağlantısı veya kayıp ilanında yazılı olan telefon. Hasta karnesini asla QR'a koymuyorum.
 
 **Klinik başka bir rengi seçerse site nasıl değişiyor?**
-CSS'te vurgu rengi `--renk-vurgu: var(--klinik-vurgu, #0b5878)` diye tanımlı. JavaScript `document.documentElement.style.setProperty("--klinik-vurgu", renk)` ile yalnızca bu değişkeni dolduruyor; değişkeni kullanan bütün düğme ve bağlantılar kendiliğinden yeni rengi alıyor. Koyu temada bu değişken kullanılmıyor.
+CSS'te vurgu rengi `--renk-vurgu: var(--klinik-vurgu, #6a4fc9)` diye tanımlı. JavaScript `document.documentElement.style.setProperty("--klinik-vurgu", renk)` ile yalnızca bu değişkeni dolduruyor; değişkeni kullanan bütün düğme ve bağlantılar kendiliğinden yeni rengi alıyor. Koyu temada bu değişken kullanılmıyor.
 
 **.ics dosyasında satırları neden 75 baytta bölüyorsun?**
 Takvim standardı (RFC 5545) 75 bayttan uzun satırların bölünmesini ve devam satırının bir boşlukla başlamasını istiyor. Türkçe harfler 2 bayt tuttuğu için karakter değil bayt sayıyorum (`TextEncoder`), yoksa bir harf ortadan bölünüp bozulurdu.
