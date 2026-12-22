@@ -4387,3 +4387,27 @@ main:has(> .bolum--nane:last-child, > .bolum--pembe:last-child) + .alt-bant {
   transform: translateY(-3px);
   box-shadow: var(--golge);
 }
+
+/* Ekrana girerken beliren öğeler (ortak.js → belirmeAnimasyonunuKur).
+   Tek sıradakiler sola, çift sıradakiler sağa eğik gelir: elle yapıştırılmış çıkartma gibi. */
+.beliren {
+  opacity: 0;
+  transform: translateY(22px) rotate(-1.5deg);
+  transition: opacity 500ms ease-out var(--gecikme, 0ms), transform 650ms var(--yay) var(--gecikme, 0ms);
+}
+
+.beliren:nth-child(even) {
+  transform: translateY(22px) rotate(1.5deg);
+}
+
+.beliren.gorundu {
+  opacity: 1;
+  transform: none;
+}
+
+@media print {
+  .beliren {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

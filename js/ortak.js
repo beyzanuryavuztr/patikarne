@@ -533,8 +533,45 @@ function servisCalisaniniKaydet() {
 }
 
 
+/* ---------- 9. Ekrana girerken beliren öğeler ----------
+   Kartlar ve bölüm başlıkları ekrana girdiğinde çıkartma gibi hafif eğik gelip yerine oturur.
+   Sınıf yalnızca JS çalışırsa eklenir; JS yoksa ya da "hareketi azalt" açıksa içerik normal görünür. */
+
+const BELIREN_OGELER = ".bolum-basligi, .yan-yana > header, .rol-karti, .adim, .bilgi-listesi li, .kazanim, .paket, .form-kutusu, .hesap-kutusu, .surum-tablosu";
+
+function belirmeAnimasyonunuKur() {
+  const hareketAzMi = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (hareketAzMi || !("IntersectionObserver" in window)) {
+    return;
+  }
+  const gozcu = new IntersectionObserver(function (girdiler) {
+    girdiler.forEach(function (girdi) {
+      if (girdi.isIntersecting) {
+        girdi.target.classList.add("gorundu");
+        gozcu.unobserve(girdi.target); // Her öğe yalnızca bir kez belirir
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll(BELIREN_OGELER).forEach(function (oge) {
+    // Aynı kaptaki kardeşler sırayla gelsin: her birine biraz daha gecikme
+    const sira = Array.prototype.indexOf.call(oge.parentElement.children, oge);
+    oge.style.setProperty("--gecikme", Math.min(sira, 5) * 90 + "ms");
+    oge.classList.add("beliren");
+    // Belirme bitince sınıflar kalkar; kartın kendi üzerine gelme hareketi gecikmesiz çalışsın
+    oge.addEventListener("transitionend", function (olay) {
+      if (olay.target === oge && olay.propertyName === "transform" && oge.classList.contains("gorundu")) {
+        oge.classList.remove("beliren", "gorundu");
+      }
+    });
+    gozcu.observe(oge);
+  });
+}
+
+
 menuyuKur();
 temaDugmesiniKur();
 panelBaglantisiniAyarla();
 kayitliKlinikRenginiUygula();
 servisCalisaniniKaydet();
+belirmeAnimasyonunuKur();
