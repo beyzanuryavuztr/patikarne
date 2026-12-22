@@ -891,16 +891,7 @@ window.addEventListener("resize", function () {
 
 // --- Kilo grafiği ---
 
-const SVG_ADRESI = "http://www.w3.org/2000/svg";
-
-// SVG öğeleri createElement ile değil createElementNS ile oluşturulur
-function svgOgesi(etiketAdi, nitelikler) {
-  const oge = document.createElementNS(SVG_ADRESI, etiketAdi);
-  Object.keys(nitelikler).forEach(function (ad) {
-    oge.setAttribute(ad, nitelikler[ad]);
-  });
-  return oge;
-}
+// svgOgesi() ortak.js içindedir (gezen hayvanlar da kullanır)
 
 function kiloGrafiginiCiz() {
   const alan = document.getElementById("kilo-grafigi");

@@ -4653,3 +4653,174 @@ code {
   border: var(--cerceve);
   box-shadow: 2px 2px 0 var(--renk-cerceve);
 }
+
+/* ---------- Gezen kedi ve köpek (ortak.js → gezenHayvanlariEkle) ----------
+   Alt bandın üst kenarında yürürler. Köpek soldan sağa, kedi sağdan sola gider;
+   bacaklar sırayla adım atar, gövde hafifçe sekip köpeğin kuyruğu sallanır. */
+.alt-bant {
+  position: relative;
+}
+
+.gezinti {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  height: 110px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gezen {
+  position: absolute;
+  bottom: -3px;
+  left: -140px;
+  width: 124px;
+  height: 74px;
+  pointer-events: auto;
+  cursor: var(--imlec-tikla);
+}
+
+.gezen svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--renk-cerceve);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  animation: sek 400ms ease-in-out infinite alternate;
+}
+
+.gezen--kopek {
+  --kurk: #f2b06a;
+  --kulak: #b8703a;
+  animation: yuru-saga 26s linear infinite;
+}
+
+.gezen--kedi {
+  --kurk: #9fb0cf;
+  --kulak: #9fb0cf;
+  width: 110px;
+  height: 66px;
+  animation: yuru-sola 34s linear 6s infinite;
+}
+
+.gezen--kedi svg {
+  transform: scaleX(-1); /* sola baksın */
+  animation-name: sek-ters;
+}
+
+.gezen .govde,
+.gezen .bacak {
+  fill: var(--kurk);
+}
+
+.gezen .kulak {
+  fill: var(--kulak);
+}
+
+.gezen .goz,
+.gezen .burun {
+  fill: var(--sabit-koyu);
+  stroke: none;
+}
+
+.gezen .burun--kedi {
+  fill: var(--renk-pembe);
+}
+
+.gezen .kuyruk {
+  fill: none;
+  stroke-width: 5;
+  stroke: var(--kurk);
+  paint-order: stroke;
+  transform-origin: 16px 30px;
+  animation: kuyruk-salla 300ms ease-in-out infinite alternate;
+}
+
+.gezen .kuyruk--kedi {
+  transform-origin: 20px 36px;
+  animation-duration: 900ms;
+}
+
+/* Bacaklar üst uçlarından döner; çaprazdakiler aynı anda adım atar */
+.gezen .bacak {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: adim-at 400ms ease-in-out infinite alternate;
+}
+
+.gezen .bacak--arka,
+.gezen .bacak--ikinci {
+  animation-direction: alternate-reverse;
+}
+
+@keyframes yuru-saga {
+  from { left: -140px; }
+  to { left: calc(100% + 20px); }
+}
+
+@keyframes yuru-sola {
+  from { left: calc(100% + 20px); }
+  to { left: -140px; }
+}
+
+@keyframes sek {
+  from { transform: translateY(0); }
+  to { transform: translateY(-2px); }
+}
+
+@keyframes sek-ters {
+  from { transform: scaleX(-1) translateY(0); }
+  to { transform: scaleX(-1) translateY(-2px); }
+}
+
+@keyframes adim-at {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(16deg); }
+}
+
+@keyframes kuyruk-salla {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(12deg); }
+}
+
+/* Tıklanınca başının üstünde kalp belirir */
+.gezen::after {
+  content: "";
+  position: absolute;
+  top: -26px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  background-color: var(--sabit-pembe);
+  -webkit-mask: var(--sekil-kalp) center / contain no-repeat;
+  mask: var(--sekil-kalp) center / contain no-repeat;
+  opacity: 0;
+}
+
+.gezen--kedi::after {
+  right: auto;
+  left: 6px;
+}
+
+.gezen.sevildi::after {
+  animation: kalp-uc 1s ease-out;
+}
+
+@keyframes kalp-uc {
+  0% { opacity: 0; transform: translateY(6px) scale(0.4); }
+  25% { opacity: 1; transform: translateY(0) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-22px) scale(0.9); }
+}
+
+@media (max-width: 39.99em) {
+  .gezen--kopek { animation-duration: 14s; }
+  .gezen--kedi { animation-duration: 18s; }
+}
+
+@media print {
+  .gezinti { display: none; }
+}

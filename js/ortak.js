@@ -8,6 +8,8 @@
    6. Form doğrulama (bütün formlar ortak kullanır)
    7. Klinik rengi (white-label) ve kontrast hesabı
    8. Uygulama olarak kurulum (PWA, service worker)
+   9. Ekrana girerken beliren öğeler
+   10. Sayfanın altında gezen kedi ve köpek
    Sayfaya özel dosyalar (anasayfa.js, rehber.js ...) bu dosyadan SONRA yüklenir
    ve buradaki fonksiyonları kullanır. */
 
@@ -599,9 +601,88 @@ function belirmeAnimasyonunuKur() {
 }
 
 
+
+/* ---------- 10. Sayfanın altında gezen kedi ve köpek ----------
+   Alt bandın üst kenarında köpek soldan sağa, kedi sağdan sola yürür. Yalnızca süstür
+   (aria-hidden); ama fareyle üstlerine tıklanınca başlarının üstünde bir kalp çıkar.
+   Çizimler aşağıdaki şekil listelerinden createElementNS ile üretilir; innerHTML kullanılmaz. */
+
+const SVG_ADRESI = "http://www.w3.org/2000/svg";
+
+// SVG öğeleri createElement ile değil createElementNS ile oluşturulur
+function svgOgesi(etiketAdi, nitelikler) {
+  const oge = document.createElementNS(SVG_ADRESI, etiketAdi);
+  Object.keys(nitelikler).forEach(function (ad) {
+    oge.setAttribute(ad, nitelikler[ad]);
+  });
+  return oge;
+}
+
+// Her hayvan, sağa bakan yan görünüşüyle [etiket, nitelikler] listesidir.
+// "bacak" sınıfı adım atar, "kuyruk" sınıfı sallanır (hareketler style.css'te).
+const HAYVAN_SEKILLERI = {
+  kopek: [
+    ["path", { class: "kuyruk", d: "M16 30C6 26 4 16 8 8" }],
+    ["rect", { class: "bacak bacak--arka", x: 20, y: 38, width: 9, height: 20, rx: 4.5 }],
+    ["rect", { class: "bacak bacak--on", x: 60, y: 38, width: 9, height: 20, rx: 4.5 }],
+    ["rect", { class: "govde", x: 12, y: 22, width: 64, height: 26, rx: 13 }],
+    ["rect", { class: "bacak", x: 30, y: 38, width: 9, height: 20, rx: 4.5 }],
+    ["rect", { class: "bacak bacak--ikinci", x: 70, y: 38, width: 9, height: 20, rx: 4.5 }],
+    ["circle", { class: "govde", cx: 80, cy: 22, r: 14 }],
+    ["ellipse", { class: "govde", cx: 91, cy: 27, rx: 8, ry: 6 }],
+    ["ellipse", { class: "kulak", cx: 73, cy: 19, rx: 5, ry: 10, transform: "rotate(18 73 19)" }],
+    ["circle", { class: "goz", cx: 84, cy: 18, r: 2.2 }],
+    ["circle", { class: "burun", cx: 98, cy: 25, r: 2.8 }]
+  ],
+  kedi: [
+    ["path", { class: "kuyruk kuyruk--kedi", d: "M20 36C8 34 4 22 10 8" }],
+    ["rect", { class: "bacak bacak--arka", x: 22, y: 40, width: 7, height: 18, rx: 3.5 }],
+    ["rect", { class: "bacak bacak--on", x: 58, y: 40, width: 7, height: 18, rx: 3.5 }],
+    ["rect", { class: "govde", x: 16, y: 28, width: 56, height: 20, rx: 10 }],
+    ["rect", { class: "bacak", x: 31, y: 40, width: 7, height: 18, rx: 3.5 }],
+    ["rect", { class: "bacak bacak--ikinci", x: 67, y: 40, width: 7, height: 18, rx: 3.5 }],
+    ["path", { class: "govde", d: "M69 22 71 6 80 15Z" }],
+    ["path", { class: "govde", d: "M82 15 90 6 91 22Z" }],
+    ["circle", { class: "govde", cx: 80, cy: 27, r: 13 }],
+    ["circle", { class: "goz", cx: 85, cy: 24, r: 2 }],
+    ["path", { class: "burun burun--kedi", d: "M90 29h4l-2 2.5Z" }]
+  ]
+};
+
+function hayvanCiz(tur) {
+  const svg = svgOgesi("svg", { viewBox: "0 0 104 62", focusable: "false" });
+  HAYVAN_SEKILLERI[tur].forEach(function (sekil) {
+    svg.appendChild(svgOgesi(sekil[0], sekil[1]));
+  });
+  const hayvan = ogeOlustur("span", "gezen gezen--" + tur);
+  hayvan.appendChild(svg);
+  // Tıklanınca kalp: sınıf eklenir, animasyon bitince kaldırılır ki tekrar tıklanabilsin
+  hayvan.addEventListener("click", function () {
+    hayvan.classList.remove("sevildi");
+    void hayvan.offsetWidth; // tarayıcıya sınıfın kalktığını fark ettirir; animasyon baştan başlar
+    hayvan.classList.add("sevildi");
+  });
+  return hayvan;
+}
+
+function gezenHayvanlariEkle() {
+  const altBant = document.querySelector(".alt-bant");
+  const hareketAzMi = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!altBant || hareketAzMi) {
+    return;
+  }
+  const gezinti = ogeOlustur("div", "gezinti");
+  gezinti.setAttribute("aria-hidden", "true");
+  gezinti.appendChild(hayvanCiz("kopek"));
+  gezinti.appendChild(hayvanCiz("kedi"));
+  altBant.prepend(gezinti);
+}
+
+
 menuyuKur();
 temaDugmesiniKur();
 panelBaglantisiniAyarla();
 kayitliKlinikRenginiUygula();
 servisCalisaniniKaydet();
 belirmeAnimasyonunuKur();
+gezenHayvanlariEkle();
