@@ -493,7 +493,7 @@ function canliDogrulamayiKur(form) {
    koyu temada okunabilirlik için varsayılan renk kalır). Renk, WCAG kontrast
    formülüyle kontrol edilir: metin için en az 4.5:1 gerekir. */
 
-// "#6a4fc9" gibi bir rengin göreli parlaklığı (0 = siyah, 1 = beyaz)
+// "#c4302a" gibi bir rengin göreli parlaklığı (0 = siyah, 1 = beyaz)
 function goreliParlaklik(hexRenk) {
   const kanallar = [1, 3, 5].map(function (baslangic) {
     const deger = parseInt(hexRenk.slice(baslangic, baslangic + 2), 16) / 255;

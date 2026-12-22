@@ -441,15 +441,19 @@ hr {
 
 /* Logo: karne kartı + aşı etiketi + sade pati izi */
 .marka__kutu {
-  fill: var(--renk-vurgu);
+  fill: var(--klinik-vurgu, var(--renk-mercan));
+  stroke: var(--renk-cerceve);
+  stroke-width: 1.5;
 }
 
 .marka__etiket {
   fill: var(--renk-karne);
+  stroke: var(--renk-cerceve);
+  stroke-width: 1.5;
 }
 
 .marka__pati {
-  fill: var(--renk-vurgu-metin);
+  fill: var(--sabit-beyaz);
 }
 
 .marka__ad {
