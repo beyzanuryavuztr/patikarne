@@ -1607,87 +1607,132 @@ textarea.alan__girdi {
 
 .besin-listesi {
   display: grid;
-  gap: var(--bosluk-3);
+  gap: var(--bosluk-5);
+  margin-top: var(--bosluk-4);
 }
 
-.besin-karti {
+/* Risk grupları: başlıkta renkli rozet ve besin sayısı, altında kısa satırlar */
+.besin-grubu__baslik {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-3);
+  margin: 0 0 var(--bosluk-3);
+  font-size: 1rem;
+}
+
+.besin-grubu__sayi {
+  font-family: var(--yazi-govde);
+  font-size: var(--boyut-kucuk);
+  font-weight: 500;
+  color: var(--renk-metin-ikincil);
+}
+
+.besin-grubu__liste {
   display: grid;
-  align-content: start;
+  align-items: start; /* açılan satır yanındakileri uzatmasın */
   gap: var(--bosluk-2);
-  padding: var(--bosluk-4);
-  border: 1px solid var(--renk-cizgi);
-  border-top: 4px solid var(--renk-cizgi-belirgin);
-  border-radius: var(--kose);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.besin-satiri {
+  border: 1.5px solid var(--renk-cizgi);
+  border-radius: var(--kose-kucuk);
   background-color: var(--renk-yuzey);
   transition: border-color var(--gecis);
 }
 
-.besin-karti--yuksek {
-  border-top-color: var(--renk-hata);
+.besin-satiri:hover,
+.besin-satiri[open] {
+  border-color: var(--renk-cerceve);
 }
 
-.besin-karti--orta {
-  border-top-color: var(--renk-uyari);
-}
-
-.besin-karti--dusuk {
-  border-top-color: var(--renk-basari);
-}
-
-.besin-karti:hover {
-  border-color: var(--renk-cizgi-belirgin);
-}
-
-.besin-karti__ust {
+.besin-satiri__ozet {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: var(--bosluk-2);
+  min-height: 52px;
+  padding: var(--bosluk-2) var(--bosluk-3);
+  list-style: none;
+  cursor: var(--imlec-tikla);
 }
 
-.besin-karti__ust h3 {
-  margin: 0;
+.besin-satiri__ozet::-webkit-details-marker {
+  display: none;
 }
 
-.besin-karti__turler {
-  margin: 0;
+/* Satırın başında risk rengini taşıyan küçük nokta */
+.besin-satiri__ozet::before {
+  content: "";
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background-color: var(--renk-hata);
+}
+
+.besin-satiri--orta .besin-satiri__ozet::before {
+  background-color: var(--renk-uyari);
+}
+
+.besin-satiri--dusuk .besin-satiri__ozet::before {
+  background-color: var(--renk-basari);
+}
+
+/* Sağda açılıp kapanmayı gösteren artı işareti */
+.besin-satiri__ozet::after {
+  content: "+";
+  flex: none;
+  margin-left: auto;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--renk-metin-ikincil);
+  transition: transform var(--gecis);
+}
+
+.besin-satiri[open] .besin-satiri__ozet::after {
+  transform: rotate(45deg);
+}
+
+.besin-satiri__metin {
+  display: grid;
+  line-height: 1.35;
+}
+
+.besin-satiri__ad {
+  font-weight: 700;
+  color: var(--renk-baslik);
+}
+
+.besin-satiri__tur {
   font-size: var(--boyut-kucuk);
   color: var(--renk-metin-ikincil);
 }
 
-.besin-karti__ayrinti summary {
-  width: fit-content;
-  padding-block: var(--bosluk-1);
-  font-size: var(--boyut-kucuk);
-  font-weight: 700;
-  color: var(--renk-vurgu);
-  cursor: var(--imlec-tikla);
+.besin-satiri__icerik {
+  padding: 0 var(--bosluk-3) var(--bosluk-3);
+  border-top: 1px dashed var(--renk-cizgi);
 }
 
-.besin-karti__ayrinti[open] summary {
-  margin-bottom: var(--bosluk-2);
+.besin-satiri dl {
+  margin: var(--bosluk-3) 0 var(--bosluk-2);
 }
 
-.besin-karti dl {
-  display: grid;
-  gap: var(--bosluk-2);
-  margin: 0 0 var(--bosluk-2);
-}
-
-.besin-karti dt {
+.besin-satiri dt {
   font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--renk-metin-ikincil);
 }
 
-.besin-karti dd {
+.besin-satiri dd {
   margin: 0 0 var(--bosluk-2);
 }
 
-.besin-karti__kaynak {
+.besin-satiri__kaynak {
   margin: 0;
   font-size: var(--boyut-kucuk);
   color: var(--renk-metin-ikincil);
@@ -3728,8 +3773,8 @@ code {
     align-items: center;
   }
 
-  .besin-listesi {
-    grid-template-columns: repeat(2, 1fr);
+  .besin-grubu__liste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .irk-listesi {
@@ -3989,8 +4034,8 @@ code {
     grid-column: auto;
   }
 
-  .besin-listesi {
-    grid-template-columns: repeat(3, 1fr);
+  .besin-grubu__liste {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .irk-listesi {
@@ -4315,7 +4360,6 @@ code {
   40% { transform: translateY(-6px) scale(1.08); }
 }
 
-.besin-karti,
 .irk-karti,
 .hasta-karti,
 .yaklasan,
@@ -4323,7 +4367,6 @@ code {
   transition: transform 300ms var(--yay), border-color var(--gecis), box-shadow var(--gecis);
 }
 
-.besin-karti:hover,
 .irk-karti:hover,
 .istatistik:hover {
   transform: translateY(-3px);

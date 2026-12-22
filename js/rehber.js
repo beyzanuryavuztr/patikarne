@@ -92,38 +92,55 @@ function besinEslesiyorMu(besin) {
 }
 
 // Ayrıntılar (neden, belirtiler, kaynak) katlanır alanda durur; az sonuç varsa açık gelir
-function besinKartiOlustur(besin, acikMi) {
-  const kart = ogeOlustur("article", "besin-karti besin-karti--" + besin.risk);
-
-  const ust = ogeOlustur("header", "besin-karti__ust");
-  ust.appendChild(ogeOlustur("h3", null, besin.ad));
-  ust.appendChild(ogeOlustur("span", "rozet rozet--" + besin.risk, RISK_ADLARI[besin.risk]));
-  kart.appendChild(ust);
-
-  kart.appendChild(ogeOlustur("p", "besin-karti__turler", turMetni(besin.turler)));
-
-  const ayrinti = ogeOlustur("details", "besin-karti__ayrinti");
+// Tek bir besin satırı: adına dokununca neden tehlikeli olduğu ve kaynağı açılır (<details>)
+function besinSatiriOlustur(besin, acikMi) {
+  const satir = ogeOlustur("li");
+  const ayrinti = ogeOlustur("details", "besin-satiri besin-satiri--" + besin.risk);
   ayrinti.open = acikMi === true;
-  ayrinti.appendChild(ogeOlustur("summary", null, "Neden tehlikeli?"));
 
+  const ozet = ogeOlustur("summary", "besin-satiri__ozet");
+  const metin = ogeOlustur("span", "besin-satiri__metin");
+  metin.appendChild(ogeOlustur("span", "besin-satiri__ad", besin.ad));
+  metin.appendChild(ogeOlustur("span", "besin-satiri__tur", turMetni(besin.turler)));
+  ozet.appendChild(metin);
+  ayrinti.appendChild(ozet);
+
+  const icerik = ogeOlustur("div", "besin-satiri__icerik");
   const tanimListesi = ogeOlustur("dl");
-  tanimListesi.appendChild(ogeOlustur("dt", null, "Neden"));
+  tanimListesi.appendChild(ogeOlustur("dt", null, "Neden tehlikeli"));
   tanimListesi.appendChild(ogeOlustur("dd", null, besin.neden));
   tanimListesi.appendChild(ogeOlustur("dt", null, "Olası belirtiler"));
   tanimListesi.appendChild(ogeOlustur("dd", null, besin.belirtiler));
-  ayrinti.appendChild(tanimListesi);
+  icerik.appendChild(tanimListesi);
 
   const kaynak = besinDurumu.kaynaklar[besin.kaynak];
   if (kaynak && guvenliAdresMi(kaynak.url)) {
-    const kaynakSatiri = ogeOlustur("p", "besin-karti__kaynak", "Kaynak: ");
+    const kaynakSatiri = ogeOlustur("p", "besin-satiri__kaynak", "Kaynak: ");
     const link = ogeOlustur("a", null, kaynak.ad);
     link.href = kaynak.url;
     link.rel = "noopener";
     kaynakSatiri.appendChild(link);
-    ayrinti.appendChild(kaynakSatiri);
+    icerik.appendChild(kaynakSatiri);
   }
-  kart.appendChild(ayrinti);
-  return kart;
+  ayrinti.appendChild(icerik);
+  satir.appendChild(ayrinti);
+  return satir;
+}
+
+// Besinler risk düzeyine göre üç grupta gösterilir: önce yüksek, sonra orta, en son düşük risk
+function besinGrubuOlustur(risk, besinler, acikMi) {
+  const grup = ogeOlustur("section", "besin-grubu");
+  const baslik = ogeOlustur("h3", "besin-grubu__baslik");
+  baslik.appendChild(ogeOlustur("span", "rozet rozet--" + risk, RISK_ADLARI[risk]));
+  baslik.appendChild(ogeOlustur("span", "besin-grubu__sayi", besinler.length + " besin"));
+  grup.appendChild(baslik);
+
+  const liste = ogeOlustur("ul", "besin-grubu__liste");
+  besinler.forEach(function (besin) {
+    liste.appendChild(besinSatiriOlustur(besin, acikMi));
+  });
+  grup.appendChild(liste);
+  return grup;
 }
 
 function besinleriGoster() {
@@ -139,11 +156,17 @@ function besinleriGoster() {
     return;
   }
 
-  const azSonucMu = eslesenler.length <= 3;
-  const kartlar = eslesenler.map(function (besin) {
-    return besinKartiOlustur(besin, azSonucMu);
+  const azSonucMu = eslesenler.length <= 3; // Az sonuç varsa ayrıntılar açık gelir
+  const gruplar = [];
+  ["yuksek", "orta", "dusuk"].forEach(function (risk) {
+    const gruptakiler = eslesenler.filter(function (besin) {
+      return besin.risk === risk;
+    });
+    if (gruptakiler.length > 0) {
+      gruplar.push(besinGrubuOlustur(risk, gruptakiler, azSonucMu));
+    }
   });
-  besinListesi.replaceChildren(...kartlar);
+  besinListesi.replaceChildren(...gruplar);
   besinSonucSayisi.textContent = besinDurumu.tumu.length + " besinden " + eslesenler.length + " tanesi gösteriliyor.";
 }
 
