@@ -85,7 +85,7 @@ Bağlantılar ilgili dosyanın ilgili satırını açar. Her fonksiyonun ayrınt
 | WhatsApp `wa.me` bağlantısı | Hatırlatma ve paylaşım mesajı (yalnızca bağlantı) | Gerekmez |
 | `data/besinler.json` | 25 tehlikeli besin; kaynaklar dosyada (ASPCA, Pet Poison Helpline, MSD Veterinary Manual, VCA, AKC) | — |
 | `data/irklar.json`, `data/demo-hastalar.json` | Irk listesi ve örnek klinik verisi (tarihler bugüne göre hesaplanır) | — |
-| Yazı tipleri | Bricolage Grotesque ve Onest, SIL Open Font License 1.1 (`fonts/`) | — |
+| Yazı tipleri | Nunito ve Onest, SIL Open Font License 1.1 (`fonts/`) | — |
 | İkonlar | Lucide (ISC lisansı), SVG olarak | — |
 | Fotoğraflar | Unsplash ve Pexels lisanslı; ayrıntı [`img/fotograflar/kaynaklar.md`](img/fotograflar/kaynaklar.md) | — |
 

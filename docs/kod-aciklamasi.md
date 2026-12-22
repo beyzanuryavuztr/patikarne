@@ -471,7 +471,7 @@ Dosyanın sonunda: rol seçilmemişse "veteriner" kaydedilir, üstteki tarih Tü
 
 **Amacı.** Projenin tek stil dosyası. Bütün sayfalar `<link rel="stylesheet" href="css/style.css">` ile bu dosyayı kullanır. Dosyanın başında 13 bölümlük bir içindekiler var. Tasarım "mobil öncelikli"dir: temel kurallar telefon içindir, medya sorguları daha geniş ekranlar için ekleme yapar.
 
-**1. Yazı tipleri.** `@font-face` ile Bricolage Grotesque (başlıklar) ve Onest (metin) `fonts/` klasöründen yüklenir; Google sunucusuna bağlanılmaz. `unicode-range` sayesinde tarayıcı Türkçe harfleri (ğ, ş, İ) içeren "latin-ext" dosyasını yalnızca gerektiğinde indirir. `font-display: swap` yazı tipi yüklenene kadar sistem yazı tipinin gösterilmesini sağlar.
+**1. Yazı tipleri.** `@font-face` ile Nunito (başlıklar) ve Onest (metin) `fonts/` klasöründen yüklenir; Google sunucusuna bağlanılmaz. `unicode-range` sayesinde tarayıcı Türkçe harfleri (ğ, ş, İ) içeren "latin-ext" dosyasını yalnızca gerektiğinde indirir. `font-display: swap` yazı tipi yüklenene kadar sistem yazı tipinin gösterilmesini sağlar.
 
 **2. Değişkenler ve koyu tema.** `:root` içinde bütün renkler (`--renk-zemin`, `--renk-vurgu` ...), yazı boyutları (`--boyut-h1: clamp(...)`; `clamp` en küçük, tercih edilen ve en büyük değeri vererek ekranla birlikte büyüyen başlık yapar), boşluklar (`--bosluk-1` ... `--bosluk-8`), köşe yarıçapları, gölge ve geçiş süresi (`--gecis: 180ms ease-out`) tanımlıdır. `:root.tema-koyu` yalnızca renk değişkenlerini yeniden tanımlar; sayfadaki hiçbir kural koyu tema için ayrıca yazılmaz. `color-scheme: dark` tarayıcının kendi form denetimlerini ve kaydırma çubuklarını da koyulaştırır. Renk değişkenlerinin yanındaki yorumlar kontrast oranlarını belirtir (ör. metin rengi zeminde yaklaşık 13:1).
 
