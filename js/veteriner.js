@@ -653,8 +653,8 @@ islemPenceresi.addEventListener("click", function (olay) {
 
 const klinikFormu = document.getElementById("klinik-formu");
 const renkGirdisi = document.getElementById("klinik-renk");
-const ACIK_ZEMIN = "#f5f7f9";
-const VARSAYILAN_RENK = "#0b5878"; // Patikarne petrol mavisi
+const ACIK_ZEMIN = "#fbf8ff";
+const VARSAYILAN_RENK = "#6a4fc9"; // Patikarne lavanta
 
 // Seçilen rengin açık zemindeki okunabilirliğini kullanıcıya gösterir
 function renkBilgisiniGuncelle() {
