@@ -271,7 +271,9 @@ function sonHatirlatma(kayitId) {
 
 function istatistikKutusu(deger, etiket, vurguluMu) {
   const kutu = ogeOlustur("div", "istatistik" + (vurguluMu ? " istatistik--vurgulu" : ""));
-  kutu.appendChild(ogeOlustur("p", "istatistik__deger", deger));
+  const degerOgesi = ogeOlustur("p", "istatistik__deger", deger);
+  kutu.appendChild(degerOgesi);
+  sayarakGoster(degerOgesi);
   kutu.appendChild(ogeOlustur("p", "istatistik__etiket", etiket));
   return kutu;
 }

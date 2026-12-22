@@ -200,6 +200,11 @@ function bildirimGoster(mesaj, tur) {
   const bildirim = ogeOlustur("p", "bildirim", mesaj);
   if (tur === "hata") {
     bildirim.classList.add("bildirim--hata");
+  } else {
+    // Başarı bildiriminin başında küçük, zıplayan bir kalp (süs; ekran okuyucu okumaz)
+    const kalp = ogeOlustur("span", "bildirim__kalp");
+    kalp.setAttribute("aria-hidden", "true");
+    bildirim.prepend(kalp);
   }
   alan.appendChild(bildirim);
   // Aynı anda en fazla iki bildirim görünsün; eskisi kaldırılır
@@ -209,6 +214,31 @@ function bildirimGoster(mesaj, tur) {
   setTimeout(function () {
     bildirim.remove();
   }, 4500);
+}
+
+// Bir öğedeki sayıyı 0'dan gerçek değerine kadar sayarak gösterir ("%61", "12.400 ₺" gibi metinlerde de).
+// Sayının önündeki ve arkasındaki yazı aynen kalır. "Hareketi azalt" açıksa sayı doğrudan yazılır.
+function sayarakGoster(oge) {
+  const metin = oge.textContent;
+  const eslesme = metin.match(/[0-9][0-9.]*/);
+  if (!eslesme || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+  const hedef = Number(eslesme[0].replace(/\./g, ""));
+  const once = metin.slice(0, eslesme.index);
+  const sonra = metin.slice(eslesme.index + eslesme[0].length);
+  const sure = 900;
+  const baslangic = performance.now();
+
+  function adim(simdi) {
+    const ilerleme = Math.min((simdi - baslangic) / sure, 1);
+    const yumusak = 1 - Math.pow(1 - ilerleme, 3); // sona doğru yavaşlar
+    oge.textContent = once + Math.round(hedef * yumusak).toLocaleString("tr-TR") + sonra;
+    if (ilerleme < 1) {
+      requestAnimationFrame(adim);
+    }
+  }
+  requestAnimationFrame(adim);
 }
 
 // Verinin geldiği yere gri, yanıp sönen kutular koyar
