@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Patikarne: Aşı tarihleri artık kâğıtta kaybolmuyor. Sahibinin sevdiği bir köpek.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#fbf8ff">
+  <meta name="theme-color" content="#fff6e9">
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="img/ikonlar/apple-touch-icon.png">
@@ -92,8 +92,26 @@
                width="1600" height="1067"
                alt="Pencere ışığı alan, bitkilerle dolu bir odada yatağındaki köpeği okşayan kadın">
 
+          <!-- Albüme yapıştırılmış çıkartmalar: yalnızca süs -->
+          <span class="cikartma cikartma--kemik" aria-hidden="true"><svg viewBox="0 0 48 24" focusable="false"><path d="M9 3a5 5 0 0 1 4.6 3.1L14.5 8h19l.9-1.9A5 5 0 1 1 41 12a5 5 0 1 1-6.6 5.9l-.9-1.9h-19l-.9 1.9A5 5 0 1 1 7 12a5 5 0 0 1 2-9Z"/></svg></span>
+          <span class="cikartma cikartma--yildiz" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m12 2 2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.1l-6 3.3 1.3-6.7-5-4.7 6.8-.8Z"/></svg></span>
+          <span class="cikartma cikartma--kalp" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3.2 1.7-2 3.1-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></span>
+
           <!-- Sarı aşı karnesinden esinlenen örnek kayıt kartı (dekoratif değil, içerik) -->
           <article class="ornek-karne kahraman__karne" aria-label="Örnek karne sayfası">
+            <!-- Karnenin arkasından bakan kedi: yalnızca süs -->
+            <span class="kedi" aria-hidden="true">
+              <svg class="kedi__svg" viewBox="0 0 80 54" focusable="false">
+                <g class="kedi__kulak kedi__kulak--sol"><path class="kedi__kurk" d="M11 30 9 3l22 13Z"/><path class="kedi__kulak-ic" d="M14 24 13 10l11 7Z"/></g>
+                <g class="kedi__kulak kedi__kulak--sag"><path class="kedi__kurk" d="M69 30 71 3 49 16Z"/><path class="kedi__kulak-ic" d="M66 24 67 10l-11 7Z"/></g>
+                <path class="kedi__kurk" d="M8 46C8 24 22 12 40 12s32 12 32 34Z"/>
+                <ellipse class="kedi__goz" cx="29" cy="32" rx="3" ry="4"/>
+                <ellipse class="kedi__goz" cx="51" cy="32" rx="3" ry="4"/>
+                <path class="kedi__burun" d="M37 38h6l-3 3.5Z"/>
+                <ellipse class="kedi__pati" cx="22" cy="47" rx="7" ry="5"/>
+                <ellipse class="kedi__pati" cx="58" cy="47" rx="7" ry="5"/>
+              </svg>
+            </span>
             <div class="ornek-karne__ust">
               <h2 class="ornek-karne__baslik">Maya</h2>
               <span class="ornek-karne__alt-baslik">Shiba inu · 3 yaş</span>
@@ -112,6 +130,8 @@
           </article>
         </div>
       </div>
+      <!-- Giriş alanından geçen bir kedinin pati izleri: yalnızca süs -->
+      <div class="pati-yolu" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     </section>
 
     <!-- Rol seçimi -->
@@ -223,7 +243,7 @@
     </section>
 
     <!-- Gizlilik -->
-    <section id="gizlilik" class="bolum bolum--cizgili" aria-labelledby="gizlilik-baslik">
+    <section id="gizlilik" class="bolum bolum--koyu" aria-labelledby="gizlilik-baslik">
       <div class="kapsayici yan-yana">
         <header>
           <h2 id="gizlilik-baslik">Bilgileriniz bu cihazda kalır.</h2>

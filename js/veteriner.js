@@ -271,7 +271,9 @@ function sonHatirlatma(kayitId) {
 
 function istatistikKutusu(deger, etiket, vurguluMu) {
   const kutu = ogeOlustur("div", "istatistik" + (vurguluMu ? " istatistik--vurgulu" : ""));
-  kutu.appendChild(ogeOlustur("p", "istatistik__deger", deger));
+  const degerOgesi = ogeOlustur("p", "istatistik__deger", deger);
+  kutu.appendChild(degerOgesi);
+  sayarakGoster(degerOgesi);
   kutu.appendChild(ogeOlustur("p", "istatistik__etiket", etiket));
   return kutu;
 }
@@ -653,8 +655,8 @@ islemPenceresi.addEventListener("click", function (olay) {
 
 const klinikFormu = document.getElementById("klinik-formu");
 const renkGirdisi = document.getElementById("klinik-renk");
-const ACIK_ZEMIN = "#fbf8ff";
-const VARSAYILAN_RENK = "#6a4fc9"; // Patikarne lavanta
+const ACIK_ZEMIN = "#fff6e9";
+const VARSAYILAN_RENK = "#c4302a"; // Patikarne koyu mercan
 
 // Seçilen rengin açık zemindeki okunabilirliğini kullanıcıya gösterir
 function renkBilgisiniGuncelle() {

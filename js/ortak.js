@@ -200,6 +200,11 @@ function bildirimGoster(mesaj, tur) {
   const bildirim = ogeOlustur("p", "bildirim", mesaj);
   if (tur === "hata") {
     bildirim.classList.add("bildirim--hata");
+  } else {
+    // Başarı bildiriminin başında küçük, zıplayan bir kalp (süs; ekran okuyucu okumaz)
+    const kalp = ogeOlustur("span", "bildirim__kalp");
+    kalp.setAttribute("aria-hidden", "true");
+    bildirim.prepend(kalp);
   }
   alan.appendChild(bildirim);
   // Aynı anda en fazla iki bildirim görünsün; eskisi kaldırılır
@@ -209,6 +214,31 @@ function bildirimGoster(mesaj, tur) {
   setTimeout(function () {
     bildirim.remove();
   }, 4500);
+}
+
+// Bir öğedeki sayıyı 0'dan gerçek değerine kadar sayarak gösterir ("%61", "12.400 ₺" gibi metinlerde de).
+// Sayının önündeki ve arkasındaki yazı aynen kalır. "Hareketi azalt" açıksa sayı doğrudan yazılır.
+function sayarakGoster(oge) {
+  const metin = oge.textContent;
+  const eslesme = metin.match(/[0-9][0-9.]*/);
+  if (!eslesme || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+  const hedef = Number(eslesme[0].replace(/\./g, ""));
+  const once = metin.slice(0, eslesme.index);
+  const sonra = metin.slice(eslesme.index + eslesme[0].length);
+  const sure = 900;
+  const baslangic = performance.now();
+
+  function adim(simdi) {
+    const ilerleme = Math.min((simdi - baslangic) / sure, 1);
+    const yumusak = 1 - Math.pow(1 - ilerleme, 3); // sona doğru yavaşlar
+    oge.textContent = once + Math.round(hedef * yumusak).toLocaleString("tr-TR") + sonra;
+    if (ilerleme < 1) {
+      requestAnimationFrame(adim);
+    }
+  }
+  requestAnimationFrame(adim);
 }
 
 // Verinin geldiği yere gri, yanıp sönen kutular koyar
@@ -463,7 +493,7 @@ function canliDogrulamayiKur(form) {
    koyu temada okunabilirlik için varsayılan renk kalır). Renk, WCAG kontrast
    formülüyle kontrol edilir: metin için en az 4.5:1 gerekir. */
 
-// "#6a4fc9" gibi bir rengin göreli parlaklığı (0 = siyah, 1 = beyaz)
+// "#c4302a" gibi bir rengin göreli parlaklığı (0 = siyah, 1 = beyaz)
 function goreliParlaklik(hexRenk) {
   const kanallar = [1, 3, 5].map(function (baslangic) {
     const deger = parseInt(hexRenk.slice(baslangic, baslangic + 2), 16) / 255;
@@ -533,8 +563,45 @@ function servisCalisaniniKaydet() {
 }
 
 
+/* ---------- 9. Ekrana girerken beliren öğeler ----------
+   Kartlar ve bölüm başlıkları ekrana girdiğinde çıkartma gibi hafif eğik gelip yerine oturur.
+   Sınıf yalnızca JS çalışırsa eklenir; JS yoksa ya da "hareketi azalt" açıksa içerik normal görünür. */
+
+const BELIREN_OGELER = ".bolum-basligi, .yan-yana > header, .rol-karti, .adim, .bilgi-listesi li, .kazanim, .paket, .form-kutusu, .hesap-kutusu, .surum-tablosu";
+
+function belirmeAnimasyonunuKur() {
+  const hareketAzMi = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (hareketAzMi || !("IntersectionObserver" in window)) {
+    return;
+  }
+  const gozcu = new IntersectionObserver(function (girdiler) {
+    girdiler.forEach(function (girdi) {
+      if (girdi.isIntersecting) {
+        girdi.target.classList.add("gorundu");
+        gozcu.unobserve(girdi.target); // Her öğe yalnızca bir kez belirir
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll(BELIREN_OGELER).forEach(function (oge) {
+    // Aynı kaptaki kardeşler sırayla gelsin: her birine biraz daha gecikme
+    const sira = Array.prototype.indexOf.call(oge.parentElement.children, oge);
+    oge.style.setProperty("--gecikme", Math.min(sira, 5) * 90 + "ms");
+    oge.classList.add("beliren");
+    // Belirme bitince sınıflar kalkar; kartın kendi üzerine gelme hareketi gecikmesiz çalışsın
+    oge.addEventListener("transitionend", function (olay) {
+      if (olay.target === oge && olay.propertyName === "transform" && oge.classList.contains("gorundu")) {
+        oge.classList.remove("beliren", "gorundu");
+      }
+    });
+    gozcu.observe(oge);
+  });
+}
+
+
 menuyuKur();
 temaDugmesiniKur();
 panelBaglantisiniAyarla();
 kayitliKlinikRenginiUygula();
 servisCalisaniniKaydet();
+belirmeAnimasyonunuKur();

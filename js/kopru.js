@@ -427,7 +427,7 @@ function klinikDavetiniCoz(hashMetni) {
     if (ad.length < 2) {
       return null;
     }
-    const renkGecerliMi = typeof ham.renk === "string" && /^#[0-9a-f]{6}$/i.test(ham.renk) && kontrastOrani(ham.renk, "#fbf8ff") >= 4.5;
+    const renkGecerliMi = typeof ham.renk === "string" && /^#[0-9a-f]{6}$/i.test(ham.renk) && kontrastOrani(ham.renk, "#fff6e9") >= 4.5;
     return { ad: ad, tel: telefonuDuzenle(ham.tel || ""), renk: renkGecerliMi ? ham.renk : "" };
   } catch (hata) {
     return null;

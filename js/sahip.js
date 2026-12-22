@@ -974,7 +974,7 @@ function kiloGrafiginiCiz() {
     points: xKonumu(ilk.tarih).toFixed(1) + "," + tabanY + " " + noktalar.join(" ") + " " + xKonumu(son.tarih).toFixed(1) + "," + tabanY,
     class: "kilo-grafigi__alan"
   }));
-  svg.appendChild(svgOgesi("polyline", { points: noktalar.join(" "), class: "kilo-grafigi__cizgi" }));
+  svg.appendChild(svgOgesi("polyline", { points: noktalar.join(" "), class: "kilo-grafigi__cizgi", pathLength: "1" }));
 
   // Noktalar: üzerine gelince tarih ve kilo görünür (<title>)
   tartimlar.forEach(function (t) {
