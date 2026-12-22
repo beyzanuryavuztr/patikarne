@@ -196,9 +196,9 @@
   --renk-odak: #ff8a7a;
   --renk-marka: #110e18;
   --renk-alt-bant: #0f0c15;
-  --golge: 4px 4px 0 #000000;
-  --renk-cerceve: #000000;
-  --golge-buyuk: 7px 7px 0 #000000;
+  --golge: 4px 4px 0 #6e6285;
+  --renk-cerceve: #6e6285;          /* koyu zeminde siyah kenar kaybolur; soluk mor kenar görünür */
+  --golge-buyuk: 7px 7px 0 #6e6285;
   color-scheme: dark;
 }
 
@@ -4104,73 +4104,6 @@ code {
 }
 
 
-/* ---------- Renk ritmi ----------
-   Bölümler ve kartlar dört pastel arasında döner: lavanta, pembe, bal, nane.
-   Böylece sayfa tek bir mor tonunda kalmaz; her kartın kendi rengi olur. */
-.bolum--pembe {
-  background-color: var(--renk-pembe-acik);
-}
-
-.bolum--nane {
-  background-color: var(--renk-nane-acik);
-}
-
-.bolum--pembe .bilgi-listesi li,
-.bolum--nane .bilgi-listesi li {
-  border-bottom-color: rgba(43, 33, 66, 0.1);
-}
-
-.rol-karti:nth-child(1) {
-  border-color: transparent;
-  background-color: var(--renk-pembe-acik);
-}
-
-.rol-karti:nth-child(2) {
-  border-color: transparent;
-  background-color: var(--renk-pastel-acik);
-}
-
-.rol-karti:nth-child(2) .rol-karti__liste li::before {
-  background-color: var(--renk-vurgu);
-}
-
-.adim:nth-child(1)::before,
-.kazanim:nth-child(4n + 1)::before {
-  background-color: var(--renk-pembe-acik);
-  box-shadow: inset 0 0 0 2px var(--renk-pembe);
-}
-
-.adim:nth-child(2)::before,
-.kazanim:nth-child(4n + 2)::before {
-  background-color: var(--renk-bal-acik);
-  box-shadow: inset 0 0 0 2px var(--renk-karne);
-}
-
-.adim:nth-child(3)::before,
-.kazanim:nth-child(4n + 3)::before {
-  background-color: var(--renk-nane-acik);
-  box-shadow: inset 0 0 0 2px var(--renk-nane);
-}
-
-.istatistik:nth-child(1) {
-  border-color: transparent;
-  background-color: var(--renk-pembe-acik);
-}
-
-.istatistik:nth-child(2) {
-  border-color: transparent;
-  background-color: var(--renk-nane-acik);
-}
-
-.istatistik:nth-child(3) {
-  border-color: transparent;
-  background-color: var(--renk-bal-acik);
-}
-
-/* Son bölüm renkliyse alt banda yapışır, arada boş şerit kalmaz */
-main:has(> .bolum--nane:last-child, > .bolum--pembe:last-child) + .alt-bant {
-  margin-top: 0;
-}
 
 
 /* ---------- Ana sayfa hareketleri ----------
@@ -4458,20 +4391,27 @@ main:has(> .bolum--nane:last-child, > .bolum--pembe:last-child) + .alt-bant {
    Sayfa bir çıkartma albümü gibi: krem kâğıt, kalın mürekkep kenarlı ve sert gölgeli kartlar,
    hafif eğik yapıştırılmış fotoğraflar. Kenar ve gölge rengi --renk-cerceve'den gelir. */
 
-/* Düğmeler: basılınca gölgesine doğru "çöken" çıkartmalar */
+/* Düğmeler: yalnızca ana iş (birincil) çıkartma gibi gölgelidir ve basılınca gölgesine doğru çöker.
+   Diğer düğmeler ince kenarlı ve sakin kalır; böylece ekranda tek bir şey öne çıkar. */
 .dugme {
-  border: var(--cerceve);
   font-weight: 700;
-  box-shadow: 3px 3px 0 var(--renk-cerceve);
-  transition: background-color var(--gecis), color var(--gecis), transform 160ms ease-out, box-shadow 160ms ease-out;
+  transition: background-color var(--gecis), color var(--gecis), border-color var(--gecis), transform 160ms ease-out, box-shadow 160ms ease-out;
 }
 
 .dugme:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 var(--renk-cerceve);
+  transform: none;
 }
 
-.dugme:active {
+.dugme--birincil {
+  border: var(--cerceve);
+  box-shadow: 3px 3px 0 var(--renk-cerceve);
+}
+
+.dugme--birincil:hover {
+  transform: translate(-2px, -2px);
+}
+
+.dugme--birincil:active {
   transform: translate(3px, 3px);
   box-shadow: 0 0 0 var(--renk-cerceve);
 }
@@ -4489,14 +4429,77 @@ main:has(> .bolum--nane:last-child, > .bolum--pembe:last-child) + .alt-bant {
 
 .dugme--ikincil {
   background-color: var(--renk-yuzey);
-  border-color: var(--renk-cerceve);
+  border: 1.5px solid var(--renk-cizgi-belirgin);
   color: var(--renk-baslik);
 }
 
 .dugme--ikincil:hover {
-  background-color: var(--renk-karne);
+  background-color: var(--renk-bal-acik);
   border-color: var(--renk-cerceve);
+  color: var(--renk-baslik);
+}
+
+/* Ana kartlar: her ekranda yalnızca bir iki tane, çıkartma gibi */
+.rol-karti,
+.hayvan-paneli,
+.paket--one-cikan,
+.vet-kutu--vurgulu {
+  border: var(--cerceve);
+  background: var(--renk-yuzey);
+  box-shadow: var(--golge);
+}
+
+/* Diğer kutular ve liste satırları: beyaz, ince kenarlı, gölgesiz */
+.ozet-karti,
+.vet-kutu,
+.yaklasan,
+.hatirlatma,
+.hasta-karti,
+.istatistik,
+.paket {
+  border: 1.5px solid var(--renk-cizgi);
+  background-color: var(--renk-yuzey);
+  box-shadow: none;
+}
+
+.istatistik--vurgulu {
+  border-color: var(--renk-cerceve);
+  background-color: var(--sabit-koyu);
+}
+
+.klinigim {
+  border: 1.5px solid var(--renk-karne);
+  background-color: var(--renk-bal-acik);
+}
+
+.hayvan-paneli {
+  background: linear-gradient(var(--renk-bal-acik) 0 4.5rem, var(--renk-yuzey) 4.5rem);
+}
+
+.paket--one-cikan,
+.vet-kutu--vurgulu {
+  border-top: 8px solid var(--renk-cerceve);
+  background: linear-gradient(var(--renk-bal-acik), var(--renk-yuzey) 8rem);
+}
+
+@media (min-width: 64em) {
+  .adim:not(:last-child)::after {
+    background-color: var(--renk-mercan);
+    opacity: 0.55;
+  }
+}
+
+.rol-karti__liste li::before,
+.paket li::before {
+  background-color: var(--renk-mercan);
+}
+
+/* Adım ve kazanım numaraları: limon rozet */
+.adim::before,
+.kazanim::before {
+  background-color: var(--renk-karne);
   color: var(--sabit-koyu);
+  box-shadow: inset 0 0 0 2px var(--renk-cerceve);
 }
 
 /* Giriş alanı: eğik yapıştırılmış fotoğraf ve karne */
