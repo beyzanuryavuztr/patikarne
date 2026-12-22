@@ -477,6 +477,22 @@ Dosyanın sonunda: rol seçilmemişse "veteriner" kaydedilir, üstteki tarih Tü
 
 **Pati süsleri ve imleç.** Pati çizimi `--sekil-pati` değişkeninde bir SVG olarak durur. Süslerde `mask` ile kullanılır: maske şeklin dışını gizler, rengi `background-color`'dan gelir; böylece aynı çizim temaya göre renk değiştirir. Ana sayfadaki adımlar arasındaki "patika", sağa bakan tek bir patinin (`--sekil-pati-izi`) `repeat-x` ile yan yana tekrarlanmasıdır ve yalnızca masaüstünde görünür. Fare imleci `@media (hover: hover) and (pointer: fine)` sorgusunun içinde pati olur, yani yalnızca fareyle kullanılan cihazlarda; yazı alanlarında `cursor: text` ile normal yazı imleci korunur.
 
+**Renk ritmi.** Bölümler ve kartlar sırayla pembe, nane ve bal pastelleriyle boyanır (`.bolum--pembe`, `.bolum--nane`, `:nth-child()` seçicileri). Böylece sayfa tek renk bir blok gibi durmaz; renkler yine `:root` değişkenlerinden gelir.
+
+**Ana sayfa hareketleri.** Hepsi CSS `@keyframes` ile yapılır, JS gerekmez:
+- *Kedi:* Örnek karnenin üst kenarından bakan kedi, satır içi bir SVG'dir (`aria-hidden`, yani ekran okuyucu atlar). `kedi-belir` aşağıdan yukarı yaylanarak çıkarır, `goz-kirp` gözleri birkaç saniyede bir `scaleY` ile kısar, karnenin üzerine gelince `kulak-oynat` kulakları oynatır.
+- *Damga:* "Takvime eklendi" damgası `damga-bas` ile büyük ve eğik başlayıp kâğıda basılmış gibi yerine oturur.
+- *Pati izleri:* `.pati-yolu` içindeki altı pati sırayla belirip söner (`animation-delay` her birinde biraz daha büyük); yalnızca masaüstünde görünür.
+- *Patika:* Adımlar arasındaki pati şeridi `mask-position` değerini kaydırarak yürüyormuş gibi görünür (`patika-yuru`).
+
+**Küçük etkileşimler.** `--yay` değişkeni, hedefini biraz geçip geri dönen bir zamanlama eğrisidir (`cubic-bezier`). Düğmeler üzerine gelince bununla 2px yükselir, rol kartları çıkartma gibi hafifçe eğilir, logodaki pati sallanır, adım numaraları zıplar.
+
+**Ekrana girerken belirme (`ortak.js` → `belirmeAnimasyonunuKur`).** `IntersectionObserver`, bir öğenin ekrana girdiğini haber veren tarayıcı aracıdır. Öğe ekrana girince `gorundu` sınıfı eklenir ve CSS `transition` onu hafif eğik hâlden düz hâle getirir. Aynı kaptaki kardeşlere `--gecikme` değişkeniyle sırayla gecikme verilir. JS çalışmazsa sınıf hiç eklenmediği için içerik normal görünür.
+
+**Panel hareketleri.** Kilo grafiğinin çizgisine `pathLength="1"` verilir; böylece çizginin uzunluğu her zaman 1 sayılır ve `stroke-dashoffset` 1'den 0'a inerken çizgi soldan sağa kendini çizer. Klinik istatistikleri `sayarakGoster()` ile `requestAnimationFrame` kullanılarak 0'dan gerçek değere sayılır. Başarı bildirimlerinin başına kalp şeklinde (`--sekil-kalp`) küçük, zıplayan bir süs eklenir.
+
+**Hareketi azalt.** Kullanıcı işletim sisteminde "hareketi azalt" seçeneğini açtıysa `@media (prefers-reduced-motion: reduce)` bütün animasyonları kapatır; JS tarafında da belirme ve sayma hiç başlatılmaz.
+
 **3. Temel ayarlar.** `box-sizing: border-box` (genişliğe kenarlık ve iç boşluk dahil edilir, hesap kolaylaşır). `body` Flexbox sütunudur ve `main { flex: 1; }` ile alt bant kısa sayfalarda da en alta yaslanır. Bağlantılarda renk geçişi (`transition`) ve `:hover` vardır. `:focus-visible` klavyeyle gezinirken her zaman görünen bir odak halkası çizer; fareyle tıklayınca çıkmaz. `[hidden] { display: none !important; }` kuralı önemlidir: bir elemana CSS'te `display: flex` verilmişse tarayıcının `hidden` niteliği etkisiz kalırdı; bu kural `hidden`'ın her zaman çalışmasını garanti eder.
 
 **4. Yardımcı sınıflar.** `.kapsayici` içeriği ortalar ve en fazla 74rem genişlik verir. `.gorsel-gizli` bir metni ekrandan gizler ama ekran okuyucunun okumasına izin verir (ör. menü düğmesindeki "Menüyü aç"). `.atla-linki` "İçeriğe geç" bağlantısıdır: ekranın dışında durur, klavyeyle odaklanınca (`:focus`) yukarıdan kayarak görünür.
