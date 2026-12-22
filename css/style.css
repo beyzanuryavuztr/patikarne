@@ -114,6 +114,11 @@
   --sabit-uyari-metin: #2b2142;
   --sabit-golge-rengi: rgba(43, 33, 66, 0.55);
 
+  /* Fare imleci: dokunmatik olmayan ekranlarda pati biçiminde (aşağıdaki medya sorgusu).
+     Varsayılan değerler sıradan imleçtir. */
+  --imlec: auto;
+  --imlec-tikla: pointer;
+
   /* Sağa bakan tek pati; yan yana tekrarlanınca adımlar arasında bir patika olur */
   --sekil-pati-izi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Cg transform='translate(9 3) rotate(90 9 9) scale(.75)'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.4'/%3E%3Cellipse cx='5.2' cy='10.4' rx='2.1' ry='2.5'/%3E%3Cellipse cx='9.4' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='14.6' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='18.8' cy='10.4' rx='2.1' ry='2.5'/%3E%3C/g%3E%3C/svg%3E");
   /* Pati izi: süslerde maske olarak kullanılır, rengi background-color'dan gelir */
@@ -453,7 +458,7 @@ hr {
   border-radius: var(--kose-kucuk);
   background-color: transparent;
   color: var(--renk-baslik);
-  cursor: pointer;
+  cursor: var(--imlec-tikla);
   transition: background-color var(--gecis), border-color var(--gecis);
 }
 
@@ -539,7 +544,7 @@ hr {
   color: var(--renk-metin);
   font: inherit;
   font-size: var(--boyut-kucuk);
-  cursor: pointer;
+  cursor: var(--imlec-tikla);
   transition: background-color var(--gecis), border-color var(--gecis);
 }
 
@@ -583,7 +588,7 @@ hr {
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
-  cursor: pointer;
+  cursor: var(--imlec-tikla);
   transition: background-color var(--gecis), color var(--gecis), border-color var(--gecis), transform var(--gecis);
 }
 
@@ -848,7 +853,7 @@ textarea.alan__girdi {
   color: var(--renk-metin);
   font: inherit;
   font-size: 0.9375rem;
-  cursor: pointer;
+  cursor: var(--imlec-tikla);
   transition: background-color var(--gecis), color var(--gecis), border-color var(--gecis);
 }
 
@@ -1521,7 +1526,7 @@ textarea.alan__girdi {
 }
 
 .aydinlatma summary {
-  cursor: pointer;
+  cursor: var(--imlec-tikla);
   font-weight: 600;
   color: var(--renk-vurgu);
 }
@@ -1780,7 +1785,7 @@ select.alan__girdi {
   background-position: calc(100% - 1.15rem) 52%, calc(100% - 0.8rem) 52%;
   background-size: 6px 6px, 6px 6px;
   background-repeat: no-repeat;
-  cursor: pointer;
+  cursor: var(--imlec-tikla);
 }
 
 textarea.alan__girdi--kisa {
@@ -1814,7 +1819,7 @@ textarea.alan__girdi--kisa {
   border: 1px solid var(--renk-cizgi-belirgin);
   border-radius: var(--kose-kucuk);
   background-color: var(--renk-yuzey);
-  cursor: pointer;
+  cursor: var(--imlec-tikla);
   transition: border-color var(--gecis), background-color var(--gecis);
 }
 
@@ -1854,7 +1859,7 @@ textarea.alan__girdi--kisa {
   color: var(--renk-vurgu);
   text-decoration: underline;
   text-underline-offset: 0.2em;
-  cursor: pointer;
+  cursor: var(--imlec-tikla);
 }
 
 .metin-dugmesi:hover {
@@ -2021,7 +2026,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   font-size: 0.9375rem;
   font-weight: 600;
   white-space: nowrap;
-  cursor: pointer;
+  cursor: var(--imlec-tikla);
   transition: background-color var(--gecis), color var(--gecis);
 }
 
@@ -2665,7 +2670,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   border: 1px solid var(--renk-cizgi-belirgin);
   border-radius: var(--kose-kucuk);
   background-color: var(--renk-yuzey);
-  cursor: pointer;
+  cursor: var(--imlec-tikla);
 }
 
 .renk-secici .alan__ipucu {
@@ -3237,7 +3242,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   height: 44px;
   margin: 0;
   accent-color: var(--renk-vurgu);
-  cursor: pointer;
+  cursor: var(--imlec-tikla);
 }
 
 .hesap__sonuc {
@@ -3537,6 +3542,37 @@ code {
 /* ---------- 12. Medya sorguları ----------
    Mobil öncelikli: temel kurallar telefon içindir.
    40em (640px) ve üstü: tablet. 64em (1024px) ve üstü: masaüstü. */
+
+/* Pati imleci: yalnızca fareyle kullanılan cihazlarda. Lavanta pati normal imleç,
+   pembe pati tıklanabilir öğeler; yazı alanlarında sıradan yazı imleci kalır. */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --imlec: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='-2 -2 28 28'%3E%3Cg fill='%236a4fc9' stroke='%23ffffff' stroke-width='1.6' transform='rotate(-15 12 12)'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.4'/%3E%3Cellipse cx='5.2' cy='10.4' rx='2.1' ry='2.5'/%3E%3Cellipse cx='9.4' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='14.6' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='18.8' cy='10.4' rx='2.1' ry='2.5'/%3E%3C/g%3E%3C/svg%3E") 12 4, auto;
+    --imlec-tikla: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='-2 -2 28 28'%3E%3Cg fill='%23d2558f' stroke='%23ffffff' stroke-width='1.6' transform='rotate(-15 12 12)'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.4'/%3E%3Cellipse cx='5.2' cy='10.4' rx='2.1' ry='2.5'/%3E%3Cellipse cx='9.4' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='14.6' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='18.8' cy='10.4' rx='2.1' ry='2.5'/%3E%3C/g%3E%3C/svg%3E") 12 4, pointer;
+  }
+
+  body {
+    cursor: var(--imlec);
+  }
+
+  a,
+  button,
+  summary,
+  select,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  input[type="color"],
+  input[type="file"] {
+    cursor: var(--imlec-tikla);
+  }
+
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+  textarea {
+    cursor: text;
+  }
+}
 
 @media (min-width: 40em) {
   /* Tablette menü yatay, menü düğmesi gizli */
