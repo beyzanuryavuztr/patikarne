@@ -1934,13 +1934,16 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   gap: var(--bosluk-3);
   padding: var(--bosluk-4);
   border: 1px solid var(--renk-cizgi);
-  border-radius: var(--kose);
-  background-color: var(--renk-yuzey);
+  border-radius: var(--kose-buyuk);
+  /* Üstte yumuşak lavanta şerit; fotoğraf şeridin kenarına oturur */
+  background: linear-gradient(var(--renk-pastel-acik) 0 4.5rem, var(--renk-yuzey) 4.5rem);
 }
 
 .hayvan-paneli__gorsel {
   width: 6rem;
   height: 6rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px var(--renk-yuzey);
 }
 
 .hayvan-paneli__foto,
@@ -1958,11 +1961,11 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 .hayvan-paneli__monogram {
   display: grid;
   place-items: center;
-  background-color: var(--renk-pastel-acik);
-  color: var(--renk-baslik);
+  background-color: var(--renk-pembe-acik);
+  color: var(--renk-vurgu);
   font-family: var(--yazi-baslik);
   font-size: 2.5rem;
-  font-weight: 400;
+  font-weight: 900;
 }
 
 .hayvan-paneli__ad {
@@ -2940,8 +2943,8 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 }
 
 .klinigim {
-  border-color: var(--renk-vurgu);
-  box-shadow: inset 4px 0 0 var(--renk-vurgu);
+  border-color: transparent;
+  background-color: var(--renk-vurgu-acik);
 }
 
 .klinigim__icerik {
