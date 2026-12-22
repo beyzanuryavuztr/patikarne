@@ -3335,6 +3335,11 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   padding-block: var(--bosluk-5) var(--bosluk-6);
 }
 
+/* Geniş tablo bölümü taşırmasın: ızgara öğeleri içeriklerinden dar olabilir */
+.metin-sayfasi > * {
+  min-width: 0;
+}
+
 .metin-sayfasi h2 {
   margin-bottom: var(--bosluk-3);
 }
