@@ -185,7 +185,7 @@ function iyelikli(ad) {
   const unluler = ad.toLocaleLowerCase("tr").match(/[aeıioöuü]/g);
   const sonUnlu = unluler ? unluler[unluler.length - 1] : "e";
   const ek = { a: "ın", ı: "ın", e: "in", i: "in", o: "un", u: "un", ö: "ün", ü: "ün" }[sonUnlu];
-  const unluyleBitiyorMu = /[aeıioöuü]$/i.test(ad);
+  const unluyleBitiyorMu = /[aeıioöuü]$/.test(ad.toLocaleLowerCase("tr"));
   return ad + "'" + (unluyleBitiyorMu ? "n" : "") + ek;
 }
 
@@ -1686,7 +1686,12 @@ function tumVerileriSil() {
   kayitlar = [];
   depoYaz("rol", "sahip");
   klinikRenginiUygula(null);
-  paylasFormu.reset();
+  // Açık formlarda kalan ad, telefon ve notlar da temizlenir; sonuç kutuları gizlenir
+  [paylasFormu, kayipFormu, bakiciFormu].forEach(function (form) {
+    form.reset();
+  });
+  document.getElementById("paylas-sonuc").hidden = true;
+  document.getElementById("bakici-sonuc").hidden = true;
   sekmeyiAc("ozet");
   ekraniGuncelle();
   bildirimGoster("Bu cihazdaki bütün Patikarne verileri silindi.");

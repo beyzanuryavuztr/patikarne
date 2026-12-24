@@ -12,7 +12,7 @@ const ROL_BILGILERI = {
 
 // Kayıtlı rolün bilgisi; bilinmeyen bir değer (elle bozulmuş kayıt) için null
 function rolBilgisi(rol) {
-  return Object.hasOwn(ROL_BILGILERI, rol) ? ROL_BILGILERI[rol] : null;
+  return Object.prototype.hasOwnProperty.call(ROL_BILGILERI, rol) ? ROL_BILGILERI[rol] : null;
 }
 
 function rolSecimDugmeleriniKur() {
