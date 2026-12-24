@@ -4162,17 +4162,20 @@ code {
   animation: sek 400ms ease-in-out infinite alternate;
 }
 
+/* Renkler temaya göre değişmez: köpek krem Kangal yavrusu, kedi turuncu tekir */
 .gezen--kopek {
-  --kurk: #f2b06a;
-  --kulak: #b8703a;
+  --kurk: #f6dfb8;
+  --kulak: #6e5242;
+  --maske: #8a6a55;
   animation: yuru-saga 26s linear infinite;
 }
 
 .gezen--kedi {
-  --kurk: #9fb0cf;
-  --kulak: #9fb0cf;
-  width: 110px;
-  height: 66px;
+  --kurk: #ffad5e;
+  --kulak: #e0772a;
+  --maske: #fff8ee;
+  width: 116px;
+  height: 70px;
   animation: yuru-sola 34s linear 6s infinite;
 }
 
@@ -4190,6 +4193,18 @@ code {
   fill: var(--kulak);
 }
 
+.gezen .maske { fill: var(--maske); }
+.gezen .yanak { fill: #ff8fae; stroke: none; opacity: 0.75; }
+.gezen .parlak { fill: #ffffff; stroke: none; }
+.gezen .cizgi { fill: none; stroke-width: 2; }
+.gezen .dil { fill: #ff6f8e; stroke-width: 1.6; }
+.gezen .tasma { fill: none; stroke: #ff6b5b; stroke-width: 4.5; }
+.gezen .kunye { fill: #ffd23f; stroke-width: 1.6; }
+.gezen .ic-kulak { fill: #ffb3c7; stroke: none; }
+.gezen .desen { fill: none; stroke: var(--kulak); stroke-width: 2.4; }
+.gezen .biyik { fill: none; stroke-width: 1.3; }
+.gezen--kopek .burun { fill: #1f1a2e; }
+
 .gezen .goz,
 .gezen .burun {
   fill: var(--sabit-koyu);
@@ -4200,17 +4215,23 @@ code {
   fill: var(--renk-pembe);
 }
 
-.gezen .kuyruk {
+/* Kuyruk iki kat: alttaki kalın koyu çizgi kenar, üstteki kürk rengi */
+.gezen .kuyruk__cizgi,
+.gezen .kuyruk__ic {
   fill: none;
-  stroke-width: 5;
-  stroke: var(--kurk);
-  paint-order: stroke;
-  transform-origin: 16px 30px;
+  stroke-linecap: round;
+}
+
+.gezen .kuyruk__cizgi { stroke-width: 9; }
+.gezen .kuyruk__ic { stroke: var(--kurk); stroke-width: 4.5; }
+
+.gezen .kuyruk {
+  transform-origin: 24px 36px;
   animation: kuyruk-salla 300ms ease-in-out infinite alternate;
 }
 
 .gezen .kuyruk--kedi {
-  transform-origin: 20px 36px;
+  transform-origin: 25px 40px;
   animation-duration: 900ms;
 }
 
@@ -4299,9 +4320,15 @@ code {
   animation-name: nefes-ters;
 }
 
+/* Uyurken bacaklar gövdenin altına toplanır, göz parıltısı kaybolur */
 .tema-koyu .gezen .bacak {
   animation: none;
-  transform: rotate(80deg);
+  transform: scaleY(0.35);
+}
+
+.tema-koyu .gezen .parlak,
+.tema-koyu .gezen .dil {
+  display: none;
 }
 
 .tema-koyu .gezen .kuyruk {
@@ -4364,8 +4391,8 @@ code {
   position: absolute;
   top: 20px;
   left: 0;
-  width: 76px;
-  height: 48px;
+  width: 86px;
+  height: 60px;
   pointer-events: auto;
   cursor: var(--imlec-tikla);
   animation: marti-uc 40s linear 4s infinite backwards;
@@ -4381,19 +4408,24 @@ code {
   stroke-linejoin: round;
 }
 
-.marti__govde,
-.marti__kanat { fill: #ffffff; }
-.marti__gaga { fill: var(--renk-karne); }
+.marti__govde { fill: #ffffff; }
+.marti__kanat { fill: #e3e7ee; }
+.marti__kuyruk { fill: #c9cfd9; }
+.marti__gaga { fill: #ffc531; }
 .marti__goz { fill: var(--sabit-koyu); stroke: none; }
+.marti__parlak { fill: #ffffff; stroke: none; }
+.marti__yanak { fill: #ff8fae; stroke: none; opacity: 0.8; }
+.marti__ayak { fill: none; stroke: #ff9f45; stroke-width: 2.4; stroke-linecap: round; }
 
+/* Kanatlar omuzdan (sağ alt köşe) döner */
 .marti__kanat {
   transform-box: fill-box;
-  transform-origin: 0% 100%;
+  transform-origin: 100% 100%;
   animation: kanat-cirp 0.32s ease-in-out infinite alternate;
 }
 
 .marti__kanat--arka {
-  fill: #d9d4cc;
+  fill: #c9cfd9;
   transform-origin: 100% 100%;
 }
 
