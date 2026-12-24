@@ -82,7 +82,6 @@
   --renk-seftali: #ff9f7a;           /* şeftali: tartım şeridi ve süs */
   --renk-seftali-acik: #ffe6da;
   --renk-vurgu: var(--klinik-vurgu, #c4302a);          /* koyu mercan, zeminde 5,1:1 */
-  --renk-vurgu-metin: var(--klinik-vurgu-metin, #ffffff);
   --renk-vurgu-acik: #ffe3dc;
   --renk-karne: #ffd23f;             /* limon sarısı: aşı etiketi rengi */
   --renk-pembe: #ff8fb8;             /* pati ve kalp süsleri */
@@ -101,7 +100,6 @@
   /* Birincil düğme ve logo: klinik rengi varsa o, yoksa mercan (koyu temada hep mercan) */
   --renk-birincil: var(--klinik-vurgu, var(--renk-mercan));
   --renk-birincil-metin: var(--klinik-vurgu-metin, var(--sabit-koyu));
-  --renk-marka: #1f1a2e;             /* tanıtım sahnesi */
   --renk-alt-bant: #1f1a2e;          /* alt bant her iki temada da koyu */
   --renk-alt-bant-metin: #fbf1e2;
   --renk-alt-bant-ikincil: #c9bda9;
@@ -182,7 +180,6 @@
   --renk-seftali: #c9714f;
   --renk-seftali-acik: #3a261d;
   --renk-vurgu: #ff8a7a;
-  --renk-vurgu-metin: #1f1a2e;
   --renk-vurgu-acik: #3d2220;
   --renk-karne: #ffd23f;
   --renk-pembe: #ff8fb8;
@@ -198,7 +195,6 @@
   --renk-odak: #ff8a7a;
   --renk-birincil: var(--renk-mercan);
   --renk-birincil-metin: var(--sabit-koyu);
-  --renk-marka: #110e18;
   --renk-alt-bant: #0f0c15;
   --golge: 4px 4px 0 #8a7660;
   --renk-cerceve: #8a7660;          /* koyu zeminde siyah kenar kaybolur; sıcak kum rengi kenar görünür (4,2:1) */
@@ -4387,7 +4383,6 @@ code {
 
 .marti__govde,
 .marti__kanat { fill: #ffffff; }
-.marti__kanat--arka { fill: #d9d4cc; }
 .marti__gaga { fill: var(--renk-karne); }
 .marti__goz { fill: var(--sabit-koyu); stroke: none; }
 
@@ -4398,6 +4393,7 @@ code {
 }
 
 .marti__kanat--arka {
+  fill: #d9d4cc;
   transform-origin: 100% 100%;
 }
 

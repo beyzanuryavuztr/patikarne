@@ -23,7 +23,7 @@ Patikarne, evcil hayvan sahipleri ile veteriner kliniklerini buluşturan bir dij
 
 Sitenin bir sunucusu ve veritabanı yoktur. GitHub Pages yalnızca dosyaları tarayıcıya gönderir; bütün işlem kullanıcının tarayıcısında JavaScript ile yapılır. Kullanıcının verileri (hayvanlar, aşı kayıtları, klinik ayarları, tema tercihi) tarayıcının `localStorage` adlı küçük kalıcı hafızasında, başına `patikarne:` eklenmiş anahtarlarla ve JSON metni olarak saklanır. Bu yüzden sayfa yenilense ya da tarayıcı kapatılıp açılsa da veriler durur; ama başka bir cihazda görünmez.
 
-İki panel vardır. **Sahip paneli**nde kullanıcı hayvan ekler; aşı, parazit, ilaç, muayene ve tartım kayıtları girer; yaklaşan tarihleri görür; mama paketinin ne zaman biteceğini ve kilo grafiğini izler; köpeği varsa hava durumuna göre yürüyüş önerisi alır. **Klinik paneli**nde veteriner aşısı yaklaşan hastaları, hasta listesini ve randevuları görür, klinik adını ve kurumsal rengini ayarlar.
+İki panel vardır. **Sahip paneli**nde (menüde adı "Karnem") kullanıcı hayvan ekler; aşı, parazit, ilaç, muayene ve tartım kayıtları girer; yaklaşan tarihleri görür; mama paketinin ne zaman biteceğini ve kilo grafiğini izler; köpeği varsa hava durumuna göre yürüyüş önerisi alır. Panel beş sekmeden oluşur: **Özet · Kayıtlar · Ekle · Paylaş · Araçlar**. **Klinik paneli**nde veteriner aşısı yaklaşan hastaları, hasta listesini ve randevuları görür, klinik adını ve kurumsal rengini ayarlar. Rol seçildikten sonra menüdeki panel bağlantısının adı da role göre "Karnem" ya da "Klinik paneli" olur.
 
 İki panel birbirine sunucu olmadan **paylaşım bağlantısı** ile bağlanır. Sahip "Paylaş" dediğinde karnesi JSON'a çevrilir, tarayıcının kendi `CompressionStream` özelliğiyle sıkıştırılır, base64url denen bağlantıya uygun bir metne çevrilir ve `karne.html#veri=z.<kod>` biçiminde bir adresin içine yazılır. Bu bağlantı WhatsApp ile kliniğe gönderilir. Klinik bağlantıyı açınca `karne.html` adresin `#` sonrasındaki kısmını okur, çözer, güvenlik için temizler ve "Hasta listeme ekle" düğmesi sunar. Klinik muayenede yaptığı işlemi de aynı yoldan sahibe geri gönderir; sahip "Karneme ekle" der. Adresin `#` işaretinden sonraki kısmı tarayıcı tarafından sunucuya hiç gönderilmez, bu yüzden veri GitHub Pages sunucusuna ulaşmaz.
 
@@ -49,11 +49,11 @@ Dış servisler şu yerlerde kullanılır. Rehber sayfasında bir ırkın açık
 
 **DOM.** Tarayıcının HTML'den oluşturduğu, JavaScript ile okunup değiştirilebilen ağaç yapısıdır. `document.getElementById("besin-listesi")` DOM'dan bir elemanı bulur.
 
-**Olay (event) ve addEventListener.** Olay, tıklama, yazma, form gönderme gibi kullanıcı hareketleridir. `oge.addEventListener("click", fonksiyon)` "bu elemana tıklanınca şu fonksiyonu çalıştır" demektir. Projede 13 farklı olay kullanılır: `click`, `input`, `change`, `submit`, `keydown`, `focusout`, `focus`, `reset`, `resize`, `hashchange`, `close` (pencere kapanınca), `error` (QR görseli yüklenemezse), `beforeinstallprompt` (uygulama kurulabilir olunca).
+**Olay (event) ve addEventListener.** Olay, tıklama, yazma, form gönderme gibi kullanıcı hareketleridir. `oge.addEventListener("click", fonksiyon)` "bu elemana tıklanınca şu fonksiyonu çalıştır" demektir. Projede 14 farklı tarayıcı olayı kullanılır: `click`, `input`, `change`, `submit`, `keydown`, `focusout`, `focus`, `reset`, `resize`, `hashchange`, `close` (pencere kapanınca), `error` (QR görseli yüklenemezse), `beforeinstallprompt` (uygulama kurulabilir olunca), `transitionend` (belirme geçişi bitince). Bunlara ek olarak `ortak.js`'in kendi ürettiği bir özel olay vardır: `kurulum-hazir` (`document.dispatchEvent(new Event("kurulum-hazir"))`).
 
 **Olay temsilciliği (event delegation).** Her düğmeye ayrı dinleyici eklemek yerine, düğmelerin ortak kapsayıcısına tek dinleyici eklenir. Tıklama olayı içten dışa doğru "kabarcıklanır" (bubbling); kapsayıcı olayı yakalar, `olay.target.closest(".kayit__sil")` ile hangi düğmeye basıldığını bulur. Liste sürekli yeniden çizildiği için bu yöntem şarttır: yeni çizilen düğmelere tek tek dinleyici eklemeye gerek kalmaz. Örnek: sahip panelindeki `kayit-listesi` kapsayıcısı.
 
-**createElement / textContent / replaceChildren.** `document.createElement("article")` boş bir eleman üretir. `oge.textContent = metin` metni **düz yazı** olarak koyar; içinde `<script>` yazsa bile HTML olarak yorumlanmaz. `kapsayici.replaceChildren(a, b, c)` kapsayıcının eski içeriğini silip yerine verilen elemanları koyar. Projede bu üçlü `ogeOlustur` yardımcısında birleşir.
+**createElement / textContent / replaceChildren.** `document.createElement("article")` boş bir eleman üretir. `oge.textContent = metin` metni **düz yazı** olarak koyar; içinde `<script>` yazsa bile HTML olarak yorumlanmaz. Projede metni HTML olarak yorumlayan hiçbir yöntem kullanılmaz. `kapsayici.replaceChildren(a, b, c)` kapsayıcının eski içeriğini silip yerine verilen elemanları koyar. Projede bu üçlü `ogeOlustur` yardımcısında birleşir.
 
 **classList.** Bir elemanın class listesini yönetir. `classList.add("tema-koyu")`, `classList.remove(...)`, `classList.toggle("secili", seciliMi)`, `classList.contains("acik")`. Görünüm değişikliklerinin çoğu bu yolla yapılır; stilin kendisi CSS'te kalır.
 
@@ -61,7 +61,7 @@ Dış servisler şu yerlerde kullanılır. Rehber sayfasında bir ırkın açık
 
 **localStorage ve JSON.stringify/parse.** `localStorage` yalnızca metin saklar. Dizi ya da nesne saklamak için `JSON.stringify(deger)` ile metne çevrilir, okurken `JSON.parse(metin)` ile geri nesneye dönüştürülür. Projede bu işi `depoYaz` ve `depoOku` yapar.
 
-**fetch.** Bir adresten veri isteyen tarayıcı fonksiyonudur. `fetch("data/besinler.json")` bir yanıt döndürür; `yanit.json()` yanıtın gövdesini JavaScript nesnesine çevirir.
+**fetch.** Bir adresten veri isteyen tarayıcı fonksiyonudur. `fetch("data/besinler.json")` bir yanıt döndürür; `yanit.json()` yanıtın gövdesini JavaScript nesnesine çevirir. Projede her istek `fetch(adres, zamanAsimi())` biçiminde yazılır: yanıt 8 saniyede gelmezse istek iptal edilir (bkz. `ortak.js` → `zamanAsimi`).
 
 **Promise.** "Sonucu ileride gelecek bir iş"i temsil eden nesnedir. `fetch` hemen bir Promise döndürür; veri geldiğinde Promise "yerine getirilir", hata olursa "reddedilir".
 
@@ -73,7 +73,7 @@ Dış servisler şu yerlerde kullanılır. Rehber sayfasında bir ırkın açık
 
 **defer.** `<script src="..." defer>` betiğin HTML okunurken paralel indirilmesini, ama HTML tamamen okunduktan sonra ve sayfadaki sırasıyla çalıştırılmasını sağlar. Böylece JavaScript çalıştığında bütün elemanlar DOM'da hazırdır ve `ortak.js` her zaman sayfaya özel dosyadan önce çalışır.
 
-**`<dialog>` ve showModal.** `<dialog>` tarayıcının yerleşik açılır pencere elemanıdır. `pencere.showModal()` pencereyi açar, arkasını karartır (`::backdrop`), odağı içine alır ve Escape tuşuyla kapanmasını sağlar. `pencere.close()` kapatır. Örnek: rehberdeki `irk-penceresi`.
+**`<dialog>` ve showModal.** `<dialog>` tarayıcının yerleşik açılır pencere elemanıdır. `pencere.showModal()` pencereyi açar, arkasını karartır (`::backdrop`), odağı içine alır ve Escape tuşuyla kapanmasını sağlar. `pencere.close()` kapatır. Örnek: rehberdeki `irk-penceresi`. Projedeki bütün pencereler `class="pencere"` taşır ve `ortak.js` → `pencereleriKur` hepsine aynı kapatma davranışını verir.
 
 **SVG ve createElementNS.** SVG, çizgilerden ve şekillerden oluşan vektörel görsel biçimidir; HTML içine yazılabilir. SVG elemanları HTML'den farklı bir "ad alanına" (namespace) aittir, bu yüzden `createElement` ile değil `document.createElementNS("http://www.w3.org/2000/svg", "line")` ile üretilir. Aksi hâlde eleman oluşur ama ekranda çizilmez. Örnek: kilo grafiği.
 
