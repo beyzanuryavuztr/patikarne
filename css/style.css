@@ -4413,7 +4413,6 @@ code {
 }
 
 .marti__govde { fill: #ffffff; }
-.marti__kanat { fill: #e3e7ee; }
 .marti__kuyruk { fill: #c9cfd9; }
 .marti__gaga { fill: #ffc531; }
 .marti__goz { fill: var(--sabit-koyu); stroke: none; }
@@ -4423,15 +4422,13 @@ code {
 
 /* Kanatlar omuzdan (sağ alt köşe) döner */
 .marti__kanat {
+  fill: #e3e7ee;
   transform-box: fill-box;
   transform-origin: 100% 100%;
   animation: kanat-cirp 0.32s ease-in-out infinite alternate;
 }
 
-.marti__kanat--arka {
-  fill: #c9cfd9;
-  transform-origin: 100% 100%;
-}
+.marti__kanat--arka { fill: #c9cfd9; }
 
 /* Tıklanınca kafasının üstünde "Ak ak!" baloncuğu */
 .marti::after {
