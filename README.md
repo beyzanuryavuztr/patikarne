@@ -15,7 +15,16 @@ Kâğıt aşı karnesi kaybolur, sonraki doz tarihi unutulur. Patikarne'de hayva
 
 Site **saf HTML, CSS ve JavaScript** ile yazılmıştır; hiçbir çerçeve veya kütüphane kullanılmamıştır. Sunucu ve veritabanı yoktur: veriler tarayıcının `localStorage` hafızasında tutulur, iki panel arasındaki veri ise bağlantının `#` kısmında sıkıştırılmış olarak taşınır (bu kısım sunucuya hiç gönderilmez).
 
-**Tasarım ilkesi:** Çok işlev, sakin ekran. Ana iş (karne, yaklaşan tarihler, paylaşım) her zaman önde durur. Yürüyüş havası, mama takibi, bakıcı notu, kayıp ilanı ve yedekleme gibi yardımcılar "Araçlar" sekmesinde, dokununca açılan kartlarda toplanır. Siteyi tatlı ve canlı kılan küçük sürprizler var: hareketli ikonlar, sayfaların altında yürüyen (koyu temada kıvrılıp uyuyan) kedi ile köpek, ara sıra uçup tıklanınca "Ak ak!" diyen martı, kayıt eklenince saçılan pati-kalp-kemikler kayıp ilanı biçimindeki 404 sayfası ve her girişte değişen ana sayfa fotoğrafı (yanındaki örnek karne de fotoğraftaki hayvana göre değişir). Hepsi yalnızca süstür; ekran okuyucudan gizlenir ve işletim sisteminde "hareketi azalt" açıksa hiç çalışmaz.
+**Tasarım ilkesi:** Çok işlev, sakin ekran. Ana iş (karne, yaklaşan tarihler, paylaşım) her zaman önde durur. Yürüyüş havası, mama takibi, bakıcı notu, kayıp ilanı ve yedekleme gibi yardımcılar "Araçlar" sekmesinde, açılır kartlarda toplanır.
+
+Siteyi canlı tutan küçük ayrıntılar:
+- Sayfaların altında yürüyen kedi ve köpek (koyu temada kıvrılıp uyurlar)
+- Ara sıra uçan, tıklanınca "Ak ak!" diyen martı
+- Kayıt eklenince saçılan patiler, kalpler ve kemikler
+- Kayıp ilanı biçiminde 404 sayfası
+- Her girişte değişen ana sayfa fotoğrafı (yanındaki örnek karne de fotoğraftaki hayvana göre değişir)
+
+Bunlar yalnızca süstür: ekran okuyucudan gizlenir, işletim sisteminde "hareketi azalt" açıksa hiç çalışmaz.
 
 ## Sayfalar
 
@@ -42,13 +51,13 @@ Bağlantılar ilgili dosyanın ilgili satırını açar. Her fonksiyonun ayrınt
 | meta viewport | Her sayfada; ör. [`index.html:5`](index.html#L5), [`sahip.html:5`](sahip.html#L5) |
 | Doğrulama nitelikli form | İletişim formu [`iletisim.html:105`](iletisim.html#L105): `required` + `minlength` [`iletisim.html:109`](iletisim.html#L109), `type="email"` [`iletisim.html:115`](iletisim.html#L115), `required` + `minlength="20"` [`iletisim.html:139`](iletisim.html#L139); diğer formlarda `min`/`max`/`step` [`sahip.html:213`](sahip.html#L213), `pattern` [`sahip.html:561`](sahip.html#L561) |
 | Görsellerde anlamlı alt metni | [`index.html:93`](index.html#L93), [`index.html:241`](index.html#L241); JS'de [`js/sahip.js:201`](js/sahip.js#L201), [`js/rehber.js:316`](js/rehber.js#L316) |
-| Tek harici CSS dosyası | [`index.html:25`](index.html#L25), [`iletisim.html:25`](iletisim.html#L25) — projede `<style>` etiketi ve `style=""` niteliği yok |
+| Tek harici CSS dosyası | [`index.html:25`](index.html#L25), [`iletisim.html:25`](iletisim.html#L25). Projede `<style>` etiketi ve `style=""` niteliği yok |
 | Flexbox | `display: flex` [`css/style.css:420`](css/style.css#L420) (üst bant), [`css/style.css:536`](css/style.css#L536) (menü listesi) |
-| CSS Grid | [`css/style.css:1178`](css/style.css#L1178) (kahraman), [`css/style.css:1244`](css/style.css#L1244) (rol kartları), sütunlar [`css/style.css:4740`](css/style.css#L4740), [`css/style.css:4970`](css/style.css#L4970) |
-| En az 2 kırılma noktalı medya sorgusu | tablet [`css/style.css:4675`](css/style.css#L4675), masaüstü [`css/style.css:4955`](css/style.css#L4955) |
+| CSS Grid | [`css/style.css:1178`](css/style.css#L1178) (kahraman), [`css/style.css:1244`](css/style.css#L1244) (rol kartları), sütunlar [`css/style.css:4737`](css/style.css#L4737), [`css/style.css:4967`](css/style.css#L4967) |
+| En az 2 kırılma noktalı medya sorgusu | tablet [`css/style.css:4672`](css/style.css#L4672), masaüstü [`css/style.css:4952`](css/style.css#L4952) |
 | Mobilde açılıp kapanan menü | düğme [`index.html:48`](index.html#L48), CSS [`css/style.css:512`](css/style.css#L512) ve [`css/style.css:527`](css/style.css#L527), JS [`js/ortak.js:372`](js/ortak.js#L372) |
 | CSS değişkenleri (:root) | [`css/style.css:72`](css/style.css#L72), koyu tema [`css/style.css:171`](css/style.css#L171), JS ile değişen klinik rengi [`js/ortak.js:608`](js/ortak.js#L608) |
-| Geçiş (transition) ve animasyon | transition [`css/style.css:294`](css/style.css#L294), [`css/style.css:617`](css/style.css#L617); bakan kedi animasyonu [`css/style.css:3961`](css/style.css#L3961), [`css/style.css:3966`](css/style.css#L3966); hareketi azalt tercihi [`css/style.css:5102`](css/style.css#L5102) |
+| Geçiş (transition) ve animasyon | transition [`css/style.css:294`](css/style.css#L294), [`css/style.css:617`](css/style.css#L617); bakan kedi animasyonu [`css/style.css:3961`](css/style.css#L3961), [`css/style.css:3966`](css/style.css#L3966); hareketi azalt tercihi [`css/style.css:5099`](css/style.css#L5099) |
 | :hover ve :focus | :hover [`css/style.css:297`](css/style.css#L297), [`css/style.css:1261`](css/style.css#L1261); :focus [`css/style.css:303`](css/style.css#L303), [`css/style.css:764`](css/style.css#L764) |
 | Harici .js, satır içi olay yok | ör. [`index.html:27`](index.html#L27), [`iletisim.html:27`](iletisim.html#L27); HTML'de `onclick` vb. hiç yok |
 | addEventListener ile en az 3 farklı olay | click [`js/ortak.js:386`](js/ortak.js#L386), keydown [`js/ortak.js:391`](js/ortak.js#L391), submit [`js/iletisim.js:92`](js/iletisim.js#L92), input [`js/rehber.js:171`](js/rehber.js#L171), change [`js/sahip.js:504`](js/sahip.js#L504), focusout [`js/ortak.js:570`](js/ortak.js#L570), reset [`js/sahip.js:507`](js/sahip.js#L507), resize [`js/sahip.js:914`](js/sahip.js#L914), hashchange [`js/karne.js:383`](js/karne.js#L383) |
@@ -62,8 +71,8 @@ Bağlantılar ilgili dosyanın ilgili satırını açar. Her fonksiyonun ayrınt
 | Hata mesajı ilgili alanın yanında | [`js/ortak.js:506`](js/ortak.js#L506) (`<alan id>-hata` paragrafına yazar), ör. [`iletisim.html:110`](iletisim.html#L110) |
 | Başarılı gönderimde geri bildirim | panel [`iletisim.html:162`](iletisim.html#L162), gösterilmesi [`js/iletisim.js:80`](js/iletisim.js#L80), bildirim [`js/ortak.js:272`](js/ortak.js#L272) |
 | Kullanıcı girdisi textContent ile (innerHTML yok) | [`js/ortak.js:97`](js/ortak.js#L97); ör. [`js/iletisim.js:73`](js/iletisim.js#L73). Projede `innerHTML` hiç kullanılmadı; gelen veri ayrıca temizlenir [`js/kopru.js:20`](js/kopru.js#L20) |
-| API anahtarı yok | Vikipedi [`js/rehber.js:261`](js/rehber.js#L261), Open-Meteo [`js/sahip.js:1139`](js/sahip.js#L1139) — ikisi de anahtarsız |
-| GitHub deposu ve anlamlı commit'ler | [github.com/beyzanuryavuztr/patikarne](https://github.com/beyzanuryavuztr/patikarne) — 90'dan fazla küçük commit, Türkçe ve konu odaklı mesajlar |
+| API anahtarı yok | Vikipedi [`js/rehber.js:261`](js/rehber.js#L261), Open-Meteo [`js/sahip.js:1139`](js/sahip.js#L1139); ikisi de anahtarsız |
+| GitHub deposu ve anlamlı commit'ler | [github.com/beyzanuryavuztr/patikarne](https://github.com/beyzanuryavuztr/patikarne): 100'den fazla küçük commit, Türkçe ve konu odaklı mesajlar |
 | Düzenli klasör yapısı | `css/`, `js/`, `img/`, ek olarak `data/`, `fonts/`, `docs/` |
 
 **Notlar:**
@@ -71,7 +80,7 @@ Bağlantılar ilgili dosyanın ilgili satırını açar. Her fonksiyonun ayrınt
 - HTML'de `style=""` niteliği yoktur. JavaScript yalnızca klinik rengi ve belirme gecikmesi için `style.setProperty` ile **CSS değişkeni** yazar; görünümün kendisi `css/style.css`'tedir.
 - `404.html` göreli yollar kullanır; böylece zip'ten açıldığında da düzgün görünür. GitHub Pages'te tek seviyeli yanlış adreslerde (ör. `/patikarne/yanlis-sayfa`) tam görünür; iç içe klasörlü yanlış adreslerde stil yüklenmeyebilir. Bunu çözmek satır içi JavaScript gerektirdiği için bilerek böyle bırakıldı.
 
-**Ek olarak (artı puan):** uygulama olarak kurulum ve çevrimdışı çalışma (PWA: [`manifest.webmanifest`](manifest.webmanifest), [`sw.js`](sw.js)), koyu tema, yazdırma CSS'i, erişilebilirlik (etiketler, `aria-*`, klavye ile kullanım, WCAG AA kontrast), `<dialog>` pencereler, kütüphanesiz SVG grafik, tarayıcının kendi `CompressionStream` özelliğiyle sıkıştırılmış paylaşım bağlantısı, Web Share API, yedekleme/geri yükleme, kendi sunucumuzdan yazı tipleri, şekil listelerinden çizilen hareketli ikonlar ve gezen kedi-köpek ve uçan martı (`createElementNS`), JavaScript gerektirmeyen tek-açık `<details name>` kartları.
+**Ek özellikler:** uygulama olarak kurulum ve çevrimdışı çalışma (PWA: [`manifest.webmanifest`](manifest.webmanifest), [`sw.js`](sw.js)), koyu tema, yazdırma CSS'i, erişilebilirlik (etiketler, `aria-*`, klavye ile kullanım, WCAG AA kontrast), `<dialog>` pencereler, kütüphanesiz SVG grafik, tarayıcının kendi `CompressionStream` özelliğiyle sıkıştırılmış paylaşım bağlantısı, Web Share API, yedekleme/geri yükleme, kendi sunucumuzdan yazı tipleri, şekil listelerinden çizilen hareketli ikonlar ve gezen kedi-köpek ve uçan martı (`createElementNS`), JavaScript gerektirmeyen tek-açık `<details name>` kartları.
 
 ## Kullanılan API'ler ve dış kaynaklar
 
@@ -82,11 +91,11 @@ Bağlantılar ilgili dosyanın ilgili satırını açar. Her fonksiyonun ayrınt
 | [api.qrserver.com](https://goqr.me/api/) | Tezgâh afişi ve kayıp ilanındaki QR kodları; yalnızca herkese açık bilgi (davet bağlantısı, ilandaki telefon) | Gerekmez |
 | Google Takvim şablon bağlantısı | Yaklaşan tarihi takvime ekleme (yalnızca bağlantı) | Gerekmez |
 | WhatsApp `wa.me` bağlantısı | Hatırlatma ve paylaşım mesajı (yalnızca bağlantı) | Gerekmez |
-| `data/besinler.json` | 25 tehlikeli besin; kaynaklar dosyada (ASPCA, Pet Poison Helpline, MSD Veterinary Manual, VCA, AKC) | — |
-| `data/irklar.json`, `data/demo-hastalar.json` | Irk listesi ve örnek klinik verisi (tarihler bugüne göre hesaplanır) | — |
-| Yazı tipleri | Nunito ve Onest, SIL Open Font License 1.1 (`fonts/`) | — |
-| İkonlar | Lucide (ISC lisansı), SVG olarak | — |
-| Fotoğraflar | Türkiye'de çekilmiş gerçek fotoğraflar, Unsplash Lisansı: Balat'ta kedi (Kirill Veprikov), Niğde'de kedisine sarılan genç (Tolga Ahmetler), kediyi muayene eden veteriner (Sueda Güzeldere), Ankara'da Kangal (Cengiz Özarpat), Çanakkale'de uyuyan köpek (Taha Berk Tekin), Bergama'da köpek ve kediler (Doğa Erdem); her girişte değişen ana sayfa fotoğrafları: İstanbul'da üç renkli kedi (Kirill Veprikov), İstanbul'da tekir (Lothar Boris Piltz), Rumelifeneri'nde köpek (İlayda İşeri), ODTÜ ormanında köpek (June O); bağlantılar [`img/fotograflar/kaynaklar.md`](img/fotograflar/kaynaklar.md) | — |
+| `data/besinler.json` | 25 tehlikeli besin; kaynaklar dosyada (ASPCA, Pet Poison Helpline, MSD Veterinary Manual, VCA, AKC) | Yerel dosya |
+| `data/irklar.json`, `data/demo-hastalar.json` | Irk listesi ve örnek klinik verisi (tarihler bugüne göre hesaplanır) | Yerel dosya |
+| Yazı tipleri | Nunito ve Onest, SIL Open Font License 1.1 (`fonts/`) | Yerel dosya |
+| İkonlar | Lucide (ISC lisansı), SVG olarak | Yerel dosya |
+| Fotoğraflar | Türkiye'de çekilmiş ya da Türk fotoğrafçılara ait gerçek fotoğraflar, Unsplash Lisansı: Balat'ta kedi (Kirill Veprikov), Niğde'de kedisine sarılan genç (Tolga Ahmetler), kediyi muayene eden veteriner (Sueda Güzeldere), Ankara'da Kangal (Cengiz Özarpat), Çanakkale'de uyuyan köpek (Taha Berk Tekin), Bergama'da köpek ve kediler (Doğa Erdem); her girişte değişen ana sayfa fotoğrafları: İstanbul'da üç renkli kedi (Kirill Veprikov), İstanbul'da tekir (Lothar Boris Piltz), Rumelifeneri'nde köpek (İlayda İşeri), ODTÜ ormanında köpek (June O); bağlantılar [`img/fotograflar/kaynaklar.md`](img/fotograflar/kaynaklar.md) | Yerel dosya |
 
 ## Ekran görüntüleri
 
@@ -135,7 +144,16 @@ patikarne/
 
 ## Test
 
-Her geliştirme adımından sonra site gerçek bir tarayıcıda (Chrome) otomatik senaryolarla denendi: 9 sayfa, telefon/tablet/masaüstü genişlikleri, açık ve koyu tema; formların boş ve hatalı gönderimi; arama ve filtreler; veri alınamadığında hata kutusu; yükleniyor durumu; sahipten veterinere ve veterinerden sahibe paylaşım bağlantısının uçtan uca akışı; bozuk bağlantı; zararlı metin denemesi (`<img onerror>` düz yazı olarak görünür); yedek indirme ve geri yükleme; yatay taşma kontrolü; internet kesikken açılış (service worker); klinik daveti, afişler, bakıcı notu ve .ics dosyası (CRLF, 75 bayt satır katlama). Son sürüm W3C'nin resmî denetleyicisiyle (Nu HTML Checker 26.12.22) tarandı: dokuz HTML sayfası ve `css/style.css` **0 hata, 0 uyarı** (yalnızca bazı tarayıcıların `inputmode` gibi özellikleri desteklemeyebileceğine dair bilgi notları). Site ayrıca iPhone'un tarayıcı motoru WebKit'te de (iPhone 13 ekranı) denendi. Kendi yazdığımız erişilebilirlik denetimi (etiket, alt metni, erişilebilir ad, başlık sırası, tekrarlı id ve görünen her metnin gerçek kontrast oranı) açık ve koyu temada, telefon ve masaüstünde sıfır sorunla sonuçlandı. Site zip'ten (`file://`) açıldığında da çalıştığı, veri dosyası gereken bölümlerin nedenini açıklayan bir mesaj gösterdiği doğrulandı.
+Her geliştirme adımından sonra site Chrome'da otomatik senaryolarla denendi:
+
+- 9 sayfa; telefon, tablet ve masaüstü genişliği; açık ve koyu tema. Konsol hatası, kırık bağlantı ve yatay taşma kontrolü.
+- Formların boş ve hatalı gönderimi, arama ve filtreler, yükleniyor ve hata durumları.
+- Sahipten veterinere, veterinerden sahibe paylaşım bağlantısının uçtan uca akışı; bozuk bağlantı; zararlı metin denemesi (`<img onerror>` düz yazı olarak görünür).
+- Yedek indirme ve geri yükleme, bozuk `localStorage` verisi, internet kesikken açılış (service worker), takvim (.ics) dosyası.
+- Erişilebilirlik: etiket, alt metni, başlık sırası, tekrarlı id ve görünen her metnin kontrast oranı (açık ve koyu temada sıfır sorun).
+- W3C'nin resmî denetleyicisi (Nu HTML Checker 26.12.22): 9 HTML sayfası ve `css/style.css` için **0 hata, 0 uyarı**.
+- iPhone'un tarayıcı motoru WebKit'te (iPhone 13 ekranı) ana akışlar.
+- Zip'ten (`file://`) açılış: sayfalar düzgün görünür, veri dosyası gereken bölümler nedenini açıklayan bir mesaj gösterir.
 
 ## Yapay zekâ kullanım beyanı
 
