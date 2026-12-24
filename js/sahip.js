@@ -1300,11 +1300,11 @@ paylasFormu.addEventListener("submit", async function (olay) {
   const baglanti = await paylasimLinkiOlustur(karneYukuOlustur(hayvan, paylasilacaklar, sahipAdi, sahipTelefonu));
   paylasBaglantisi.value = baglanti;
 
-  // Uzunluk bilgisi: çok uzun bağlantıları bazı uygulamalar kesebilir
-  const uzunlukMetni = baglanti.length.toLocaleString("tr-TR") + " karakter, " + paylasilacaklar.length + " kayıt. ";
+  // Çok uzun bağlantıları bazı uygulamalar kesebilir; o zaman kısaltma önerilir
+  const kayitMetni = hayvan.ad + " için " + paylasilacaklar.length + " kayıt bağlantıya eklendi.";
   document.getElementById("paylas-uzunluk").textContent = baglanti.length > BAGLANTI_SINIRI
-    ? uzunlukMetni + "Bağlantı uzun; bazı uygulamalar kesebilir. \"Yalnızca son 12 ay\" seçeneğini deneyin veya yedek dosyasını gönderin."
-    : uzunlukMetni + "Mesajlaşma uygulamaları için uygun uzunlukta.";
+    ? kayitMetni + " Bağlantı uzun; bazı uygulamalar kesebilir. \"Yalnızca son 12 ay\" seçeneğini deneyin veya yedek dosyasını gönderin."
+    : kayitMetni;
 
   const mesaj = hayvan.ad + " için Patikarne sağlık karnesi: " + baglanti;
   const klinik = depoOku("benimKlinigim", null, "object");
@@ -1313,8 +1313,7 @@ paylasFormu.addEventListener("submit", async function (olay) {
   paylasWhatsapp.textContent = klinik && klinik.tel ? klinik.ad + " WhatsApp hattına gönder" : "WhatsApp ile gönder";
   document.getElementById("paylas-onizle").href = baglanti;
   paylasSonucu.hidden = false;
-  paylasBaglantisi.focus();
-  paylasBaglantisi.select();
+  document.getElementById("paylas-hazir").focus();
 });
 
 document.getElementById("paylas-dugmesi").addEventListener("click", async function () {
@@ -1323,8 +1322,8 @@ document.getElementById("paylas-dugmesi").addEventListener("click", async functi
   if (sonuc === "kopyalandi") {
     bildirimGoster("Bağlantı panoya kopyalandı.");
   } else if (sonuc === "basarisiz") {
+    document.getElementById("paylas-ayrinti").open = true;
     paylasBaglantisi.focus();
-    paylasBaglantisi.select();
     bildirimGoster("Bağlantıyı seçip kopyalayın.", "hata");
   }
 });
@@ -1462,7 +1461,7 @@ bakiciFormu.addEventListener("submit", async function (olay) {
   document.getElementById("bakici-whatsapp").href = whatsappLinki("", hayvan.ad + " için bakım notları: " + baglanti);
   document.getElementById("bakici-onizle").href = baglanti;
   document.getElementById("bakici-sonuc").hidden = false;
-  document.getElementById("bakici-baglanti").focus();
+  document.getElementById("bakici-hazir").focus();
 });
 
 document.getElementById("bakici-kopyala").addEventListener("click", async function () {
@@ -1471,7 +1470,8 @@ document.getElementById("bakici-kopyala").addEventListener("click", async functi
   if (sonuc === "kopyalandi") {
     bildirimGoster("Bakıcı bağlantısı kopyalandı.");
   } else {
-    girdi.select();
+    document.getElementById("bakici-ayrinti").open = true;
+    girdi.focus();
     bildirimGoster("Bağlantıyı seçip kopyalayın.", "hata");
   }
 });

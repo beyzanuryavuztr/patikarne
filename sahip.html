@@ -272,14 +272,18 @@
           </form>
 
           <div id="paylas-sonuc" class="paylas-sonuc" hidden>
-            <label class="alan__etiket" for="paylas-baglanti">Bağlantınız hazır</label>
-            <input class="alan__girdi" id="paylas-baglanti" type="text" readonly aria-describedby="paylas-uzunluk">
+            <p id="paylas-hazir" class="paylas-sonuc__baslik" tabindex="-1">Bağlantı hazır</p>
             <p class="alan__ipucu" id="paylas-uzunluk"></p>
             <div class="dugme-grubu">
-              <button id="paylas-dugmesi" class="dugme dugme--birincil" type="button">Paylaş veya kopyala</button>
-              <a id="paylas-whatsapp" class="dugme dugme--ikincil" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp ile gönder</a>
+              <a id="paylas-whatsapp" class="dugme dugme--birincil" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp ile gönder</a>
+              <button id="paylas-dugmesi" class="dugme dugme--ikincil" type="button">Paylaş veya kopyala</button>
               <a id="paylas-onizle" class="dugme dugme--sade" href="karne.html" target="_blank" rel="noopener">Önizle</a>
             </div>
+            <details id="paylas-ayrinti" class="baglanti-ayrinti">
+              <summary>Bağlantıyı göster</summary>
+              <label class="gorsel-gizli" for="paylas-baglanti">Paylaşım bağlantısı</label>
+              <input class="alan__girdi" id="paylas-baglanti" type="text" readonly>
+            </details>
           </div>
           <p class="not-kutusu kaynak-notu">Bağlantı karnedeki bilgileri içinde taşır; bağlantıyı alan herkes bu bilgileri görebilir. Fotoğraf bağlantıya eklenmez. Yalnızca güvendiğiniz kişilere gönderin.</p>
 
@@ -407,13 +411,17 @@
                   <button class="dugme dugme--birincil" type="submit">Bakıcı bağlantısı oluştur</button>
                 </form>
                 <div id="bakici-sonuc" class="paylas-sonuc" hidden>
-                  <label class="alan__etiket" for="bakici-baglanti">Bakıcı bağlantınız hazır</label>
-                  <input class="alan__girdi" id="bakici-baglanti" type="text" readonly>
+                  <p id="bakici-hazir" class="paylas-sonuc__baslik" tabindex="-1">Bakıcı bağlantısı hazır</p>
                   <div class="dugme-grubu">
                     <a id="bakici-whatsapp" class="dugme dugme--birincil" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp ile gönder</a>
                     <button id="bakici-kopyala" class="dugme dugme--ikincil" type="button">Kopyala</button>
                     <a id="bakici-onizle" class="dugme dugme--sade" href="karne.html" target="_blank" rel="noopener">Önizle</a>
                   </div>
+                  <details id="bakici-ayrinti" class="baglanti-ayrinti">
+                    <summary>Bağlantıyı göster</summary>
+                    <label class="gorsel-gizli" for="bakici-baglanti">Bakıcı bağlantısı</label>
+                    <input class="alan__girdi" id="bakici-baglanti" type="text" readonly>
+                  </details>
                 </div>
               </div>
             </details>
@@ -599,7 +607,7 @@
           </ul>
         </nav>
         <div>
-          <p class="alt-bant__baslik">Hesabınız</p>
+          <p class="alt-bant__baslik">Ayarlar ve yasal</p>
           <ul class="alt-bant__liste">
             <li><a href="index.html#rol">Rolü değiştir</a></li>
             <li><a href="gizlilik.html">Gizlilik ve aydınlatma</a></li>
@@ -615,8 +623,7 @@
         </div>
       </div>
       <div class="alt-bant__alt">
-        <p>© 2026 Patikarne · Konsept demo</p>
-        <p>Saf HTML, CSS ve JavaScript ile hazırlanmıştır.</p>
+        <p>© 2026 Patikarne</p>
       </div>
     </div>
   </footer>

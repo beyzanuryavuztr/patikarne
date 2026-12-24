@@ -2545,8 +2545,51 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
+.paylas-sonuc__baslik {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+  margin: 0;
+  font-family: var(--yazi-baslik);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--renk-baslik);
+}
+
+/* Onay işareti: limon daire içinde mürekkep tik (iki temada da aynı) */
+.paylas-sonuc__baslik::before {
+  content: "";
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  border: 2px solid #1f1a2e;
+  background: var(--renk-karne) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f1a2e' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 62% no-repeat;
+}
+
+.paylas-sonuc__baslik:focus {
+  outline: none;
+}
+
+.paylas-sonuc .alan__ipucu {
+  margin: 0;
+}
+
 .paylas-sonuc .dugme-grubu {
-  margin-top: var(--bosluk-2);
+  margin-top: var(--bosluk-1);
+}
+
+.baglanti-ayrinti summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--boyut-kucuk);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--renk-mercan);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+  cursor: var(--imlec-tikla);
 }
 
 /* --- Araç kartları (sahip "Araçlar" sekmesi, klinik araçları) ----------
