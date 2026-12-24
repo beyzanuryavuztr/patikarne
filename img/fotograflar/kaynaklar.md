@@ -1,11 +1,12 @@
 # Fotoğraf kaynakları
 
-Tüm dosyalar WebP'dir (Pillow 12.2, kalite 78, method 6) ve meta verileri temizlenmiştir. Her görselin büyük boyutlu bir sürümü ile `-800` sürümü vardır.
+Tüm görseller gerçek fotoğraflardır: Türkiye'de çekilmiş ya da Türk bir fotoğrafçıya aittir; yeri sayfada yazmayanlar "Belirtilmemiş" olarak işaretlenmiştir. Dosyalar WebP'dir (Pillow 12.2, kalite 62–78, method 6) ve meta verileri temizlenmiştir. Büyük boyutlu sürüm ile `-800` sürümü yalnızca "/ -800" yazan satırlarda vardır; diğerlerinin tek boyutu vardır. `img/paylasim.jpg` (1200x630, sosyal medya önizlemesi) ana sayfa fotoğrafından kırpılmıştır.
 
-| Dosya | Açıklama | Fotoğrafçı | Kaynak | Lisans |
-|---|---|---|---|---|
-| ana-kahraman.webp / -800 | Pencere ışığı alan, bitkilerle dolu bir odada kadın, yatağın üzerindeki Shiba Inu köpeğini sevgiyle okşuyor. | Vitaly Gariev | https://unsplash.com/photos/HtInU-BsdI0 | Unsplash License |
-| rol-sahip-800.webp | Krem renkli battaniyeli kanepede oturan birinin kucağında uzun tüylü turuncu-beyaz kedi; yüz görünmüyor. | Helena Lopes | https://unsplash.com/photos/ZpMkK7nji-w | Unsplash License |
-| rol-veteriner-800.webp | Muayene masasındaki siyah-kahverengi tekel köpeği; arkada stetoskoplu veteriner bulanık görünüyor. | Alexander Mass | https://unsplash.com/photos/e4f87NzUJsU | Unsplash License |
-| iletisim-kahraman.webp / -800 | Aydınlık bir muayene odasında veteriner, sahibinin yanında Pomeranian köpeği nazikçe muayene ediyor. | Tima Miroshnichenko | https://www.pexels.com/photo/man-in-blue-scrub-suit-holding-a-dog-6235013/ | Pexels License |
-| bos-durum.webp / -800 | Beyaz çarşaflı yatakta, bej örgü battaniyenin yanında dinlenen turuncu tekir kedi. | Gaelle Marcel | https://unsplash.com/photos/awYrEHKWEk4 | Unsplash License |
+| Dosya | Açıklama | Yer | Fotoğrafçı | Kaynak | Lisans |
+|---|---|---|---|---|---|
+| ana-kahraman.webp / -800 | Rengârenk evlerin sıralandığı sokakta, park etmiş siyah bir arabanın kaputunda oturan tekir-beyaz kedi. | Balat, İstanbul | Kirill Veprikov | https://unsplash.com/photos/a-cat-sitting-on-the-hood-of-a-car-2t1kQGR2uZw | Unsplash Lisansı |
+| rol-sahip-800.webp | Gözlüklü genç bir kadın, omzunda tuttuğu beyaz-renkli kediye sarılıyor. | Niğde | Tolga Ahmetler | https://unsplash.com/photos/woman-in-blue-sweater-holding-white-cat-x-7ujBdL018 | Unsplash Lisansı |
+| rol-veteriner-800.webp | Muayene masasında, eldivenli bir veterinerin iki eliyle nazikçe tuttuğu beyaz uzun tüylü kedi. | Belirtilmemiş (Türk fotoğrafçı) | Sueda Güzeldere | https://unsplash.com/photos/a-white-cat-being-examined-by-a-vet-BATIVPqWwqw | Unsplash Lisansı |
+| iletisim-kahraman.webp / -800 | Yoncalı çimenlerin üzerinde uzanmış, kara maskeli iri bir Kangal tipi köpek. | Ankara | Cengiz Özarpat | https://unsplash.com/photos/a-large-dog-rests-on-a-grassy-lawn-AMe1Zb2zsAQ | Unsplash Lisansı |
+| bos-durum-800.webp | Kaldırımda, başını bordür taşına dayayıp uyuyan sarı tüylü sokak köpeği. | Çanakkale | Taha Berk Tekin | https://unsplash.com/photos/a-large-dog-laying-on-a-sidewalk-next-to-a-plant-PLmemzD5idE | Unsplash Lisansı |
+| kayip-404.webp | Kahverengi bir köpek, Arnavut kaldırımlı dar sokakta dolaşan kedilere bakıyor. | Bergama, İzmir | Doğa Erdem | https://unsplash.com/photos/a-dog-looking-at-a-group-of-cats-on-a-cobblestone-street-wvGxoBExZCo | Unsplash Lisansı |

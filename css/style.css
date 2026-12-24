@@ -1194,7 +1194,7 @@ textarea.alan__girdi {
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  object-position: 40% 50%;
+  object-position: 66% 50%;
   border-radius: 999px 999px var(--kose-buyuk) var(--kose-buyuk);
   border: 6px solid var(--renk-yuzey);
   box-shadow: var(--golge);
@@ -1241,6 +1241,11 @@ textarea.alan__girdi {
   object-fit: cover;
   border-radius: calc(var(--kose-buyuk) - var(--bosluk-2));
   background-color: var(--renk-yuzey-koyu);
+}
+
+/* Dikey fotoğrafın üst kısmı (yüz ve kedi) görünsün */
+.rol-karti__foto--ust {
+  object-position: 50% 15%;
 }
 
 .rol-karti__govde {
@@ -3805,7 +3810,7 @@ code {
     aspect-ratio: 4 / 5;
   }
 
-  /* Kart fotoğrafın yalnızca alt kenarına biner; köpek ve sahibi görünür kalır */
+  /* Kart fotoğrafın yalnızca alt kenarına biner; kedi görünür kalır */
   .kahraman__karne {
     width: 21rem;
     margin: -4.5rem -2rem 0 auto;
