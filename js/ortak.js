@@ -704,34 +704,58 @@ function svgOgesi(etiketAdi, nitelikler) {
   return oge;
 }
 
-// Her hayvan, sağa bakan yan görünüşüyle [etiket, nitelikler] listesidir.
-// "bacak" sınıfı adım atar, "kuyruk" sınıfı sallanır (hareketler style.css'te).
+// Her hayvan, sağa bakan yan görünüşüyle [etiket, nitelikler, (iç şekiller)] listesidir.
+// Büyük kafalı, iri gözlü "yavru" çizimler. "bacak" sınıfı adım atar, "kuyruk" grubu sallanır;
+// kuyruk iki kat çizilir (kalın koyu çizgi üstüne ince kürk rengi) ki kenarı olsun.
 const HAYVAN_SEKILLERI = {
+  // Kangal yavrusu: krem kürk, siyah maske ve kulak, kıvrık kuyruk, mercan tasma
   kopek: [
-    ["path", { class: "kuyruk", d: "M16 30C6 26 4 16 8 8" }],
-    ["rect", { class: "bacak bacak--arka", x: 20, y: 38, width: 9, height: 20, rx: 4.5 }],
-    ["rect", { class: "bacak bacak--on", x: 60, y: 38, width: 9, height: 20, rx: 4.5 }],
-    ["rect", { class: "govde", x: 12, y: 22, width: 64, height: 26, rx: 13 }],
-    ["rect", { class: "bacak", x: 30, y: 38, width: 9, height: 20, rx: 4.5 }],
-    ["rect", { class: "bacak bacak--ikinci", x: 70, y: 38, width: 9, height: 20, rx: 4.5 }],
-    ["circle", { class: "govde", cx: 80, cy: 22, r: 14 }],
-    ["ellipse", { class: "govde", cx: 91, cy: 27, rx: 8, ry: 6 }],
-    ["ellipse", { class: "kulak", cx: 73, cy: 19, rx: 5, ry: 10, transform: "rotate(18 73 19)" }],
-    ["circle", { class: "goz", cx: 84, cy: 18, r: 2.2 }],
-    ["circle", { class: "burun", cx: 98, cy: 25, r: 2.8 }]
+    ["g", { class: "kuyruk" }, [
+      ["path", { class: "kuyruk__cizgi", d: "M24 36c-9 0-14-7-11-15 2-5 8-5 8 0" }],
+      ["path", { class: "kuyruk__ic", d: "M24 36c-9 0-14-7-11-15 2-5 8-5 8 0" }]
+    ]],
+    ["rect", { class: "bacak bacak--arka", x: 24, y: 43, width: 10, height: 15, rx: 5 }],
+    ["rect", { class: "bacak bacak--on", x: 50, y: 43, width: 10, height: 15, rx: 5 }],
+    ["ellipse", { class: "govde", cx: 42, cy: 39, rx: 22, ry: 12 }],
+    ["rect", { class: "bacak", x: 33, y: 43, width: 10, height: 15, rx: 5 }],
+    ["rect", { class: "bacak bacak--ikinci", x: 59, y: 43, width: 10, height: 15, rx: 5 }],
+    ["circle", { class: "govde", cx: 74, cy: 25, r: 18 }],
+    ["path", { class: "tasma", d: "M58.5 33.5q8 8.5 19.5 6.5" }],
+    ["circle", { class: "kunye", cx: 67.5, cy: 42, r: 2.8 }],
+    ["ellipse", { class: "maske", cx: 88, cy: 31, rx: 9.5, ry: 7.5 }],
+    ["ellipse", { class: "kulak", cx: 65, cy: 24, rx: 6.5, ry: 11.5, transform: "rotate(14 65 24)" }],
+    ["ellipse", { class: "yanak", cx: 77, cy: 33, rx: 3.6, ry: 2.2 }],
+    ["circle", { class: "goz", cx: 80, cy: 21, r: 4 }],
+    ["circle", { class: "parlak", cx: 81.5, cy: 19.4, r: 1.5 }],
+    ["ellipse", { class: "burun", cx: 96, cy: 27.5, rx: 3.3, ry: 2.6 }],
+    ["path", { class: "dil", d: "M89.5 36.5q1.8 5 4 0Z" }],
+    ["path", { class: "cizgi", d: "M87 36q3.5 2.5 7.5-.5" }]
   ],
+  // Turuncu tekir: çizgili kürk, beyaz ağız, pembe iç kulak, bıyıklar
   kedi: [
-    ["path", { class: "kuyruk kuyruk--kedi", d: "M20 36C8 34 4 22 10 8" }],
-    ["rect", { class: "bacak bacak--arka", x: 22, y: 40, width: 7, height: 18, rx: 3.5 }],
-    ["rect", { class: "bacak bacak--on", x: 58, y: 40, width: 7, height: 18, rx: 3.5 }],
-    ["rect", { class: "govde", x: 16, y: 28, width: 56, height: 20, rx: 10 }],
-    ["rect", { class: "bacak", x: 31, y: 40, width: 7, height: 18, rx: 3.5 }],
-    ["rect", { class: "bacak bacak--ikinci", x: 67, y: 40, width: 7, height: 18, rx: 3.5 }],
-    ["path", { class: "govde", d: "M69 22 71 6 80 15Z" }],
-    ["path", { class: "govde", d: "M82 15 90 6 91 22Z" }],
-    ["circle", { class: "govde", cx: 80, cy: 27, r: 13 }],
-    ["circle", { class: "goz", cx: 85, cy: 24, r: 2 }],
-    ["path", { class: "burun burun--kedi", d: "M90 29h4l-2 2.5Z" }]
+    ["g", { class: "kuyruk kuyruk--kedi" }, [
+      ["path", { class: "kuyruk__cizgi", d: "M25 40c-12-1-16-12-10-24 2-4 6-3 5 1" }],
+      ["path", { class: "kuyruk__ic", d: "M25 40c-12-1-16-12-10-24 2-4 6-3 5 1" }]
+    ]],
+    ["rect", { class: "bacak bacak--arka", x: 27, y: 46, width: 8, height: 12, rx: 4 }],
+    ["rect", { class: "bacak bacak--on", x: 50, y: 46, width: 8, height: 12, rx: 4 }],
+    ["ellipse", { class: "govde", cx: 42, cy: 42, rx: 20, ry: 10.5 }],
+    ["path", { class: "desen", d: "M35 33v5M41 32v6M47 33v5" }],
+    ["rect", { class: "bacak", x: 35, y: 46, width: 8, height: 12, rx: 4 }],
+    ["rect", { class: "bacak bacak--ikinci", x: 58, y: 46, width: 8, height: 12, rx: 4 }],
+    ["path", { class: "govde", d: "M59 24 59.5 5 72 15Z" }],
+    ["path", { class: "govde", d: "M76 15 87 5 87.5 24Z" }],
+    ["path", { class: "ic-kulak", d: "M62 18 62.3 10 68 15Z" }],
+    ["path", { class: "ic-kulak", d: "M79 14.5 84.5 10 84.6 18Z" }],
+    ["circle", { class: "govde", cx: 73, cy: 30, r: 16 }],
+    ["path", { class: "desen", d: "M69 15.5v5M73 15v5.5M77 15.5v5" }],
+    ["ellipse", { class: "maske", cx: 84, cy: 35.5, rx: 6.5, ry: 5 }],
+    ["ellipse", { class: "yanak", cx: 76, cy: 36, rx: 3.2, ry: 1.9 }],
+    ["ellipse", { class: "goz", cx: 79, cy: 27.5, rx: 3.6, ry: 4.3 }],
+    ["circle", { class: "parlak", cx: 80.3, cy: 25.7, r: 1.4 }],
+    ["path", { class: "burun burun--kedi", d: "M85.5 31.5h4.5l-2.25 2.6Z" }],
+    ["path", { class: "cizgi", d: "M85 36q1.4 1.8 2.75 0q1.4 1.8 2.75 0" }],
+    ["path", { class: "biyik", d: "M91 34.5l9-2.5M91 37l9 .5" }]
   ]
 };
 
@@ -885,13 +909,19 @@ function martiyiEkle() {
   const gokyuzu = ogeOlustur("div", "gokyuzu");
   gokyuzu.setAttribute("aria-hidden", "true");
   const marti = ogeOlustur("span", "marti");
-  const svg = svgOgesi("svg", { viewBox: "0 0 64 40", focusable: "false" });
+  const svg = svgOgesi("svg", { viewBox: "0 0 66 46", focusable: "false" });
+  // Tombul yavru martı: beyaz gövde, gri kanatlar, sarı gaga, iri göz ve pembe yanak
   sekilleriEkle(svg, [
-    ["path", { class: "marti__kanat marti__kanat--arka", d: "M30 20C24 8 14 4 4 6c8 3 14 9 18 16Z" }],
-    ["path", { class: "marti__govde", d: "M14 22c8-4 24-5 36-2 4 1 7 3 8 5-3 1-6 1-9 1-10 3-25 3-35-4Z" }],
-    ["path", { class: "marti__gaga", d: "M57 24l6 1.5-6 1.5Z" }],
-    ["circle", { class: "marti__goz", cx: 52, cy: 22.5, r: 1.3 }],
-    ["path", { class: "marti__kanat", d: "M32 21C30 10 36 3 46 0c-4 6-6 13-6 21Z" }]
+    ["path", { class: "marti__kanat marti__kanat--arka", d: "M32 22C27 11 19 6 8 5c4 5 7 12 12 19Z" }],
+    ["path", { class: "marti__kuyruk", d: "M13 28 2 24l3 9Z" }],
+    ["ellipse", { class: "marti__govde", cx: 30, cy: 28, rx: 19, ry: 12.5 }],
+    ["circle", { class: "marti__govde", cx: 46, cy: 19, r: 11 }],
+    ["path", { class: "marti__gaga", d: "M55.5 18.5 64 21l-8.5 3.2Z" }],
+    ["ellipse", { class: "marti__yanak", cx: 48.5, cy: 24, rx: 2.8, ry: 1.7 }],
+    ["circle", { class: "marti__goz", cx: 50, cy: 17, r: 2.4 }],
+    ["circle", { class: "marti__parlak", cx: 50.9, cy: 16.1, r: 0.9 }],
+    ["path", { class: "marti__ayak", d: "M27 40v3.5M33 40v3.5" }],
+    ["path", { class: "marti__kanat", d: "M38 25C35 13 27 6 14 3c3 7 6 16 12 24Z" }]
   ]);
   marti.appendChild(svg);
   marti.addEventListener("click", function () {
