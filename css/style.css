@@ -10,10 +10,12 @@
    7. Form alanları
    8. Ortak bileşenler (rozet, çip, bildirim, iskelet, hata kutusu, boş durum)
    9. Karne motifi (etiket, damga, cetvelli tablo)
-   10. Sayfa bölümleri (ana sayfa, iletişim, rehber, paneller)
+   10. Sayfa bölümleri (ana sayfa, özellik karoları, iletişim, rehber, sahip paneli,
+       araç kartları, paylaşılan karne, veteriner paneli, kliniğim, afişler)
    11. Alt bant
-   12. Medya sorguları (tablet 40em, masaüstü 64em)
-   13. Hareket azaltma ve yazdırma
+   12. Süsler ve hareketler (kedi, çıkartmalar, gezen kedi-köpek, hareketli ikonlar)
+   13. Medya sorguları (fare imleci, tablet 40em, masaüstü 64em, dar ekran)
+   14. Hareket azaltma ve yazdırma
    ========================================================= */
 
 
@@ -160,6 +162,7 @@
   --golge: 4px 4px 0 var(--renk-cerceve);          /* sert, kaymış gölge: çıkartma hissi */
   --golge-buyuk: 7px 7px 0 var(--renk-cerceve);
   --gecis: 180ms ease-out;
+  --yay: cubic-bezier(0.34, 1.56, 0.64, 1); /* hedefini biraz geçip geri dönen, yaylı hareket */
   --icerik-genislik: 74rem;
   --metin-genislik: 38rem;
   --kenar-boslugu: clamp(1.25rem, 4vw, 2.5rem);
@@ -410,7 +413,7 @@ hr {
   top: 0;
   z-index: 50;
   background-color: var(--renk-zemin);
-  border-bottom: 1px solid var(--renk-cizgi);
+  border-bottom: var(--cerceve);
   transition: background-color var(--gecis);
 }
 
@@ -473,9 +476,10 @@ hr {
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid var(--renk-cizgi);
+  border: var(--cerceve);
   border-radius: var(--kose-kucuk);
   background-color: transparent;
+  box-shadow: 2px 2px 0 var(--renk-cerceve);
   color: var(--renk-baslik);
   cursor: var(--imlec-tikla);
   transition: background-color var(--gecis), border-color var(--gecis);
@@ -577,6 +581,7 @@ hr {
 .tema-dugmesi svg {
   width: 18px;
   height: 18px;
+  transition: transform 400ms var(--yay);
 }
 
 /* Açık temada ay, koyu temada güneş ikonu gösterilir */
@@ -606,11 +611,11 @@ hr {
   border-radius: 999px;
   font-family: var(--yazi-govde);
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
   cursor: var(--imlec-tikla);
-  transition: background-color var(--gecis), color var(--gecis), border-color var(--gecis), transform var(--gecis);
+  transition: background-color var(--gecis), color var(--gecis), border-color var(--gecis), transform 160ms ease-out, box-shadow 160ms ease-out;
 }
 
 .dugme svg {
@@ -624,29 +629,40 @@ hr {
 }
 
 .dugme:active {
-  transform: translateY(1px);
+  transform: translateY(0) scale(0.97);
 }
 
+/* Yalnızca ana iş (birincil) çıkartma gibi kalın kenarlı ve gölgelidir; basılınca gölgesine doğru
+   çöker. Diğer düğmeler ince kenarlı ve sakin kalır; böylece ekranda tek bir şey öne çıkar. */
 .dugme--birincil {
-  background-color: var(--renk-vurgu);
-  color: var(--renk-vurgu-metin);
+  border: var(--cerceve);
+  background-color: var(--renk-birincil);
+  color: var(--renk-birincil-metin);
+  box-shadow: 3px 3px 0 var(--renk-cerceve);
 }
 
 .dugme--birincil:hover {
-  background-color: var(--renk-baslik);
-  color: var(--renk-zemin);
+  background-color: var(--renk-birincil);
+  color: var(--renk-birincil-metin);
+  box-shadow: 5px 5px 0 var(--renk-cerceve);
+  transform: translate(-2px, -2px);
+}
+
+.dugme--birincil:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--renk-cerceve);
 }
 
 .dugme--ikincil {
-  background-color: transparent;
-  border-color: var(--renk-cizgi-belirgin);
+  background-color: var(--renk-yuzey);
+  border: 1.5px solid var(--renk-cizgi-belirgin);
   color: var(--renk-baslik);
 }
 
 .dugme--ikincil:hover {
-  border-color: var(--renk-baslik);
+  background-color: var(--renk-bal-acik);
+  border-color: var(--renk-cerceve);
   color: var(--renk-baslik);
-  background-color: var(--renk-yuzey);
 }
 
 .dugme--sade {
@@ -922,6 +938,9 @@ textarea.alan__girdi {
 }
 
 .bildirim {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   padding: 0.85rem 1.1rem;
   border-radius: var(--kose-kucuk);
   background-color: var(--renk-baslik);
@@ -1129,11 +1148,13 @@ textarea.alan__girdi {
   opacity: 0.9;
 }
 
+/* "Takvime eklendi" damgası sayfa açılınca kaşe gibi basılır (damga-bas, Ana sayfa hareketleri) */
 .ornek-karne__damga {
   position: absolute;
   right: var(--bosluk-4);
   bottom: -0.9rem;
   background-color: var(--renk-yuzey);
+  animation: damga-bas 450ms cubic-bezier(0.2, 0.9, 0.3, 1.3) 1.5s both;
 }
 
 
@@ -1183,7 +1204,7 @@ textarea.alan__girdi {
   z-index: 1;
   width: 3.25rem;
   height: 3.25rem;
-  background-color: var(--renk-pembe);
+  background-color: var(--renk-mercan);
   -webkit-mask: var(--sekil-pati) center / contain no-repeat;
   mask: var(--sekil-pati) center / contain no-repeat;
   transform: rotate(-18deg);
@@ -1194,15 +1215,20 @@ textarea.alan__girdi {
   aspect-ratio: 4 / 5;
   object-fit: cover;
   object-position: 66% 50%;
-  border-radius: 999px 999px var(--kose-buyuk) var(--kose-buyuk);
-  border: 6px solid var(--renk-yuzey);
-  box-shadow: var(--golge);
+  border: 3px solid var(--renk-cerceve);
+  border-radius: var(--kose-buyuk);
+  box-shadow: var(--golge-buyuk);
+  transform: rotate(2deg); /* albüme eğik yapıştırılmış fotoğraf */
   background-color: var(--renk-yuzey-koyu);
 }
 
 .kahraman__karne {
   position: relative;
   margin: -4rem var(--bosluk-3) 0;
+  border: var(--cerceve);
+  border-radius: var(--kose);
+  box-shadow: var(--golge-buyuk);
+  transform: rotate(-2.5deg);
 }
 
 .kahraman__not {
@@ -1222,16 +1248,24 @@ textarea.alan__girdi {
   grid-template-rows: auto 1fr;
   overflow: hidden;
   padding: var(--bosluk-2);
-  border: 1px solid var(--renk-cizgi);
+  border: var(--cerceve);
   border-radius: var(--kose-buyuk);
   background-color: var(--renk-yuzey);
-  transition: border-color var(--gecis), box-shadow var(--gecis), transform var(--gecis);
+  box-shadow: var(--golge);
+  transition: transform 350ms var(--yay), box-shadow var(--gecis);
 }
 
+/* Üzerine gelince çıkartma gibi hafifçe eğilir: biri sola, biri sağa */
 .rol-karti:hover {
   border-color: var(--renk-cizgi-belirgin);
-  box-shadow: var(--golge);
-  transform: translateY(-2px);
+}
+
+.rol-karti:nth-child(1):hover {
+  transform: translateY(-6px) rotate(-1deg);
+}
+
+.rol-karti:nth-child(2):hover {
+  transform: translateY(-6px) rotate(1deg);
 }
 
 .rol-karti__foto {
@@ -1283,7 +1317,7 @@ textarea.alan__girdi {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background-color: var(--renk-pembe);
+  background-color: var(--renk-mercan);
   transform: translateY(-0.1em);
 }
 
@@ -1333,12 +1367,12 @@ textarea.alan__girdi {
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
-  background-color: var(--renk-yuzey);
-  box-shadow: inset 0 0 0 2px var(--renk-pastel);
+  background-color: var(--renk-karne);
+  box-shadow: inset 0 0 0 2px var(--renk-cerceve);
   font-family: var(--yazi-baslik);
   font-size: 1.25rem;
   font-weight: 900;
-  color: var(--renk-vurgu);
+  color: var(--sabit-koyu);
 }
 
 .adim h3 {
@@ -1671,12 +1705,13 @@ textarea.alan__girdi {
   border: 1px solid var(--renk-cizgi);
   border-radius: var(--kose-kucuk);
   background-color: var(--renk-yuzey);
-  transition: border-color var(--gecis), transform var(--gecis);
+  transition: transform 300ms var(--yay), border-color var(--gecis), box-shadow var(--gecis);
 }
 
 .irk-karti:hover {
   border-color: var(--renk-cizgi-belirgin);
-  transform: translateY(-2px);
+  box-shadow: var(--golge);
+  transform: translateY(-3px);
 }
 
 .irk-karti__tur {
@@ -1782,7 +1817,69 @@ textarea.alan__girdi {
   background-color: var(--renk-yuzey-koyu);
 }
 
-/* ---------- Sahip paneli ---------- */
+/* --- Özellik karoları (ana sayfa "Neler var?") ---------- */
+
+.ozellik-izgara {
+  display: grid;
+  gap: var(--bosluk-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Telefonda ikon solda, metin sağda; geniş ekranda ikon üstte */
+.ozellik {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto 1fr;
+  column-gap: var(--bosluk-4);
+  row-gap: var(--bosluk-1);
+  height: 100%;
+  padding: var(--bosluk-4) var(--bosluk-5);
+  border: 1.5px solid var(--renk-cizgi);
+  border-radius: var(--kose-buyuk);
+  background-color: var(--renk-yuzey);
+  color: var(--renk-metin);
+  text-decoration: none;
+  transition: transform 0.25s var(--yay), border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.ozellik .hikon {
+  grid-row: span 2;
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.ozellik .hikon svg {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+/* Karolar sırayla dört yumuşak renk alır */
+.ozellik-izgara li:nth-child(4n + 2) .hikon { background-color: var(--renk-pembe-acik); }
+.ozellik-izgara li:nth-child(4n + 3) .hikon { background-color: var(--renk-pastel-acik); }
+.ozellik-izgara li:nth-child(4n + 4) .hikon { background-color: var(--renk-nane-acik); }
+
+.ozellik__baslik {
+  font-family: var(--yazi-baslik);
+  font-size: var(--boyut-buyuk);
+  font-weight: 700;
+  color: var(--renk-baslik);
+}
+
+.ozellik__metin {
+  color: var(--renk-metin-ikincil);
+}
+
+.ozellik:hover,
+.ozellik:focus-visible {
+  transform: translate(-2px, -2px);
+  border-color: var(--renk-cerceve);
+  box-shadow: var(--golge);
+}
+
+
+/* --- Sahip paneli ---------- */
 
 select.alan__girdi {
   appearance: none;
@@ -1939,10 +2036,11 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   display: grid;
   gap: var(--bosluk-3);
   padding: var(--bosluk-4);
-  border: 1px solid var(--renk-cizgi);
+  border: var(--cerceve);
   border-radius: var(--kose-buyuk);
-  /* Üstte yumuşak renkli şerit; fotoğraf şeridin kenarına oturur */
-  background: linear-gradient(var(--renk-pastel-acik) 0 4.5rem, var(--renk-yuzey) 4.5rem);
+  /* Üstte limon şerit; fotoğraf şeridin kenarına oturur */
+  background: linear-gradient(var(--renk-bal-acik) 0 4.5rem, var(--renk-yuzey) 4.5rem);
+  box-shadow: var(--golge);
 }
 
 .hayvan-paneli__gorsel {
@@ -2075,7 +2173,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   gap: var(--bosluk-2) var(--bosluk-3);
   align-items: center;
   padding: var(--bosluk-3);
-  border: 1px solid var(--renk-cizgi);
+  border: 1.5px solid var(--renk-cizgi);
   border-radius: var(--kose-kucuk);
   background-color: var(--renk-yuzey);
 }
@@ -2373,7 +2471,103 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   margin-top: var(--bosluk-2);
 }
 
-/* ---------- Paylaşılan karne sayfası ---------- */
+/* --- Araç kartları (sahip "Araçlar" sekmesi, klinik araçları) ----------
+   <details name="..."> kullanılır: aynı adı taşıyanlardan yalnızca biri açık kalır.
+   Kapalıyken yalnızca ikon, başlık ve tek satır açıklama görünür; ekran kalabalıklaşmaz. */
+
+.arac-grubu {
+  display: grid;
+  gap: var(--bosluk-3);
+}
+
+.arac {
+  border: 1.5px solid var(--renk-cizgi);
+  border-radius: var(--kose-buyuk);
+  background-color: var(--renk-yuzey);
+  transition: border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.arac:hover,
+.arac[open] {
+  border-color: var(--renk-cerceve);
+}
+
+.arac[open] {
+  box-shadow: var(--golge);
+}
+
+/* Özet satırı: solda ikon, ortada başlık ve açıklama alt alta, sağda artı işareti */
+.arac__ozet {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--bosluk-4);
+  row-gap: 2px;
+  padding: var(--bosluk-3) var(--bosluk-4);
+  cursor: pointer;
+  list-style: none;
+}
+
+.arac__ozet::-webkit-details-marker {
+  display: none;
+}
+
+/* Sağdaki artı işareti açılınca çarpıya döner */
+.arac__ozet::after {
+  content: "+";
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--renk-metin-ikincil);
+  transition: transform 0.3s var(--yay);
+}
+
+.arac[open] > .arac__ozet::after {
+  transform: rotate(45deg);
+}
+
+.arac__ozet:focus-visible {
+  outline: 3px solid var(--renk-odak);
+  outline-offset: 2px;
+  border-radius: var(--kose-buyuk);
+}
+
+.arac .hikon {
+  grid-row: span 2;
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.arac .hikon svg {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.arac__baslik {
+  align-self: end;
+  margin: 0;
+  font-size: var(--boyut-govde);
+  font-weight: 700;
+}
+
+.arac__aciklama {
+  grid-column: 2;
+  align-self: start;
+  font-size: var(--boyut-kucuk);
+  color: var(--renk-metin-ikincil);
+}
+
+.arac__icerik {
+  display: grid;
+  gap: var(--bosluk-3);
+  padding: 0 var(--bosluk-4) var(--bosluk-4);
+}
+
+.arac-grubu .arac:nth-of-type(4n + 2) .hikon { background-color: var(--renk-pembe-acik); }
+.arac-grubu .arac:nth-of-type(4n + 3) .hikon { background-color: var(--renk-pastel-acik); }
+.arac-grubu .arac:nth-of-type(4n + 4) .hikon { background-color: var(--renk-nane-acik); }
+/* --- Paylaşılan karne sayfası ---------- */
 
 .karne-bolumu .kapsayici {
   display: grid;
@@ -2510,7 +2704,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   width: 100%;
 }
 
-/* ---------- Veteriner paneli ---------- */
+/* --- Veteriner paneli ---------- */
 
 .demo-seridi {
   display: flex;
@@ -2550,7 +2744,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 
 .vet-kutu {
   padding: var(--bosluk-4);
-  border: 1px solid var(--renk-cizgi);
+  border: 1.5px solid var(--renk-cizgi);
   border-radius: var(--kose);
   background-color: var(--renk-yuzey);
 }
@@ -2590,7 +2784,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   flex-direction: column;
   gap: var(--bosluk-1);
   padding: var(--bosluk-4);
-  border: 1px solid var(--renk-cizgi);
+  border: 1.5px solid var(--renk-cizgi);
   border-radius: var(--kose);
   background-color: var(--renk-yuzey);
   transition: border-color var(--gecis);
@@ -2695,7 +2889,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 
 .ozet-karti {
   padding: var(--bosluk-4);
-  border: 1px solid var(--renk-cizgi);
+  border: 1.5px solid var(--renk-cizgi);
   border-radius: var(--kose);
   background-color: var(--renk-yuzey);
 }
@@ -2803,12 +2997,16 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   opacity: 0.7;
 }
 
+/* Çizgi soldan sağa kendini çizer (pathLength="1" sayesinde uzunluk hep 1) */
 .kilo-grafigi__cizgi {
   fill: none;
   stroke: var(--renk-vurgu);
   stroke-width: 2.5;
   stroke-linejoin: round;
   stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: cizgi-ciz 1.4s ease-out 200ms forwards;
 }
 
 .kilo-grafigi__nokta {
@@ -2933,7 +3131,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   margin: var(--bosluk-3) 0 0;
 }
 
-/* ---------- Kliniğim, davet ve kurulum ---------- */
+/* --- Kliniğim, davet ve kurulum ---------- */
 
 .klinik-rozeti {
   display: inline-flex;
@@ -2949,8 +3147,8 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 }
 
 .klinigim {
-  border-color: transparent;
-  background-color: var(--renk-vurgu-acik);
+  border-color: var(--renk-karne);
+  background-color: var(--renk-bal-acik);
 }
 
 .klinigim__icerik {
@@ -3008,7 +3206,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   margin: 0;
 }
 
-/* ---------- Yazdırılabilir afişler (afis.html) ----------
+/* --- Yazdırılabilir afişler (afis.html) ----------
    Ekranda A4 oranında bir kâğıt gibi görünür; yazdırınca tam sayfa olur. */
 
 .afis {
@@ -3225,7 +3423,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 
 .istatistik {
   padding: var(--bosluk-3) var(--bosluk-4);
-  border: 1px solid var(--renk-cizgi);
+  border: 1.5px solid var(--renk-cizgi);
   border-radius: var(--kose);
   background-color: var(--renk-yuzey);
 }
@@ -3249,8 +3447,8 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 }
 
 .istatistik--vurgulu {
-  border-color: transparent;
-  background-color: var(--renk-marka);
+  border-color: var(--renk-cerceve);
+  background-color: var(--sabit-koyu);
 }
 
 .istatistik--vurgulu .istatistik__deger {
@@ -3411,6 +3609,7 @@ code {
    Her iki temada da koyu: sayfanın sonunu net biçimde kapatır. */
 
 .alt-bant {
+  position: relative; /* gezen kedi ve köpek bunun üst kenarında yürür */
   margin-top: var(--bosluk-7);
   padding-block: var(--bosluk-7) var(--bosluk-5);
   background-color: var(--renk-alt-bant);
@@ -3481,7 +3680,532 @@ code {
 }
 
 
-/* ---------- 12. Medya sorguları ----------
+/* ---------- 12. Süsler ve hareketler ----------
+   Hepsi süstür; aria-hidden ile ekran okuyuculardan gizlidir ve 14. bölümdeki
+   "hareketi azalt" kuralıyla durur. */
+
+/* --- Ana sayfa hareketleri ----------
+   Hepsi süstür ve aria-hidden ile ekran okuyuculardan gizlidir.
+   "Hareketi azalt" tercihinde en alttaki kural hepsini durdurur. */
+
+/* Karnenin üst kenarından bakan kedi: sayfa açılınca yukarı süzülür, ara sıra göz kırpar,
+   karta gelince kulaklarını oynatır */
+.kedi {
+  position: absolute;
+  top: -60px;
+  right: 5.5rem;
+  width: 104px;
+  height: 70px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.kedi__svg {
+  width: 100%;
+  height: 100%;
+  animation: kedi-belir 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 900ms both;
+}
+
+.kedi__kurk {
+  fill: var(--renk-kedi);
+  stroke: var(--renk-cerceve);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.kedi__kulak-ic,
+.kedi__burun {
+  fill: var(--renk-pembe);
+}
+
+.kedi__goz {
+  fill: var(--sabit-koyu);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: goz-kirp 5s ease-in-out 2s infinite;
+}
+
+.kedi__pati {
+  fill: var(--renk-kedi-acik);
+  stroke: var(--renk-cerceve);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.kedi__kulak {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.ornek-karne:hover .kedi__kulak--sol {
+  animation: kulak-oynat 600ms ease-in-out;
+}
+
+.ornek-karne:hover .kedi__kulak--sag {
+  animation: kulak-oynat 600ms ease-in-out 120ms;
+}
+
+@keyframes kedi-belir {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes goz-kirp {
+  0%, 90%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.1); }
+}
+
+@keyframes kulak-oynat {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-12deg); }
+  65% { transform: rotate(8deg); }
+}
+
+@keyframes damga-bas {
+  from { opacity: 0; transform: rotate(-14deg) scale(1.8); }
+  to { opacity: 0.9; transform: rotate(-4deg) scale(1); }
+}
+
+/* Giriş alanının altından geçen kedinin pati izleri: sırayla belirip kaybolur */
+.pati-yolu {
+  display: none;
+}
+
+
+@keyframes pati-bas {
+  0% { opacity: 0; transform: rotate(90deg) scale(0.4); }
+  6% { opacity: 0.8; transform: rotate(90deg) scale(1); }
+  50% { opacity: 0.8; transform: rotate(90deg) scale(1); }
+  65%, 100% { opacity: 0; transform: rotate(90deg) scale(1); }
+}
+
+
+/* --- Küçük etkileşimler ----------
+   Düğmeler yaylanarak yükselir, kartlar çıkartma gibi hafifçe eğilir,
+   logodaki pati sallanır, adımlar arasındaki patika yürür. */
+.marka:hover .marka__isaret {
+  animation: pati-salla 600ms ease-in-out;
+}
+
+@keyframes pati-salla {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-14deg); }
+  60% { transform: rotate(10deg); }
+}
+
+.tema-dugmesi:hover svg {
+  transform: rotate(-25deg) scale(1.1);
+}
+
+/* Adımlar arasındaki patika (12. Medya sorguları, 64em) yavaşça yürür */
+@keyframes patika-yuru {
+  from { -webkit-mask-position: 0 50%; mask-position: 0 50%; }
+  to { -webkit-mask-position: 2.25rem 50%; mask-position: 2.25rem 50%; }
+}
+
+/* Adım numaraları ve besin kartları üzerine gelince zıplar */
+.adim:hover::before {
+  animation: zipla 500ms var(--yay);
+}
+
+@keyframes zipla {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-6px) scale(1.08); }
+}
+
+/* Ekrana girerken beliren öğeler (ortak.js → belirmeAnimasyonunuKur).
+   Tek sıradakiler sola, çift sıradakiler sağa eğik gelir: elle yapıştırılmış çıkartma gibi. */
+.beliren {
+  opacity: 0;
+  transform: translateY(22px) rotate(-1.5deg);
+  transition: opacity 500ms ease-out var(--gecikme, 0ms), transform 650ms var(--yay) var(--gecikme, 0ms);
+}
+
+.beliren:nth-child(even) {
+  transform: translateY(22px) rotate(1.5deg);
+}
+
+.beliren.gorundu {
+  opacity: 1;
+  transform: none;
+}
+
+
+/* --- Panel hareketleri ---------- */
+
+@keyframes cizgi-ciz {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Başarı bildirimindeki kalp */
+.bildirim__kalp {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  background-color: var(--sabit-pembe);
+  -webkit-mask: var(--sekil-kalp) center / contain no-repeat;
+  mask: var(--sekil-kalp) center / contain no-repeat;
+  animation: kalp-zipla 700ms var(--yay) 150ms both;
+}
+
+@keyframes kalp-zipla {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+
+/* --- Çıkartma görünümü ----------
+   Sayfa bir çıkartma albümü gibi: krem kâğıt, kalın mürekkep kenarlı ve sert gölgeli kartlar,
+   hafif eğik yapıştırılmış fotoğraflar. Kenar ve gölge rengi --renk-cerceve'den gelir. */
+
+
+/* Kalp, kemik ve yıldız çıkartmaları: renkli dolgu, mürekkep kenar, hafifçe sallanır */
+.cikartma {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+  animation: cikartma-sallan 4s ease-in-out infinite;
+}
+
+.cikartma svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--renk-cerceve);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  filter: drop-shadow(2px 2px 0 var(--renk-cerceve));
+}
+
+.cikartma--kemik {
+  top: 8%;
+  right: -0.75rem;
+  width: 4.5rem;
+  height: 2.25rem;
+  --aci: 18deg;
+}
+
+.cikartma--kemik svg { fill: var(--sabit-beyaz); }
+
+.cikartma--yildiz {
+  top: 38%;
+  left: -1rem;
+  width: 3rem;
+  height: 3rem;
+  --aci: -12deg;
+  animation-delay: -1.3s;
+}
+
+.cikartma--yildiz svg { fill: var(--renk-karne); }
+
+.cikartma--kalp {
+  top: 4%;
+  left: 38%;
+  width: 2.75rem;
+  height: 2.75rem;
+  --aci: 10deg;
+  animation-delay: -2.6s;
+}
+
+.cikartma--kalp svg { fill: var(--renk-pembe); }
+
+@keyframes cikartma-sallan {
+  0%, 100% { transform: rotate(var(--aci, 0deg)) translateY(0); }
+  50% { transform: rotate(calc(var(--aci, 0deg) * -0.4)) translateY(-6px); }
+}
+
+
+/* --- Gezen kedi ve köpek (ortak.js → gezenHayvanlariEkle) ----------
+   Alt bandın üst kenarında yürürler. Köpek soldan sağa, kedi sağdan sola gider;
+   bacaklar sırayla adım atar, gövde hafifçe sekip köpeğin kuyruğu sallanır. */
+.gezinti {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  height: 110px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gezen {
+  position: absolute;
+  bottom: -3px;
+  left: -140px;
+  width: 124px;
+  height: 74px;
+  pointer-events: auto;
+  cursor: var(--imlec-tikla);
+}
+
+.gezen svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--renk-cerceve);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  animation: sek 400ms ease-in-out infinite alternate;
+}
+
+.gezen--kopek {
+  --kurk: #f2b06a;
+  --kulak: #b8703a;
+  animation: yuru-saga 26s linear infinite;
+}
+
+.gezen--kedi {
+  --kurk: #9fb0cf;
+  --kulak: #9fb0cf;
+  width: 110px;
+  height: 66px;
+  animation: yuru-sola 34s linear 6s infinite;
+}
+
+.gezen--kedi svg {
+  transform: scaleX(-1); /* sola baksın */
+  animation-name: sek-ters;
+}
+
+.gezen .govde,
+.gezen .bacak {
+  fill: var(--kurk);
+}
+
+.gezen .kulak {
+  fill: var(--kulak);
+}
+
+.gezen .goz,
+.gezen .burun {
+  fill: var(--sabit-koyu);
+  stroke: none;
+}
+
+.gezen .burun--kedi {
+  fill: var(--renk-pembe);
+}
+
+.gezen .kuyruk {
+  fill: none;
+  stroke-width: 5;
+  stroke: var(--kurk);
+  paint-order: stroke;
+  transform-origin: 16px 30px;
+  animation: kuyruk-salla 300ms ease-in-out infinite alternate;
+}
+
+.gezen .kuyruk--kedi {
+  transform-origin: 20px 36px;
+  animation-duration: 900ms;
+}
+
+/* Bacaklar üst uçlarından döner; çaprazdakiler aynı anda adım atar */
+.gezen .bacak {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: adim-at 400ms ease-in-out infinite alternate;
+}
+
+.gezen .bacak--arka,
+.gezen .bacak--ikinci {
+  animation-direction: alternate-reverse;
+}
+
+@keyframes yuru-saga {
+  from { left: -140px; }
+  to { left: calc(100% + 20px); }
+}
+
+@keyframes yuru-sola {
+  from { left: calc(100% + 20px); }
+  to { left: -140px; }
+}
+
+@keyframes sek {
+  from { transform: translateY(0); }
+  to { transform: translateY(-2px); }
+}
+
+@keyframes sek-ters {
+  from { transform: scaleX(-1) translateY(0); }
+  to { transform: scaleX(-1) translateY(-2px); }
+}
+
+@keyframes adim-at {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(16deg); }
+}
+
+@keyframes kuyruk-salla {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(12deg); }
+}
+
+/* Tıklanınca başının üstünde kalp belirir */
+.gezen::after {
+  content: "";
+  position: absolute;
+  top: -26px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  background-color: var(--sabit-pembe);
+  -webkit-mask: var(--sekil-kalp) center / contain no-repeat;
+  mask: var(--sekil-kalp) center / contain no-repeat;
+  opacity: 0;
+}
+
+.gezen--kedi::after {
+  right: auto;
+  left: 6px;
+}
+
+.gezen.sevildi::after {
+  animation: kalp-uc 1s ease-out;
+}
+
+@keyframes kalp-uc {
+  0% { opacity: 0; transform: translateY(6px) scale(0.4); }
+  25% { opacity: 1; transform: translateY(0) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-22px) scale(0.9); }
+}
+
+
+/* --- Hareketli ikonlar (ortak.js → ikonlariCiz) ----------
+   Her hareketli parçanın animasyonu vardır ama tekrar sayısı 0'dır: durur.
+   İkon ekrana ilk girince (.oynat) iki kez, kartın üzerine gelinince sürekli oynar.
+   Her animasyon ikonun duran hâliyle başlayıp biter; hareket azaltılınca ikon düzgün görünür. */
+
+.hikon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: var(--kose-buyuk);
+  background-color: var(--renk-bal-acik);
+  color: var(--renk-baslik);
+}
+
+.hikon svg {
+  width: 3rem;
+  height: 3rem;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dolgu--acik { fill: var(--renk-yuzey); }
+.dolgu--pembe { fill: var(--renk-pembe); }
+.dolgu--limon { fill: var(--renk-karne); }
+.dolgu--mercan { fill: var(--renk-mercan); }
+
+.hikon .iz {
+  stroke-dasharray: 2 4;
+  opacity: 0.6;
+}
+
+.hareket {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-duration: 1.2s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: 0;
+}
+
+.hikon.oynat .hareket {
+  animation-iteration-count: 2;
+}
+
+.hikon-tetik:hover .hareket,
+.hikon-tetik:focus-visible .hareket,
+.hikon-tetik[open] .hareket {
+  animation-iteration-count: infinite;
+}
+
+.hareket--atis { animation-name: hikon-atis; }
+.hareket--piston { animation-name: hikon-piston; }
+.hareket--sivi { animation-name: hikon-sivi; transform-origin: right center; }
+.hareket--yaprak { animation-name: hikon-yaprak; transform-origin: center top; }
+.hareket--suzul { animation-name: hikon-suzul; }
+.hareket--ciz { animation-name: hikon-ciz; stroke-dasharray: 1; }
+.hareket--salla { animation-name: hikon-salla; transform-origin: center bottom; }
+.hareket--tara { animation-name: hikon-tara; }
+.hareket--don { animation-name: hikon-don; animation-timing-function: linear; }
+.hareket--dus { animation-name: hikon-dus; }
+.hareket--gec { animation-delay: 0.25s; }
+.hareket--zipla { animation-name: hikon-zipla; }
+
+@keyframes hikon-atis {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.25); }
+  40% { transform: scale(0.95); }
+  60% { transform: scale(1.12); }
+}
+
+@keyframes hikon-piston {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(7px); }
+}
+
+@keyframes hikon-sivi {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.6); }
+}
+
+@keyframes hikon-yaprak {
+  0%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(0.05); }
+}
+
+@keyframes hikon-suzul {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  50% { transform: translate(3px, -4px) rotate(-6deg); }
+}
+
+@keyframes hikon-ciz {
+  0% { stroke-dashoffset: 1; }
+  60%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes hikon-salla {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-14deg); }
+  75% { transform: rotate(14deg); }
+}
+
+@keyframes hikon-tara {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(4px, 0); }
+  50% { transform: translate(4px, 4px); }
+  75% { transform: translate(0, 4px); }
+}
+
+@keyframes hikon-don {
+  to { transform: rotate(90deg); }
+}
+
+@keyframes hikon-dus {
+  0% { transform: translateY(-12px); opacity: 0; }
+  50%, 100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes hikon-zipla {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+
+/* ---------- 13. Medya sorguları ----------
    Mobil öncelikli: temel kurallar telefon içindir.
    40em (640px) ve üstü: tablet. 64em (1024px) ve üstü: masaüstü. */
 
@@ -3558,8 +4282,9 @@ code {
   }
 
   .ana-menu__liste a[aria-current="page"] {
-    color: var(--renk-baslik);
-    background-color: var(--renk-pastel-acik);
+    color: var(--sabit-koyu);
+    background-color: var(--renk-karne);
+    box-shadow: inset 0 0 0 2px var(--renk-cerceve);
   }
 
   .tema-dugmesi {
@@ -3784,6 +4509,11 @@ code {
     margin: -5rem 0 0 auto;
     margin-right: var(--bosluk-4);
   }
+
+  .ozellik-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ozellik { display: flex; flex-direction: column; gap: var(--bosluk-2); }
+  .ozellik .hikon { width: 4.25rem; height: 4.25rem; margin-bottom: var(--bosluk-2); }
+  .ozellik .hikon svg { width: 3rem; height: 3rem; }
 }
 
 @media (min-width: 64em) {
@@ -3832,10 +4562,11 @@ code {
     left: 4rem;
     right: -1.5rem;
     height: 1.5rem;
-    background-color: var(--renk-pastel);
+    background-color: var(--renk-mercan);
     -webkit-mask: var(--sekil-pati-izi) 0 50% / 2.25rem 1.5rem repeat-x;
     mask: var(--sekil-pati-izi) 0 50% / 2.25rem 1.5rem repeat-x;
-    opacity: 0.9;
+    opacity: 0.55;
+    animation: patika-yuru 2.4s linear infinite; /* patika yavaşça yürür */
   }
 
   .yan-yana {
@@ -3886,10 +4617,47 @@ code {
   .form-kutusu {
     padding: var(--bosluk-6);
   }
+
+  .ozellik-izgara { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .pati-yolu {
+    display: block;
+    position: absolute;
+    left: calc(max(0px, (100% - var(--icerik-genislik)) / 2) + var(--kenar-boslugu));
+    bottom: 1.5rem;
+    width: 28rem;
+    height: 3.5rem;
+    pointer-events: none;
+  }
+
+  .pati-yolu span {
+    position: absolute;
+    width: 1.6rem;
+    height: 1.6rem;
+    background-color: var(--renk-mercan);
+    -webkit-mask: var(--sekil-pati) center / contain no-repeat;
+    mask: var(--sekil-pati) center / contain no-repeat;
+    opacity: 0;
+    animation: pati-bas 7s ease-out infinite;
+  }
+
+  .pati-yolu span:nth-child(odd) { top: 0; }
+  .pati-yolu span:nth-child(even) { top: 1.8rem; }
+  .pati-yolu span:nth-child(1) { left: 0; animation-delay: 0s; }
+  .pati-yolu span:nth-child(2) { left: 4.4rem; animation-delay: 0.45s; }
+  .pati-yolu span:nth-child(3) { left: 8.8rem; animation-delay: 0.9s; }
+  .pati-yolu span:nth-child(4) { left: 13.2rem; animation-delay: 1.35s; }
+  .pati-yolu span:nth-child(5) { left: 17.6rem; animation-delay: 1.8s; }
+  .pati-yolu span:nth-child(6) { left: 22rem; animation-delay: 2.25s; }
+}
+
+@media (max-width: 39.99em) {
+  .gezen--kopek { animation-duration: 14s; }
+  .gezen--kedi { animation-duration: 18s; }
 }
 
 
-/* ---------- 13. Hareket azaltma ve yazdırma ---------- */
+/* ---------- 14. Hareket azaltma ve yazdırma ---------- */
 
 /* İşletim sisteminde "hareketi azalt" açıksa animasyonlar kapanır */
 @media (prefers-reduced-motion: reduce) {
@@ -3974,964 +4742,13 @@ code {
   .afis-bolumu {
     padding: 0;
   }
-}
 
-
-/* ---------- Ana sayfa hareketleri ----------
-   Hepsi süstür ve aria-hidden ile ekran okuyuculardan gizlidir.
-   "Hareketi azalt" tercihinde en alttaki kural hepsini durdurur. */
-
-/* Karnenin üst kenarından bakan kedi: sayfa açılınca yukarı süzülür, ara sıra göz kırpar,
-   karta gelince kulaklarını oynatır */
-.kedi {
-  position: absolute;
-  top: -60px;
-  right: 5.5rem;
-  width: 104px;
-  height: 70px;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.kedi__svg {
-  width: 100%;
-  height: 100%;
-  animation: kedi-belir 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 900ms both;
-}
-
-.kedi__kurk {
-  fill: var(--renk-kedi);
-}
-
-.kedi__kulak-ic,
-.kedi__burun {
-  fill: var(--renk-pembe);
-}
-
-.kedi__goz {
-  fill: var(--sabit-koyu);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: goz-kirp 5s ease-in-out 2s infinite;
-}
-
-.kedi__pati {
-  fill: var(--renk-kedi-acik);
-  stroke: var(--renk-kedi);
-  stroke-width: 1.5;
-}
-
-.kedi__kulak {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-
-.ornek-karne:hover .kedi__kulak--sol {
-  animation: kulak-oynat 600ms ease-in-out;
-}
-
-.ornek-karne:hover .kedi__kulak--sag {
-  animation: kulak-oynat 600ms ease-in-out 120ms;
-}
-
-@keyframes kedi-belir {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
-}
-
-@keyframes goz-kirp {
-  0%, 90%, 100% { transform: scaleY(1); }
-  94% { transform: scaleY(0.1); }
-}
-
-@keyframes kulak-oynat {
-  0%, 100% { transform: rotate(0); }
-  30% { transform: rotate(-12deg); }
-  65% { transform: rotate(8deg); }
-}
-
-/* "Takvime eklendi" damgası kaşe gibi basılır */
-.ornek-karne__damga {
-  animation: damga-bas 450ms cubic-bezier(0.2, 0.9, 0.3, 1.3) 1.5s both;
-}
-
-@keyframes damga-bas {
-  from { opacity: 0; transform: rotate(-14deg) scale(1.8); }
-  to { opacity: 0.9; transform: rotate(-4deg) scale(1); }
-}
-
-/* Giriş alanının altından geçen kedinin pati izleri: sırayla belirip kaybolur */
-.pati-yolu {
-  display: none;
-}
-
-@media (min-width: 64em) {
-  .pati-yolu {
-    display: block;
-    position: absolute;
-    left: calc(max(0px, (100% - var(--icerik-genislik)) / 2) + var(--kenar-boslugu));
-    bottom: 1.5rem;
-    width: 28rem;
-    height: 3.5rem;
-    pointer-events: none;
-  }
-
-  .pati-yolu span {
-    position: absolute;
-    width: 1.6rem;
-    height: 1.6rem;
-    background-color: var(--renk-pembe);
-    -webkit-mask: var(--sekil-pati) center / contain no-repeat;
-    mask: var(--sekil-pati) center / contain no-repeat;
-    opacity: 0;
-    animation: pati-bas 7s ease-out infinite;
-  }
-
-  .pati-yolu span:nth-child(odd) { top: 0; }
-  .pati-yolu span:nth-child(even) { top: 1.8rem; }
-  .pati-yolu span:nth-child(1) { left: 0; animation-delay: 0s; }
-  .pati-yolu span:nth-child(2) { left: 4.4rem; animation-delay: 0.45s; }
-  .pati-yolu span:nth-child(3) { left: 8.8rem; animation-delay: 0.9s; }
-  .pati-yolu span:nth-child(4) { left: 13.2rem; animation-delay: 1.35s; }
-  .pati-yolu span:nth-child(5) { left: 17.6rem; animation-delay: 1.8s; }
-  .pati-yolu span:nth-child(6) { left: 22rem; animation-delay: 2.25s; }
-}
-
-@keyframes pati-bas {
-  0% { opacity: 0; transform: rotate(90deg) scale(0.4); }
-  6% { opacity: 0.8; transform: rotate(90deg) scale(1); }
-  50% { opacity: 0.8; transform: rotate(90deg) scale(1); }
-  65%, 100% { opacity: 0; transform: rotate(90deg) scale(1); }
-}
-
-
-/* ---------- Küçük etkileşimler ----------
-   Düğmeler yaylanarak yükselir, kartlar çıkartma gibi hafifçe eğilir,
-   logodaki pati sallanır, adımlar arasındaki patika yürür. */
-:root {
-  --yay: cubic-bezier(0.34, 1.56, 0.64, 1); /* hedefini biraz geçip geri dönen, yaylı hareket */
-}
-
-.dugme {
-  transition: background-color var(--gecis), color var(--gecis), border-color var(--gecis), transform 260ms var(--yay), box-shadow var(--gecis);
-}
-
-.dugme:hover {
-  transform: translateY(-2px);
-}
-
-.dugme--birincil:hover {
-  box-shadow: 0 10px 20px -10px var(--renk-vurgu);
-}
-
-.dugme:active {
-  transform: translateY(0) scale(0.97);
-}
-
-.marka:hover .marka__isaret {
-  animation: pati-salla 600ms ease-in-out;
-}
-
-@keyframes pati-salla {
-  0%, 100% { transform: rotate(0); }
-  25% { transform: rotate(-14deg); }
-  60% { transform: rotate(10deg); }
-}
-
-.tema-dugmesi svg {
-  transition: transform 400ms var(--yay);
-}
-
-.tema-dugmesi:hover svg {
-  transform: rotate(-25deg) scale(1.1);
-}
-
-/* Rol kartları: üzerine gelince çıkartma gibi hafifçe eğilir */
-.rol-karti {
-  transition: transform 350ms var(--yay), box-shadow var(--gecis);
-}
-
-.rol-karti:nth-child(1):hover {
-  transform: translateY(-6px) rotate(-1deg);
-}
-
-.rol-karti:nth-child(2):hover {
-  transform: translateY(-6px) rotate(1deg);
-}
-
-/* Adımlar arasındaki patika yavaşça yürür */
-@media (min-width: 64em) {
-  .adim:not(:last-child)::after {
-    animation: patika-yuru 2.4s linear infinite;
-  }
-}
-
-@keyframes patika-yuru {
-  from { -webkit-mask-position: 0 50%; mask-position: 0 50%; }
-  to { -webkit-mask-position: 2.25rem 50%; mask-position: 2.25rem 50%; }
-}
-
-/* Adım numaraları ve besin kartları üzerine gelince zıplar */
-.adim:hover::before {
-  animation: zipla 500ms var(--yay);
-}
-
-@keyframes zipla {
-  0%, 100% { transform: translateY(0); }
-  40% { transform: translateY(-6px) scale(1.08); }
-}
-
-.irk-karti,
-.hasta-karti,
-.yaklasan,
-.istatistik {
-  transition: transform 300ms var(--yay), border-color var(--gecis), box-shadow var(--gecis);
-}
-
-.irk-karti:hover,
-.istatistik:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--golge);
-}
-
-/* Ekrana girerken beliren öğeler (ortak.js → belirmeAnimasyonunuKur).
-   Tek sıradakiler sola, çift sıradakiler sağa eğik gelir: elle yapıştırılmış çıkartma gibi. */
-.beliren {
-  opacity: 0;
-  transform: translateY(22px) rotate(-1.5deg);
-  transition: opacity 500ms ease-out var(--gecikme, 0ms), transform 650ms var(--yay) var(--gecikme, 0ms);
-}
-
-.beliren:nth-child(even) {
-  transform: translateY(22px) rotate(1.5deg);
-}
-
-.beliren.gorundu {
-  opacity: 1;
-  transform: none;
-}
-
-@media print {
   .beliren {
     opacity: 1 !important;
     transform: none !important;
   }
-}
 
-/* ---------- Panel hareketleri ---------- */
-
-/* Kilo grafiğinin çizgisi soldan sağa kendini çizer (pathLength="1" sayesinde uzunluk hep 1) */
-.kilo-grafigi__cizgi {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: cizgi-ciz 1.4s ease-out 200ms forwards;
-}
-
-@keyframes cizgi-ciz {
-  to { stroke-dashoffset: 0; }
-}
-
-/* Başarı bildirimindeki kalp */
-.bildirim {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.bildirim__kalp {
-  flex: none;
-  width: 1.1rem;
-  height: 1.1rem;
-  background-color: var(--sabit-pembe);
-  -webkit-mask: var(--sekil-kalp) center / contain no-repeat;
-  mask: var(--sekil-kalp) center / contain no-repeat;
-  animation: kalp-zipla 700ms var(--yay) 150ms both;
-}
-
-@keyframes kalp-zipla {
-  0% { transform: scale(0); }
-  60% { transform: scale(1.3); }
-  100% { transform: scale(1); }
-}
-
-
-/* ---------- Çıkartma görünümü ----------
-   Sayfa bir çıkartma albümü gibi: krem kâğıt, kalın mürekkep kenarlı ve sert gölgeli kartlar,
-   hafif eğik yapıştırılmış fotoğraflar. Kenar ve gölge rengi --renk-cerceve'den gelir. */
-
-/* Düğmeler: yalnızca ana iş (birincil) çıkartma gibi gölgelidir ve basılınca gölgesine doğru çöker.
-   Diğer düğmeler ince kenarlı ve sakin kalır; böylece ekranda tek bir şey öne çıkar. */
-.dugme {
-  font-weight: 700;
-  transition: background-color var(--gecis), color var(--gecis), border-color var(--gecis), transform 160ms ease-out, box-shadow 160ms ease-out;
-}
-
-.dugme:hover {
-  transform: none;
-}
-
-.dugme--birincil {
-  border: var(--cerceve);
-  box-shadow: 3px 3px 0 var(--renk-cerceve);
-}
-
-.dugme--birincil:hover {
-  transform: translate(-2px, -2px);
-}
-
-.dugme--birincil:active {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 var(--renk-cerceve);
-}
-
-.dugme--birincil {
-  background-color: var(--renk-birincil);
-  color: var(--renk-birincil-metin);
-}
-
-.dugme--birincil:hover {
-  background-color: var(--renk-birincil);
-  color: var(--renk-birincil-metin);
-  box-shadow: 5px 5px 0 var(--renk-cerceve);
-}
-
-.dugme--ikincil {
-  background-color: var(--renk-yuzey);
-  border: 1.5px solid var(--renk-cizgi-belirgin);
-  color: var(--renk-baslik);
-}
-
-.dugme--ikincil:hover {
-  background-color: var(--renk-bal-acik);
-  border-color: var(--renk-cerceve);
-  color: var(--renk-baslik);
-}
-
-/* Ana kartlar: her ekranda yalnızca bir iki tane, çıkartma gibi */
-.rol-karti,
-.hayvan-paneli {
-  border: var(--cerceve);
-  background: var(--renk-yuzey);
-  box-shadow: var(--golge);
-}
-
-/* Diğer kutular ve liste satırları: beyaz, ince kenarlı, gölgesiz */
-.ozet-karti,
-.vet-kutu,
-.yaklasan,
-.hatirlatma,
-.hasta-karti,
-.istatistik {
-  border: 1.5px solid var(--renk-cizgi);
-  background-color: var(--renk-yuzey);
-  box-shadow: none;
-}
-
-.istatistik--vurgulu {
-  border-color: var(--renk-cerceve);
-  background-color: var(--sabit-koyu);
-}
-
-.klinigim {
-  border: 1.5px solid var(--renk-karne);
-  background-color: var(--renk-bal-acik);
-}
-
-.hayvan-paneli {
-  background: linear-gradient(var(--renk-bal-acik) 0 4.5rem, var(--renk-yuzey) 4.5rem);
-}
-
-
-@media (min-width: 64em) {
-  .adim:not(:last-child)::after {
-    background-color: var(--renk-mercan);
-    opacity: 0.55;
-  }
-}
-
-.rol-karti__liste li::before {
-  background-color: var(--renk-mercan);
-}
-
-/* Adım numaraları: limon rozet */
-.adim::before {
-  background-color: var(--renk-karne);
-  color: var(--sabit-koyu);
-  box-shadow: inset 0 0 0 2px var(--renk-cerceve);
-}
-
-/* Giriş alanı: eğik yapıştırılmış fotoğraf ve karne */
-.kahraman__foto {
-  border: 3px solid var(--renk-cerceve);
-  border-radius: var(--kose-buyuk);
-  box-shadow: var(--golge-buyuk);
-  transform: rotate(2deg);
-}
-
-.kahraman__karne.ornek-karne {
-  border: var(--cerceve);
-  border-radius: var(--kose);
-  box-shadow: var(--golge-buyuk);
-  transform: rotate(-2.5deg);
-}
-
-.kahraman__gorsel::before {
-  background-color: var(--renk-mercan);
-}
-
-.kedi__kurk,
-.kedi__pati {
-  stroke: var(--renk-cerceve);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-
-/* Kalp, kemik ve yıldız çıkartmaları: renkli dolgu, mürekkep kenar, hafifçe sallanır */
-.cikartma {
-  position: absolute;
-  z-index: 2;
-  display: block;
-  pointer-events: none;
-  animation: cikartma-sallan 4s ease-in-out infinite;
-}
-
-.cikartma svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  stroke: var(--renk-cerceve);
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-  filter: drop-shadow(2px 2px 0 var(--renk-cerceve));
-}
-
-.cikartma--kemik {
-  top: 8%;
-  right: -0.75rem;
-  width: 4.5rem;
-  height: 2.25rem;
-  --aci: 18deg;
-}
-
-.cikartma--kemik svg { fill: var(--sabit-beyaz); }
-
-.cikartma--yildiz {
-  top: 38%;
-  left: -1rem;
-  width: 3rem;
-  height: 3rem;
-  --aci: -12deg;
-  animation-delay: -1.3s;
-}
-
-.cikartma--yildiz svg { fill: var(--renk-karne); }
-
-.cikartma--kalp {
-  top: 4%;
-  left: 38%;
-  width: 2.75rem;
-  height: 2.75rem;
-  --aci: 10deg;
-  animation-delay: -2.6s;
-}
-
-.cikartma--kalp svg { fill: var(--renk-pembe); }
-
-@keyframes cikartma-sallan {
-  0%, 100% { transform: rotate(var(--aci, 0deg)) translateY(0); }
-  50% { transform: rotate(calc(var(--aci, 0deg) * -0.4)) translateY(-6px); }
-}
-
-.pati-yolu span {
-  background-color: var(--renk-mercan);
-}
-
-/* Üst menü: altında mürekkep çizgi */
-.ust-bant {
-  border-bottom: var(--cerceve);
-}
-
-@media (min-width: 64em) {
-  .ana-menu__liste a[aria-current="page"] {
-    color: var(--sabit-koyu);
-    background-color: var(--renk-karne);
-    box-shadow: inset 0 0 0 2px var(--renk-cerceve);
-  }
-}
-
-.menu-dugmesi,
-.ikon-dugmesi {
-  border: var(--cerceve);
-  box-shadow: 2px 2px 0 var(--renk-cerceve);
-}
-
-/* ---------- Gezen kedi ve köpek (ortak.js → gezenHayvanlariEkle) ----------
-   Alt bandın üst kenarında yürürler. Köpek soldan sağa, kedi sağdan sola gider;
-   bacaklar sırayla adım atar, gövde hafifçe sekip köpeğin kuyruğu sallanır. */
-.alt-bant {
-  position: relative;
-}
-
-.gezinti {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  right: 0;
-  height: 110px;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.gezen {
-  position: absolute;
-  bottom: -3px;
-  left: -140px;
-  width: 124px;
-  height: 74px;
-  pointer-events: auto;
-  cursor: var(--imlec-tikla);
-}
-
-.gezen svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  stroke: var(--renk-cerceve);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  animation: sek 400ms ease-in-out infinite alternate;
-}
-
-.gezen--kopek {
-  --kurk: #f2b06a;
-  --kulak: #b8703a;
-  animation: yuru-saga 26s linear infinite;
-}
-
-.gezen--kedi {
-  --kurk: #9fb0cf;
-  --kulak: #9fb0cf;
-  width: 110px;
-  height: 66px;
-  animation: yuru-sola 34s linear 6s infinite;
-}
-
-.gezen--kedi svg {
-  transform: scaleX(-1); /* sola baksın */
-  animation-name: sek-ters;
-}
-
-.gezen .govde,
-.gezen .bacak {
-  fill: var(--kurk);
-}
-
-.gezen .kulak {
-  fill: var(--kulak);
-}
-
-.gezen .goz,
-.gezen .burun {
-  fill: var(--sabit-koyu);
-  stroke: none;
-}
-
-.gezen .burun--kedi {
-  fill: var(--renk-pembe);
-}
-
-.gezen .kuyruk {
-  fill: none;
-  stroke-width: 5;
-  stroke: var(--kurk);
-  paint-order: stroke;
-  transform-origin: 16px 30px;
-  animation: kuyruk-salla 300ms ease-in-out infinite alternate;
-}
-
-.gezen .kuyruk--kedi {
-  transform-origin: 20px 36px;
-  animation-duration: 900ms;
-}
-
-/* Bacaklar üst uçlarından döner; çaprazdakiler aynı anda adım atar */
-.gezen .bacak {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
-  animation: adim-at 400ms ease-in-out infinite alternate;
-}
-
-.gezen .bacak--arka,
-.gezen .bacak--ikinci {
-  animation-direction: alternate-reverse;
-}
-
-@keyframes yuru-saga {
-  from { left: -140px; }
-  to { left: calc(100% + 20px); }
-}
-
-@keyframes yuru-sola {
-  from { left: calc(100% + 20px); }
-  to { left: -140px; }
-}
-
-@keyframes sek {
-  from { transform: translateY(0); }
-  to { transform: translateY(-2px); }
-}
-
-@keyframes sek-ters {
-  from { transform: scaleX(-1) translateY(0); }
-  to { transform: scaleX(-1) translateY(-2px); }
-}
-
-@keyframes adim-at {
-  from { transform: rotate(-16deg); }
-  to { transform: rotate(16deg); }
-}
-
-@keyframes kuyruk-salla {
-  from { transform: rotate(-10deg); }
-  to { transform: rotate(12deg); }
-}
-
-/* Tıklanınca başının üstünde kalp belirir */
-.gezen::after {
-  content: "";
-  position: absolute;
-  top: -26px;
-  right: 8px;
-  width: 24px;
-  height: 24px;
-  background-color: var(--sabit-pembe);
-  -webkit-mask: var(--sekil-kalp) center / contain no-repeat;
-  mask: var(--sekil-kalp) center / contain no-repeat;
-  opacity: 0;
-}
-
-.gezen--kedi::after {
-  right: auto;
-  left: 6px;
-}
-
-.gezen.sevildi::after {
-  animation: kalp-uc 1s ease-out;
-}
-
-@keyframes kalp-uc {
-  0% { opacity: 0; transform: translateY(6px) scale(0.4); }
-  25% { opacity: 1; transform: translateY(0) scale(1.15); }
-  100% { opacity: 0; transform: translateY(-22px) scale(0.9); }
-}
-
-@media (max-width: 39.99em) {
-  .gezen--kopek { animation-duration: 14s; }
-  .gezen--kedi { animation-duration: 18s; }
-}
-
-@media print {
   .gezinti { display: none; }
 }
 
 
-/* ---------- Özellik karoları (ana sayfa "Neler var?") ---------- */
-
-.ozellik-izgara {
-  display: grid;
-  gap: var(--bosluk-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Telefonda ikon solda, metin sağda; geniş ekranda ikon üstte */
-.ozellik {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto 1fr;
-  column-gap: var(--bosluk-4);
-  row-gap: var(--bosluk-1);
-  height: 100%;
-  padding: var(--bosluk-4) var(--bosluk-5);
-  border: 1.5px solid var(--renk-cizgi);
-  border-radius: var(--kose-buyuk);
-  background-color: var(--renk-yuzey);
-  color: var(--renk-metin);
-  text-decoration: none;
-  transition: transform 0.25s var(--yay), border-color 0.2s ease, box-shadow 0.25s ease;
-}
-
-.ozellik .hikon {
-  grid-row: span 2;
-  width: 3.25rem;
-  height: 3.25rem;
-}
-
-.ozellik .hikon svg {
-  width: 2.25rem;
-  height: 2.25rem;
-}
-
-/* Karolar sırayla dört yumuşak renk alır */
-.ozellik-izgara li:nth-child(4n + 2) .hikon { background-color: var(--renk-pembe-acik); }
-.ozellik-izgara li:nth-child(4n + 3) .hikon { background-color: var(--renk-pastel-acik); }
-.ozellik-izgara li:nth-child(4n + 4) .hikon { background-color: var(--renk-nane-acik); }
-
-.ozellik__baslik {
-  font-family: var(--yazi-baslik);
-  font-size: var(--boyut-buyuk);
-  font-weight: 700;
-  color: var(--renk-baslik);
-}
-
-.ozellik__metin {
-  color: var(--renk-metin-ikincil);
-}
-
-.ozellik:hover,
-.ozellik:focus-visible {
-  transform: translate(-2px, -2px);
-  border-color: var(--renk-cerceve);
-  box-shadow: var(--golge);
-}
-
-@media (min-width: 40em) {
-  .ozellik-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ozellik { display: flex; flex-direction: column; gap: var(--bosluk-2); }
-  .ozellik .hikon { width: 4.25rem; height: 4.25rem; margin-bottom: var(--bosluk-2); }
-  .ozellik .hikon svg { width: 3rem; height: 3rem; }
-}
-
-@media (min-width: 64em) {
-  .ozellik-izgara { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-
-/* ---------- Hareketli ikonlar (ortak.js → ikonlariCiz) ----------
-   Her hareketli parçanın animasyonu vardır ama tekrar sayısı 0'dır: durur.
-   İkon ekrana ilk girince (.oynat) iki kez, kartın üzerine gelinince sürekli oynar.
-   Her animasyon ikonun duran hâliyle başlayıp biter; hareket azaltılınca ikon düzgün görünür. */
-
-.hikon {
-  display: inline-grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 4.25rem;
-  height: 4.25rem;
-  border-radius: var(--kose-buyuk);
-  background-color: var(--renk-bal-acik);
-  color: var(--renk-baslik);
-}
-
-.hikon svg {
-  width: 3rem;
-  height: 3rem;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.dolgu--acik { fill: var(--renk-yuzey); }
-.dolgu--pembe { fill: var(--renk-pembe); }
-.dolgu--limon { fill: var(--renk-karne); }
-.dolgu--mercan { fill: var(--renk-mercan); }
-
-.hikon .iz {
-  stroke-dasharray: 2 4;
-  opacity: 0.6;
-}
-
-.hareket {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation-duration: 1.2s;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: 0;
-}
-
-.hikon.oynat .hareket {
-  animation-iteration-count: 2;
-}
-
-.hikon-tetik:hover .hareket,
-.hikon-tetik:focus-visible .hareket,
-.hikon-tetik[open] .hareket {
-  animation-iteration-count: infinite;
-}
-
-.hareket--atis { animation-name: hikon-atis; }
-.hareket--piston { animation-name: hikon-piston; }
-.hareket--sivi { animation-name: hikon-sivi; transform-origin: right center; }
-.hareket--yaprak { animation-name: hikon-yaprak; transform-origin: center top; }
-.hareket--suzul { animation-name: hikon-suzul; }
-.hareket--ciz { animation-name: hikon-ciz; stroke-dasharray: 1; }
-.hareket--salla { animation-name: hikon-salla; transform-origin: center bottom; }
-.hareket--tara { animation-name: hikon-tara; }
-.hareket--don { animation-name: hikon-don; animation-timing-function: linear; }
-.hareket--dus { animation-name: hikon-dus; }
-.hareket--gec { animation-delay: 0.25s; }
-.hareket--zipla { animation-name: hikon-zipla; }
-
-@keyframes hikon-atis {
-  0%, 100% { transform: scale(1); }
-  20% { transform: scale(1.25); }
-  40% { transform: scale(0.95); }
-  60% { transform: scale(1.12); }
-}
-
-@keyframes hikon-piston {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(7px); }
-}
-
-@keyframes hikon-sivi {
-  0%, 100% { transform: scaleX(1); }
-  50% { transform: scaleX(0.6); }
-}
-
-@keyframes hikon-yaprak {
-  0%, 100% { transform: scaleY(1); }
-  45% { transform: scaleY(0.05); }
-}
-
-@keyframes hikon-suzul {
-  0%, 100% { transform: translate(0, 0) rotate(0); }
-  50% { transform: translate(3px, -4px) rotate(-6deg); }
-}
-
-@keyframes hikon-ciz {
-  0% { stroke-dashoffset: 1; }
-  60%, 100% { stroke-dashoffset: 0; }
-}
-
-@keyframes hikon-salla {
-  0%, 100% { transform: rotate(0); }
-  25% { transform: rotate(-14deg); }
-  75% { transform: rotate(14deg); }
-}
-
-@keyframes hikon-tara {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(4px, 0); }
-  50% { transform: translate(4px, 4px); }
-  75% { transform: translate(0, 4px); }
-}
-
-@keyframes hikon-don {
-  to { transform: rotate(90deg); }
-}
-
-@keyframes hikon-dus {
-  0% { transform: translateY(-12px); opacity: 0; }
-  50%, 100% { transform: translateY(0); opacity: 1; }
-}
-
-@keyframes hikon-zipla {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(5px); }
-}
-
-
-/* ---------- Araç kartları (sahip "Araçlar" sekmesi, klinik araçları) ----------
-   <details name="..."> kullanılır: aynı adı taşıyanlardan yalnızca biri açık kalır.
-   Kapalıyken yalnızca ikon, başlık ve tek satır açıklama görünür; ekran kalabalıklaşmaz. */
-
-.arac-grubu {
-  display: grid;
-  gap: var(--bosluk-3);
-}
-
-.arac {
-  border: 1.5px solid var(--renk-cizgi);
-  border-radius: var(--kose-buyuk);
-  background-color: var(--renk-yuzey);
-  transition: border-color 0.2s ease, box-shadow 0.25s ease;
-}
-
-.arac:hover,
-.arac[open] {
-  border-color: var(--renk-cerceve);
-}
-
-.arac[open] {
-  box-shadow: var(--golge);
-}
-
-/* Özet satırı: solda ikon, ortada başlık ve açıklama alt alta, sağda artı işareti */
-.arac__ozet {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: var(--bosluk-4);
-  row-gap: 2px;
-  padding: var(--bosluk-3) var(--bosluk-4);
-  cursor: pointer;
-  list-style: none;
-}
-
-.arac__ozet::-webkit-details-marker {
-  display: none;
-}
-
-/* Sağdaki artı işareti açılınca çarpıya döner */
-.arac__ozet::after {
-  content: "+";
-  grid-column: 3;
-  grid-row: 1 / span 2;
-  font-size: 1.5rem;
-  line-height: 1;
-  color: var(--renk-metin-ikincil);
-  transition: transform 0.3s var(--yay);
-}
-
-.arac[open] > .arac__ozet::after {
-  transform: rotate(45deg);
-}
-
-.arac__ozet:focus-visible {
-  outline: 3px solid var(--renk-odak);
-  outline-offset: 2px;
-  border-radius: var(--kose-buyuk);
-}
-
-.arac .hikon {
-  grid-row: span 2;
-  width: 3.25rem;
-  height: 3.25rem;
-}
-
-.arac .hikon svg {
-  width: 2.25rem;
-  height: 2.25rem;
-}
-
-.arac__baslik {
-  align-self: end;
-  margin: 0;
-  font-size: var(--boyut-govde);
-  font-weight: 700;
-}
-
-.arac__aciklama {
-  grid-column: 2;
-  align-self: start;
-  font-size: var(--boyut-kucuk);
-  color: var(--renk-metin-ikincil);
-}
-
-.arac__icerik {
-  display: grid;
-  gap: var(--bosluk-3);
-  padding: 0 var(--bosluk-4) var(--bosluk-4);
-}
-
-.arac-grubu .arac:nth-of-type(4n + 2) .hikon { background-color: var(--renk-pembe-acik); }
-.arac-grubu .arac:nth-of-type(4n + 3) .hikon { background-color: var(--renk-pastel-acik); }
-.arac-grubu .arac:nth-of-type(4n + 4) .hikon { background-color: var(--renk-nane-acik); }
