@@ -3137,11 +3137,14 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   fill: var(--renk-yuzey);
   stroke: var(--renk-vurgu);
   stroke-width: 2.5;
-  transition: r var(--gecis);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--gecis);
 }
 
+/* Üzerine gelinen nokta büyür (SVG'nin r özelliği yerine standart transform) */
 .kilo-grafigi__nokta:hover {
-  r: 7;
+  transform: scale(1.4);
 }
 
 .kilo-grafigi__ozet {
