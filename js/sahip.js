@@ -497,6 +497,7 @@ function kayitFormunuGonder(olay) {
   ekraniGuncelle();
   sekmeyiAc("karne");
   bildirimGoster(yeniKayit.baslik + " kaydı eklendi.");
+  kutla();
 }
 
 kayitFormu.addEventListener("submit", kayitFormunuGonder);
@@ -695,6 +696,9 @@ hayvanFormu.addEventListener("submit", function (olay) {
   hayvanPenceresi.close();
   ekraniGuncelle();
   bildirimGoster(eskiHayvan ? hayvan.ad + " güncellendi." : hayvan.ad + " eklendi.");
+  if (!eskiHayvan) {
+    kutla();
+  }
 });
 
 // "Hayvan ekle" düğmeleri (boş ekranda ve hayvan seçicide)

@@ -128,6 +128,7 @@
   /* Sağa bakan tek pati; yan yana tekrarlanınca adımlar arasında bir patika olur */
   --sekil-pati-izi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Cg transform='translate(9 3) rotate(90 9 9) scale(.75)'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.4'/%3E%3Cellipse cx='5.2' cy='10.4' rx='2.1' ry='2.5'/%3E%3Cellipse cx='9.4' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='14.6' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='18.8' cy='10.4' rx='2.1' ry='2.5'/%3E%3C/g%3E%3C/svg%3E");
   /* Pati izi: süslerde maske olarak kullanılır, rengi background-color'dan gelir */
+  --sekil-kemik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 9.5h10a3 3 0 1 1 2.6 4.5 3 3 0 1 1-2.6 1.5H7a3 3 0 1 1-2.6-1.5A3 3 0 1 1 7 9.5Z' transform='rotate(-35 12 12)'/%3E%3C/svg%3E");
   --sekil-kalp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3.2 1.7-2 3.1-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E");
   --sekil-pati: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.4'/%3E%3Cellipse cx='5.2' cy='10.4' rx='2.1' ry='2.5'/%3E%3Cellipse cx='9.4' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='14.6' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='18.8' cy='10.4' rx='2.1' ry='2.5'/%3E%3C/svg%3E");
 
@@ -3623,18 +3624,102 @@ code {
   font-size: 0.9em;
 }
 
-.bulunamadi {
-  max-width: 44rem;
+/* 404: bantla yapıştırılmış, alt kenarı koparılabilir şeritli kayıp ilanı */
+.kayip-ilani {
+  position: relative;
+  max-width: 26rem;
+  margin: var(--bosluk-4) auto 0;
+  padding: var(--bosluk-5) var(--bosluk-4) 0;
+  border: var(--cerceve);
+  background-color: #fffdf7;
+  box-shadow: var(--golge-buyuk);
+  color: var(--sabit-koyu);
+  text-align: center;
+  transform: rotate(-1.5deg);
 }
 
-.bulunamadi__kod {
-  margin: 0;
+/* Üstteki yarı saydam bant */
+.kayip-ilani::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 7rem;
+  height: 1.75rem;
+  background-color: rgba(255, 210, 63, 0.75);
+  transform: translateX(-50%) rotate(3deg);
+}
+
+.kayip-ilani__ust {
+  margin: 0 0 var(--bosluk-3);
   font-family: var(--yazi-baslik);
-  font-size: clamp(5rem, 3rem + 10vw, 9rem);
-  font-weight: 800;
+  font-size: clamp(1.75rem, 1.2rem + 3vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
   line-height: 1;
-  letter-spacing: -0.06em;
-  color: var(--renk-karne);
+  text-transform: uppercase;
+  color: #c4302a;
+}
+
+.kayip-ilani__ust span {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.2em;
+  color: var(--sabit-koyu);
+}
+
+.kayip-ilani__foto {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 4;
+  object-fit: cover;
+  border: var(--cerceve);
+  filter: grayscale(0.35) contrast(1.05);
+}
+
+.kayip-ilani h1 {
+  margin: var(--bosluk-3) 0 var(--bosluk-2);
+  font-size: clamp(1.75rem, 1.3rem + 2vw, 2.25rem);
+  color: var(--sabit-koyu);
+}
+
+.kayip-ilani__metin {
+  margin: 0 0 var(--bosluk-4);
+  color: #4a4458;
+}
+
+/* Koparılabilir şeritler: kesik çizgiyle ayrılmış bağlantılar; üzerine gelince kopacakmış gibi eğilir */
+.kayip-ilani__seritler {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 calc(var(--bosluk-4) * -1);
+  padding: 0;
+  border-top: 2px dashed var(--sabit-koyu);
+  list-style: none;
+}
+
+.kayip-ilani__seritler li + li {
+  border-left: 2px dashed var(--sabit-koyu);
+}
+
+.kayip-ilani__seritler a {
+  display: grid;
+  place-items: center;
+  min-height: 4.5rem;
+  padding: var(--bosluk-2);
+  font-weight: 700;
+  color: var(--sabit-koyu);
+  text-decoration: none;
+  transform-origin: 50% 0;
+  transition: transform 0.25s var(--yay), background-color var(--gecis);
+}
+
+.kayip-ilani__seritler a:hover,
+.kayip-ilani__seritler a:focus-visible {
+  background-color: var(--renk-karne);
+  transform: rotate(4deg) translateY(4px);
 }
 
 /* Bakıcı notu görünümü (karne.html) */
@@ -4196,6 +4281,193 @@ code {
 
 .gezen.sevildi::after {
   animation: kalp-uc 1s ease-out;
+}
+
+/* Koyu temada (gece) kedi ve köpek yürümez: yerinde uzanıp gözlerini kapatır,
+   başlarının üstünden "z" harfleri süzülür */
+.tema-koyu .gezen {
+  animation: none;
+  left: 8%;
+}
+
+.tema-koyu .gezen--kedi {
+  left: auto;
+  right: 10%;
+}
+
+.tema-koyu .gezen svg {
+  animation: nefes 3s ease-in-out infinite alternate;
+}
+
+.tema-koyu .gezen--kedi svg {
+  animation-name: nefes-ters;
+}
+
+.tema-koyu .gezen .bacak {
+  animation: none;
+  transform: rotate(80deg);
+}
+
+.tema-koyu .gezen .kuyruk {
+  animation: none;
+}
+
+.tema-koyu .gezen .goz {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleY(0.2);
+}
+
+.tema-koyu .gezen::before {
+  content: "z z";
+  position: absolute;
+  top: -10px;
+  right: 18px;
+  font-family: var(--yazi-baslik);
+  font-weight: 800;
+  color: var(--renk-karne);
+  animation: zzz 2.6s ease-in-out infinite;
+}
+
+.tema-koyu .gezen--kedi::before {
+  right: auto;
+  left: 14px;
+  animation-delay: 1.3s;
+}
+
+@keyframes nefes {
+  from { transform: translateY(10px) scaleY(0.92); }
+  to { transform: translateY(10px) scaleY(0.98); }
+}
+
+@keyframes nefes-ters {
+  from { transform: scaleX(-1) translateY(10px) scaleY(0.92); }
+  to { transform: scaleX(-1) translateY(10px) scaleY(0.98); }
+}
+
+@keyframes zzz {
+  0% { opacity: 0; transform: translate(0, 6px) scale(0.8); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(10px, -22px) scale(1.15); }
+}
+
+/* --- Uçan martı (ortak.js → martiyiEkle) ----------
+   Kırk saniyede bir, sayfanın üstünden kanat çırparak geçer. */
+.gokyuzu {
+  position: absolute;
+  top: 5rem;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  height: 90px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.marti {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 76px;
+  height: 48px;
+  pointer-events: auto;
+  cursor: var(--imlec-tikla);
+  animation: marti-uc 40s linear 4s infinite backwards;
+}
+
+.marti svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--sabit-koyu);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.marti__govde,
+.marti__kanat { fill: #ffffff; }
+.marti__kanat--arka { fill: #d9d4cc; }
+.marti__gaga { fill: var(--renk-karne); }
+.marti__goz { fill: var(--sabit-koyu); stroke: none; }
+
+.marti__kanat {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: kanat-cirp 0.32s ease-in-out infinite alternate;
+}
+
+.marti__kanat--arka {
+  transform-origin: 100% 100%;
+}
+
+/* Tıklanınca kafasının üstünde "Ak ak!" baloncuğu */
+.marti::after {
+  content: "Ak ak!";
+  position: absolute;
+  bottom: 100%;
+  left: 30px;
+  padding: 0.15rem 0.5rem;
+  border: 2px solid var(--sabit-koyu);
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: var(--sabit-koyu);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.marti.otuyor::after {
+  animation: ak-ak 1.4s ease-out;
+}
+
+@keyframes marti-uc {
+  0% { transform: translate(-80px, 10px); }
+  6% { transform: translate(calc(25vw), -6px); }
+  12% { transform: translate(calc(50vw), 12px); }
+  18% { transform: translate(calc(75vw), -4px); }
+  24%, 100% { transform: translate(calc(100vw + 80px), 8px); }
+}
+
+@keyframes kanat-cirp {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(-38deg) scaleY(0.7); }
+}
+
+@keyframes ak-ak {
+  0% { opacity: 0; transform: translateY(6px) scale(0.6); }
+  20%, 70% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+/* --- Kutlama yağmuru (ortak.js → kutla) ---------- */
+.kutlama {
+  position: fixed;
+  top: 45%;
+  left: 50%;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.kutlama__parca {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  -webkit-mask: var(--sekil) center / contain no-repeat;
+  mask: var(--sekil) center / contain no-repeat;
+  animation: sacil 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+.kutlama__parca--pati { --sekil: var(--sekil-pati); background-color: var(--sabit-pembe); }
+.kutlama__parca--kalp { --sekil: var(--sekil-kalp); background-color: #ff6b5b; }
+.kutlama__parca--kemik { --sekil: var(--sekil-kemik); background-color: var(--renk-karne); }
+
+@keyframes sacil {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 60px)) scale(1) rotate(var(--don)); }
 }
 
 @keyframes kalp-uc {
@@ -4784,6 +5056,9 @@ code {
 }
 
 @media (max-width: 39.99em) {
+  /* Telefonda martı küçülür, içeriği kapatmaz */
+  .marti { width: 40px; height: 26px; }
+
   .gezen--kopek { animation-duration: 14s; }
   .gezen--kedi { animation-duration: 18s; }
 }
@@ -4880,7 +5155,9 @@ code {
     transform: none !important;
   }
 
-  .gezinti { display: none; }
+  .gezinti,
+  .gokyuzu,
+  .kutlama { display: none; }
 }
 
 

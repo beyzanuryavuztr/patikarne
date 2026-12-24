@@ -11,6 +11,7 @@
    9. Ekrana girerken beliren öğeler
    10. Sayfanın altında gezen kedi ve köpek
    11. Hareketli ikonlar (data-ikon)
+   12. Uçan martı ve kutlama yağmuru
    Sayfaya özel dosyalar (anasayfa.js, rehber.js ...) bu dosyadan SONRA yüklenir
    ve buradaki fonksiyonları kullanır. */
 
@@ -750,8 +751,7 @@ function hayvanCiz(tur) {
 
 function gezenHayvanlariEkle() {
   const altBant = document.querySelector(".alt-bant");
-  const hareketAzMi = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!altBant || hareketAzMi) {
+  if (!altBant || hareketAzMi()) {
     return;
   }
   const gezinti = ogeOlustur("div", "gezinti");
@@ -869,6 +869,65 @@ function ikonlariCiz() {
 }
 
 
+/* ---------- 12. Uçan martı ve kutlama yağmuru ----------
+   İkisi de yalnızca süstür: ekran okuyucudan gizlenir (aria-hidden) ve
+   "hareketi azalt" ayarı açıksa hiç eklenmez. Hareketler style.css'te. */
+
+function hareketAzMi() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+// Sayfanın üst kısmından ara sıra bir martı geçer; tıklanınca "Ak ak!" der
+function martiyiEkle() {
+  if (hareketAzMi()) {
+    return;
+  }
+  const gokyuzu = ogeOlustur("div", "gokyuzu");
+  gokyuzu.setAttribute("aria-hidden", "true");
+  const marti = ogeOlustur("span", "marti");
+  const svg = svgOgesi("svg", { viewBox: "0 0 64 40", focusable: "false" });
+  sekilleriEkle(svg, [
+    ["path", { class: "marti__kanat marti__kanat--arka", d: "M30 20C24 8 14 4 4 6c8 3 14 9 18 16Z" }],
+    ["path", { class: "marti__govde", d: "M14 22c8-4 24-5 36-2 4 1 7 3 8 5-3 1-6 1-9 1-10 3-25 3-35-4Z" }],
+    ["path", { class: "marti__gaga", d: "M57 24l6 1.5-6 1.5Z" }],
+    ["circle", { class: "marti__goz", cx: 52, cy: 22.5, r: 1.3 }],
+    ["path", { class: "marti__kanat", d: "M32 21C30 10 36 3 46 0c-4 6-6 13-6 21Z" }]
+  ]);
+  marti.appendChild(svg);
+  marti.addEventListener("click", function () {
+    marti.classList.remove("otuyor");
+    void marti.offsetWidth; // animasyonu baştan başlatır
+    marti.classList.add("otuyor");
+  });
+  gokyuzu.appendChild(marti);
+  document.body.appendChild(gokyuzu);
+}
+
+// Kayıt veya hayvan eklenince ekranın ortasından pati, kalp ve kemikler saçılır
+function kutla() {
+  if (hareketAzMi()) {
+    return;
+  }
+  const kutlama = ogeOlustur("div", "kutlama");
+  kutlama.setAttribute("aria-hidden", "true");
+  const turler = ["pati", "kalp", "kemik"];
+  for (let i = 0; i < 12; i++) {
+    const parca = ogeOlustur("span", "kutlama__parca kutlama__parca--" + turler[i % 3]);
+    // Her parça çember üzerinde farklı bir yöne, biraz rastgele uzaklığa uçar
+    const aci = (i / 12) * 2 * Math.PI;
+    const uzaklik = 110 + Math.random() * 90;
+    parca.style.setProperty("--x", Math.round(Math.cos(aci) * uzaklik) + "px");
+    parca.style.setProperty("--y", Math.round(Math.sin(aci) * uzaklik) + "px");
+    parca.style.setProperty("--don", Math.round(Math.random() * 360 - 180) + "deg");
+    kutlama.appendChild(parca);
+  }
+  document.body.appendChild(kutlama);
+  setTimeout(function () {
+    kutlama.remove();
+  }, 1300);
+}
+
+
 bildirimAlaniniHazirla();
 pencereleriKur();
 menuyuKur();
@@ -879,3 +938,4 @@ servisCalisaniniKaydet();
 belirmeAnimasyonunuKur();
 gezenHayvanlariEkle();
 ikonlariCiz();
+martiyiEkle();
