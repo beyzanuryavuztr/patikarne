@@ -10,6 +10,7 @@
    8. Uygulama olarak kurulum (PWA, service worker)
    9. Ekrana girerken beliren öğeler
    10. Sayfanın altında gezen kedi ve köpek
+   11. Hareketli ikonlar (data-ikon)
    Sayfaya özel dosyalar (anasayfa.js, rehber.js ...) bu dosyadan SONRA yüklenir
    ve buradaki fonksiyonları kullanır. */
 
@@ -651,9 +652,7 @@ const HAYVAN_SEKILLERI = {
 
 function hayvanCiz(tur) {
   const svg = svgOgesi("svg", { viewBox: "0 0 104 62", focusable: "false" });
-  HAYVAN_SEKILLERI[tur].forEach(function (sekil) {
-    svg.appendChild(svgOgesi(sekil[0], sekil[1]));
-  });
+  sekilleriEkle(svg, HAYVAN_SEKILLERI[tur]);
   const hayvan = ogeOlustur("span", "gezen gezen--" + tur);
   hayvan.appendChild(svg);
   // Tıklanınca kalp: sınıf eklenir, animasyon bitince kaldırılır ki tekrar tıklanabilsin
@@ -679,6 +678,113 @@ function gezenHayvanlariEkle() {
 }
 
 
+/* ---------- 11. Hareketli ikonlar ----------
+   HTML'de <span class="hikon" data-ikon="siringa"></span> yazılır; çizim buradan üretilir.
+   Böylece aynı ikon birçok sayfada tek yerden kullanılır. "hareket" sınıflı parça,
+   ikon ekrana ilk girdiğinde iki kez, kartın üzerine gelindiğinde ise sürekli oynar
+   (hareketler style.css'teki "Hareketli ikonlar" bölümünde). Bütün ikonlar 48×48'lik ızgarada. */
+
+const IKON_SEKILLERI = {
+  karne: [
+    ["rect", { x: 10, y: 6, width: 28, height: 36, rx: 4 }],
+    ["path", { d: "M16 6v36" }],
+    ["path", { class: "dolgu dolgu--pembe hareket hareket--atis", d: "M28 31s-7-4.2-7-8.6a3.6 3.6 0 0 1 7-1.6 3.6 3.6 0 0 1 7 1.6c0 4.4-7 8.6-7 8.6Z" }]
+  ],
+  siringa: [
+    ["rect", { class: "dolgu dolgu--acik", x: 12, y: 18, width: 22, height: 12, rx: 2 }],
+    ["rect", { class: "dolgu dolgu--pembe hareket hareket--sivi", x: 14, y: 20, width: 18, height: 8, rx: 1 }],
+    ["path", { d: "M34 24h10M18 18v3M24 18v3M30 18v3" }],
+    ["path", { class: "hareket hareket--piston", d: "M4 16v16M4 24h8" }]
+  ],
+  takvim: [
+    ["rect", { x: 6, y: 10, width: 36, height: 32, rx: 4 }],
+    ["path", { d: "M6 18h36M16 6v8M32 6v8" }],
+    ["rect", { class: "dolgu dolgu--limon hareket hareket--yaprak", x: 13, y: 23, width: 22, height: 14, rx: 2 }],
+    ["path", { class: "hareket hareket--yaprak", d: "m19 30 3.5 3 7-7" }]
+  ],
+  ucak: [
+    ["path", { class: "iz", d: "M4 42c5-1 9-4 11-9" }],
+    ["path", { class: "dolgu dolgu--acik hareket hareket--suzul", d: "M6 22 42 8 32 40 22 28Z M22 28 42 8" }]
+  ],
+  grafik: [
+    ["path", { d: "M8 8v32h32" }],
+    ["polyline", { class: "hareket hareket--ciz", points: "13,33 20,26 27,29 37,15", pathLength: "1" }],
+    ["circle", { class: "dolgu dolgu--mercan hareket hareket--atis", cx: 37, cy: 15, r: 3.5 }]
+  ],
+  pati: [
+    ["g", { class: "hareket hareket--salla" }, [
+      ["ellipse", { class: "dolgu dolgu--mercan", cx: 24, cy: 31, rx: 8.5, ry: 7.5 }],
+      ["circle", { class: "dolgu dolgu--mercan", cx: 13, cy: 21, r: 3.8 }],
+      ["circle", { class: "dolgu dolgu--mercan", cx: 20, cy: 14, r: 3.8 }],
+      ["circle", { class: "dolgu dolgu--mercan", cx: 28, cy: 14, r: 3.8 }],
+      ["circle", { class: "dolgu dolgu--mercan", cx: 35, cy: 21, r: 3.8 }]
+    ]]
+  ],
+  buyutec: [
+    ["g", { class: "hareket hareket--tara" }, [
+      ["circle", { class: "dolgu dolgu--acik", cx: 20, cy: 20, r: 11 }],
+      ["path", { d: "M28 28l12 12M14 17a7 7 0 0 1 5-4" }]
+    ]]
+  ],
+  gunes: [
+    ["circle", { class: "dolgu dolgu--limon", cx: 24, cy: 24, r: 8 }],
+    ["path", { class: "hareket hareket--don", d: "M24 4v6M24 38v6M4 24h6M38 24h6M9.9 9.9l4.2 4.2M33.9 33.9l4.2 4.2M9.9 38.1l4.2-4.2M33.9 14.1l4.2-4.2" }]
+  ],
+  mama: [
+    ["circle", { class: "dolgu dolgu--mercan hareket hareket--dus", cx: 19, cy: 22, r: 2.6 }],
+    ["circle", { class: "dolgu dolgu--mercan hareket hareket--dus hareket--gec", cx: 27, cy: 20, r: 2.6 }],
+    ["path", { class: "dolgu dolgu--acik", d: "M6 28h36l-4 12H10Z" }],
+    ["path", { d: "M14 10c2 2 2 4 0 6M24 8c2 2 2 4 0 6" }]
+  ],
+  ev: [
+    ["path", { d: "M7 22 24 8l17 14v18H7Z" }],
+    ["path", { class: "dolgu dolgu--pembe hareket hareket--atis", d: "M24 35s-6-3.6-6-7.4a3.1 3.1 0 0 1 6-1.4 3.1 3.1 0 0 1 6 1.4c0 3.8-6 7.4-6 7.4Z" }]
+  ],
+  yedek: [
+    ["path", { d: "M8 30v10h32V30" }],
+    ["path", { class: "hareket hareket--zipla", d: "M24 6v20M16 18l8 8 8-8" }]
+  ]
+};
+
+// [etiket, nitelikler, (varsa) iç parçalar] listesini SVG öğelerine çevirir
+function sekilleriEkle(kap, sekiller) {
+  sekiller.forEach(function (sekil) {
+    const oge = svgOgesi(sekil[0], sekil[1]);
+    if (sekil[2]) {
+      sekilleriEkle(oge, sekil[2]);
+    }
+    kap.appendChild(oge);
+  });
+}
+
+function ikonlariCiz() {
+  const ikonlar = document.querySelectorAll(".hikon[data-ikon]");
+  // İkon ekrana ilk girdiğinde "oynat" sınıfı alır; hareketi bir kez gösterip durur
+  const gozcu = "IntersectionObserver" in window ? new IntersectionObserver(function (girdiler) {
+    girdiler.forEach(function (girdi) {
+      if (girdi.isIntersecting) {
+        girdi.target.classList.add("oynat");
+        gozcu.unobserve(girdi.target);
+      }
+    });
+  }, { threshold: 0.6 }) : null;
+
+  ikonlar.forEach(function (kap) {
+    const sekiller = IKON_SEKILLERI[kap.dataset.ikon];
+    if (!sekiller) {
+      return;
+    }
+    kap.setAttribute("aria-hidden", "true");
+    const svg = svgOgesi("svg", { viewBox: "0 0 48 48", focusable: "false" });
+    sekilleriEkle(svg, sekiller);
+    kap.replaceChildren(svg);
+    if (gozcu) {
+      gozcu.observe(kap);
+    }
+  });
+}
+
+
 menuyuKur();
 temaDugmesiniKur();
 panelBaglantisiniAyarla();
@@ -686,3 +792,4 @@ kayitliKlinikRenginiUygula();
 servisCalisaniniKaydet();
 belirmeAnimasyonunuKur();
 gezenHayvanlariEkle();
+ikonlariCiz();

@@ -4824,3 +4824,204 @@ code {
 @media print {
   .gezinti { display: none; }
 }
+
+
+/* ---------- Özellik karoları (ana sayfa "Neler var?") ---------- */
+
+.ozellik-izgara {
+  display: grid;
+  gap: var(--bosluk-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Telefonda ikon solda, metin sağda; geniş ekranda ikon üstte */
+.ozellik {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto 1fr;
+  column-gap: var(--bosluk-4);
+  row-gap: var(--bosluk-1);
+  height: 100%;
+  padding: var(--bosluk-4) var(--bosluk-5);
+  border: 1.5px solid var(--renk-cizgi);
+  border-radius: var(--kose-buyuk);
+  background-color: var(--renk-yuzey);
+  color: var(--renk-metin);
+  text-decoration: none;
+  transition: transform 0.25s var(--yay), border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.ozellik .hikon {
+  grid-row: span 2;
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.ozellik .hikon svg {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+/* Karolar sırayla dört yumuşak renk alır */
+.ozellik-izgara li:nth-child(4n + 2) .hikon { background-color: var(--renk-pembe-acik); }
+.ozellik-izgara li:nth-child(4n + 3) .hikon { background-color: var(--renk-pastel-acik); }
+.ozellik-izgara li:nth-child(4n + 4) .hikon { background-color: var(--renk-nane-acik); }
+
+.ozellik__baslik {
+  font-family: var(--yazi-baslik);
+  font-size: var(--boyut-buyuk);
+  font-weight: 700;
+  color: var(--renk-baslik);
+}
+
+.ozellik__metin {
+  color: var(--renk-metin-ikincil);
+}
+
+.ozellik:hover,
+.ozellik:focus-visible {
+  transform: translate(-2px, -2px);
+  border-color: var(--renk-cerceve);
+  box-shadow: var(--golge);
+}
+
+@media (min-width: 40em) {
+  .ozellik-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ozellik { display: flex; flex-direction: column; gap: var(--bosluk-2); }
+  .ozellik .hikon { width: 4.25rem; height: 4.25rem; margin-bottom: var(--bosluk-2); }
+  .ozellik .hikon svg { width: 3rem; height: 3rem; }
+}
+
+@media (min-width: 64em) {
+  .ozellik-izgara { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+
+/* ---------- Hareketli ikonlar (ortak.js → ikonlariCiz) ----------
+   Her hareketli parçanın animasyonu vardır ama tekrar sayısı 0'dır: durur.
+   İkon ekrana ilk girince (.oynat) iki kez, kartın üzerine gelinince sürekli oynar.
+   Her animasyon ikonun duran hâliyle başlayıp biter; hareket azaltılınca ikon düzgün görünür. */
+
+.hikon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: var(--kose-buyuk);
+  background-color: var(--renk-bal-acik);
+  color: var(--renk-baslik);
+}
+
+.hikon svg {
+  width: 3rem;
+  height: 3rem;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dolgu--acik { fill: var(--renk-yuzey); }
+.dolgu--pembe { fill: var(--renk-pembe); }
+.dolgu--limon { fill: var(--renk-karne); }
+.dolgu--mercan { fill: var(--renk-mercan); }
+
+.hikon .iz {
+  stroke-dasharray: 2 4;
+  opacity: 0.6;
+}
+
+.hareket {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-duration: 1.2s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: 0;
+}
+
+.hikon.oynat .hareket {
+  animation-iteration-count: 2;
+}
+
+.hikon-tetik:hover .hareket,
+.hikon-tetik:focus-visible .hareket,
+.hikon-tetik[open] .hareket {
+  animation-iteration-count: infinite;
+}
+
+.hareket--atis { animation-name: hikon-atis; }
+.hareket--piston { animation-name: hikon-piston; }
+.hareket--sivi { animation-name: hikon-sivi; transform-origin: right center; }
+.hareket--yaprak { animation-name: hikon-yaprak; transform-origin: center top; }
+.hareket--suzul { animation-name: hikon-suzul; }
+.hareket--ciz { animation-name: hikon-ciz; stroke-dasharray: 1; }
+.hareket--salla { animation-name: hikon-salla; transform-origin: center bottom; }
+.hareket--tara { animation-name: hikon-tara; }
+.hareket--don { animation-name: hikon-don; animation-timing-function: linear; }
+.hareket--dus { animation-name: hikon-dus; }
+.hareket--gec { animation-delay: 0.25s; }
+.hareket--zipla { animation-name: hikon-zipla; }
+
+@keyframes hikon-atis {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.25); }
+  40% { transform: scale(0.95); }
+  60% { transform: scale(1.12); }
+}
+
+@keyframes hikon-piston {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(7px); }
+}
+
+@keyframes hikon-sivi {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.6); }
+}
+
+@keyframes hikon-yaprak {
+  0%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(0.05); }
+}
+
+@keyframes hikon-suzul {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  50% { transform: translate(3px, -4px) rotate(-6deg); }
+}
+
+@keyframes hikon-ciz {
+  0% { stroke-dashoffset: 1; }
+  60%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes hikon-salla {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-14deg); }
+  75% { transform: rotate(14deg); }
+}
+
+@keyframes hikon-tara {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(4px, 0); }
+  50% { transform: translate(4px, 4px); }
+  75% { transform: translate(0, 4px); }
+}
+
+@keyframes hikon-don {
+  to { transform: rotate(90deg); }
+}
+
+@keyframes hikon-dus {
+  0% { transform: translateY(-12px); opacity: 0; }
+  50%, 100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes hikon-zipla {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
