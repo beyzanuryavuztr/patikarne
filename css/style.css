@@ -661,8 +661,7 @@ hr {
   color: var(--renk-baslik);
 }
 
-.dugme:disabled,
-.dugme[aria-disabled="true"] {
+.dugme:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none;

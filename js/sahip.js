@@ -1363,10 +1363,11 @@ function klinigimiCiz() {
     const ara = ogeOlustur("a", "dugme dugme--ikincil", "Arayın");
     ara.href = "tel:+" + klinik.tel;
     dugmeler.appendChild(ara);
-  } else {
-    parcalar.push(ogeOlustur("p", "kucuk-metin ikincil-metin", "Kliniğin telefon numarası davet bağlantısında yer almıyor."));
+  } else if (klinik.demo) {
+    parcalar.push(ogeOlustur("p", "kucuk-metin ikincil-metin", "Bu örnek bir kliniktir. Kendi kliniğiniz size davet bağlantısı gönderdiğinde WhatsApp ve arama düğmeleri burada görünür."));
   }
-  const gonder = ogeOlustur("button", "dugme dugme--sade", "Karnemi kliniğe gönder");
+  // Telefon yoksa asıl işlem karneyi göndermektir; o zaman birincil düğme olur
+  const gonder = ogeOlustur("button", klinik.tel ? "dugme dugme--ikincil" : "dugme dugme--birincil", "Karnemi kliniğe gönder");
   gonder.type = "button";
   gonder.dataset.sekmeyeGit = "paylas";
   dugmeler.appendChild(gonder);
@@ -1654,17 +1655,21 @@ async function yedektenYukle(dosyaGirdisi) {
   bildirimGoster(hayvanlar.length + " hayvan ve " + kayitlar.length + " kayıt geri yüklendi.");
 }
 
+// Gizlilik sayfasında söz verildiği gibi Patikarne'nin bu cihazda tuttuğu her şeyi siler
+// (yalnızca açık/koyu tema tercihi kalır)
 function tumVerileriSil() {
-  if (!window.confirm("Bu cihazdaki bütün hayvanlar ve kayıtlar silinsin mi? Yedeğiniz yoksa bu işlem geri alınamaz.")) {
+  if (!window.confirm("Bu cihazdaki bütün Patikarne verileri silinsin mi? Hayvanlar, kayıtlar, adınız ve telefonunuz, klinik bağlantınız, bakıcı ve kayıp ilanı notları ile klinik paneli verileri kaldırılır. Yedeğiniz yoksa bu işlem geri alınamaz.")) {
     return;
   }
+  depoyuTemizle();
   hayvanlar = [];
   kayitlar = [];
-  verileriKaydet();
-  depoSil("seciliHayvan");
+  depoYaz("rol", "sahip");
+  klinikRenginiUygula(null);
+  paylasFormu.reset();
   sekmeyiAc("ozet");
   ekraniGuncelle();
-  bildirimGoster("Bütün kayıtlar silindi.");
+  bildirimGoster("Bu cihazdaki bütün Patikarne verileri silindi.");
 }
 
 document.getElementById("ornek-yukle").addEventListener("click", ornekVerileriYukle);
@@ -1708,5 +1713,13 @@ function sekmeyiAdrestenAc() {
     sekmeyiAc(sekmeAdi);
   }
 }
-window.addEventListener("hashchange", sekmeyiAdrestenAc);
+// Sayfa açıkken bir klinik davet bağlantısına (#klinik=…) dokunulursa da davet işlenir
+window.addEventListener("hashchange", function () {
+  if (window.location.hash.indexOf("#klinik=") === 0) {
+    klinikDavetiniIsle();
+    ekraniGuncelle();
+  } else {
+    sekmeyiAdrestenAc();
+  }
+});
 sekmeyiAdrestenAc();

@@ -592,14 +592,19 @@ islemFormu.addEventListener("submit", async function (olay) {
   // Kayıt klinikte de saklanır; hatırlatma listesi bu yeni tarihi de görür
   const ekKayitlar = depoOku("klinikKayitlari", []);
   ekKayitlar.push(kayit);
-  geriDonusuIsaretle(hasta.id);
   if (!depoYaz("klinikKayitlari", ekKayitlar)) {
     bildirimGoster("Kaydedilemedi: tarayıcı hafızası dolu.", "hata");
     return;
   }
+  // Hatırlatılan hasta geldiyse "geri döndü" sayılır (yalnızca kayıt başarıyla saklandıysa)
+  geriDonusuIsaretle(hasta.id);
 
+  // Bağlantı hazırlanırken düğme kilitlenir; çift tıklama aynı kaydı iki kez eklemesin
+  const kaydetDugmesi = islemFormu.querySelector("[type=submit]");
+  kaydetDugmesi.disabled = true;
   const klinik = { ad: klinikAdi(), tel: klinikBilgisi().tel };
   const baglanti = await paylasimLinkiOlustur(islemYukuOlustur(klinik, hasta, [kayit]));
+  kaydetDugmesi.disabled = false;
   document.getElementById("islem-baglantisi").value = baglanti;
   const mesaj = "Merhaba" + (hasta.sahipAd ? " " + hasta.sahipAd.split(" ")[0] : "") + ", " + klinikAdi() + " olarak " +
     hasta.ad + " için bugün yaptığımız işlemi karnenize eklemek için bağlantıya dokunun: " + baglanti;

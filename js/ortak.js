@@ -56,6 +56,19 @@ function depoYaz(anahtar, deger) {
   }
 }
 
+// Tema tercihi dışındaki bütün "patikarne:" anahtarlarını siler ("bütün verileri sil" için)
+function depoyuTemizle() {
+  try {
+    Object.keys(localStorage).forEach(function (anahtar) {
+      if (anahtar.indexOf(DEPO_ONEKI) === 0 && anahtar !== DEPO_ONEKI + "tema") {
+        localStorage.removeItem(anahtar);
+      }
+    });
+  } catch (hata) {
+    // Depolama kapalıysa silinecek bir şey de yoktur
+  }
+}
+
 function depoSil(anahtar) {
   try {
     localStorage.removeItem(DEPO_ONEKI + anahtar);
@@ -213,7 +226,9 @@ function tarihGoster(metin) {
 /* ---------- 4. Bildirim, yükleniyor ve hata kutuları ---------- */
 
 // Ekranın altında birkaç saniye görünen kısa mesaj
-function bildirimGoster(mesaj, tur) {
+// Bildirim alanı sayfa açılırken boş olarak eklenir. Ekran okuyucular yalnızca önceden var olan
+// bir "canlı bölgedeki" değişiklikleri okur; alan ilk mesajla birlikte eklenseydi o mesaj kaçardı.
+function bildirimAlaniniHazirla() {
   let alan = document.querySelector(".bildirim-alani");
   if (!alan) {
     alan = ogeOlustur("div", "bildirim-alani");
@@ -221,6 +236,11 @@ function bildirimGoster(mesaj, tur) {
     alan.setAttribute("aria-live", "polite");
     document.body.appendChild(alan);
   }
+  return alan;
+}
+
+function bildirimGoster(mesaj, tur) {
+  const alan = bildirimAlaniniHazirla();
   const bildirim = ogeOlustur("p", "bildirim", mesaj);
   if (tur === "hata") {
     bildirim.classList.add("bildirim--hata");
@@ -806,6 +826,7 @@ function ikonlariCiz() {
 }
 
 
+bildirimAlaniniHazirla();
 menuyuKur();
 temaDugmesiniKur();
 panelBaglantisiniAyarla();
