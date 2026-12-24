@@ -12,7 +12,6 @@
    5c. Excel/CSV'den hasta içe aktarma (önizlemeli).
    6. Paylaşılan karneyi bağlantıdan açma. */
 
-const TUR_ADLARI = { kedi: "Kedi", kopek: "Köpek" };
 
 let ornekHastalar = [];        // demo-hastalar.json'dan
 let ornekRandevular = [];
@@ -87,7 +86,7 @@ function tumHastalar() {
   });
 }
 
-async function ornekVerileriYukle() {
+async function ornekHastalariYukle() {
   yukleniyorGoster(hatirlatmaListesi, 3);
   yukleniyorGoster(hastaListesi, 2);
   try {
@@ -104,7 +103,7 @@ async function ornekVerileriYukle() {
     // Örnekler gelmese de paylaşılan hastalar gösterilebilir
     ornekVerilerYuklendi = false;
     paneliCiz();
-    hataKutusuGoster(hatirlatmaListesi, "Örnek hasta verileri alınamadı. Bağlantınızı kontrol edip tekrar deneyin.", ornekVerileriYukle);
+    hataKutusuGoster(hatirlatmaListesi, "Örnek hasta verileri alınamadı. Bağlantınızı kontrol edip tekrar deneyin.", ornekHastalariYukle);
   }
 }
 
@@ -139,26 +138,13 @@ function hatirlatmaOgesiOlustur(oge) {
   const kayit = oge.kayit;
   const kart = ogeOlustur("article", "yaklasan hatirlatma");
 
-  const tarih = tarihAyristir(kayit.sonrakiTarih);
-  const tarihBlogu = ogeOlustur("div", "tarih-blogu");
-  tarihBlogu.setAttribute("aria-hidden", "true");
-  tarihBlogu.appendChild(ogeOlustur("span", "tarih-blogu__gun", String(tarih.getDate())));
-  tarihBlogu.appendChild(ogeOlustur("span", "tarih-blogu__ay", tarih.toLocaleDateString("tr-TR", { month: "short" })));
-  kart.appendChild(tarihBlogu);
+  kart.appendChild(tarihBloguOlustur(kayit.sonrakiTarih));
 
   const govde = ogeOlustur("div", "yaklasan__govde");
   govde.appendChild(ogeOlustur("h3", "yaklasan__baslik", hasta.ad + " · " + kayit.baslik));
   const bilgi = ogeOlustur("p", "yaklasan__bilgi", (hasta.sahipAd || "Sahip bilgisi yok") + " · " + TUR_ADLARI[hasta.tur] + " ");
-  const kalanGun = gunFarki(kayit.sonrakiTarih);
-  let durumMetni = kalanGun + " gün sonra";
-  let durumSinifi = "orta";
-  if (kalanGun < 0) {
-    durumMetni = Math.abs(kalanGun) + " gün gecikti";
-    durumSinifi = "yuksek";
-  } else if (kalanGun === 0) {
-    durumMetni = "Bugün";
-  }
-  bilgi.appendChild(ogeOlustur("span", "rozet rozet--" + durumSinifi, durumMetni));
+  const durum = sonrakiDurumu(kayit.sonrakiTarih);
+  bilgi.appendChild(ogeOlustur("span", "rozet rozet--" + durum.sinif, durum.metin));
   govde.appendChild(bilgi);
   kart.appendChild(govde);
 
@@ -334,8 +320,7 @@ function siradakiniGoster() {
   }
 
   const oge = siraDurumu.ogeler[siraDurumu.sira];
-  const kalanGun = gunFarki(oge.kayit.sonrakiTarih);
-  const durum = kalanGun < 0 ? Math.abs(kalanGun) + " gün gecikti" : (kalanGun === 0 ? "bugün" : kalanGun + " gün sonra");
+  const durum = sonrakiDurumu(oge.kayit.sonrakiTarih).metin.toLocaleLowerCase("tr-TR");
   document.getElementById("sira-ilerleme").textContent = (siraDurumu.sira + 1) + " / " + toplam;
   document.getElementById("sira-hasta").textContent = oge.hasta.ad + " · " + oge.kayit.baslik;
   document.getElementById("sira-bilgi").textContent =
@@ -381,12 +366,6 @@ document.getElementById("sira-atla").addEventListener("click", function () {
   siraDurumu.atlanan++;
   siraDurumu.sira++;
   siradakiniGoster();
-});
-
-siraPenceresi.addEventListener("click", function (olay) {
-  if (olay.target === siraPenceresi || olay.target.closest("[data-pencere-kapat]")) {
-    siraPenceresi.close();
-  }
 });
 
 // Pencere nasıl kapanırsa kapansın (Escape dahil) liste güncellenir
@@ -646,11 +625,6 @@ hastaListesi.addEventListener("click", function (olay) {
   }
 });
 
-islemPenceresi.addEventListener("click", function (olay) {
-  if (olay.target === islemPenceresi || olay.target.closest("[data-pencere-kapat]")) {
-    islemPenceresi.close();
-  }
-});
 
 
 /* ---------- 5. Klinik ayarları ---------- */
@@ -951,4 +925,4 @@ canliDogrulamayiKur(islemFormu);
 canliDogrulamayiKur(klinikFormu);
 canliDogrulamayiKur(karneAcFormu);
 klinikFormunuDoldur();
-ornekVerileriYukle();
+ornekHastalariYukle();

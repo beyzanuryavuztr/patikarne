@@ -87,7 +87,7 @@ function kayipIlaniniCiz() {
   }) : null;
   const telefon = ilan ? telefonuDuzenle(ilan.tel) : "";
   if (!ilan || !hayvan || !telefon) {
-    durumGoster("İlan bilgisi bulunamadı", "Kayıp ilanını sahip panelindeki \"Araçlar\" sekmesinden hazırlayabilirsiniz.", "Sahip paneline git", "sahip.html#araclar");
+    durumGoster("İlan bilgisi bulunamadı", "Kayıp ilanını sahip panelindeki \"Araçlar\" sekmesinden hazırlayabilirsiniz.", "Kayıp ilanı hazırla", "sahip.html#kayip-karti");
     return;
   }
   document.getElementById("sayfa-baslik").textContent = "Kayıp ilanı · " + hayvan.ad;
@@ -110,10 +110,10 @@ function kayipIlaniniCiz() {
   }
 
   const bilgiler = ogeOlustur("dl", "afis__bilgiler");
-  const turAdi = hayvan.tur === "kedi" ? "Kedi" : "Köpek";
+  const turAdi = TUR_ADLARI[hayvan.tur];
   [
     ["Tür", [turAdi, hayvan.irk].filter(Boolean).join(" · ")],
-    ["Cinsiyet", { disi: "Dişi", erkek: "Erkek" }[hayvan.cinsiyet] || ""],
+    ["Cinsiyet", CINSIYET_ADLARI[hayvan.cinsiyet] || ""],
     ["Son görüldüğü yer", ilan.yer],
     ["Tarih", tarihGoster(ilan.tarih)],
     ["Mikroçip", hayvan.mikrocip ? "Var (" + hayvan.mikrocip + ")" : ""],

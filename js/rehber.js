@@ -11,7 +11,6 @@
 const besinDurumu = { tumu: [], kaynaklar: {}, arama: "", tur: "hepsi" };
 const irkDurumu = { tumu: [], arama: "", tur: "hepsi" };
 
-const TUR_ADLARI = { kedi: "Kedi", kopek: "Köpek" };
 const RISK_ADLARI = { yuksek: "Yüksek risk", orta: "Orta risk", dusuk: "Düşük risk" };
 const BOYUT_ADLARI = { kucuk: "Küçük", orta: "Orta boy", buyuk: "Büyük" };
 const TUY_ADLARI = { kisa: "kısa tüylü", orta: "orta tüylü", uzun: "uzun tüylü", tuysuz: "tüysüz" };
@@ -91,7 +90,6 @@ function besinEslesiyorMu(besin) {
   return aranacakMetin.indexOf(besinDurumu.arama) !== -1;
 }
 
-// Ayrıntılar (neden, belirtiler, kaynak) katlanır alanda durur; az sonuç varsa açık gelir
 // Tek bir besin satırı: adına dokununca neden tehlikeli olduğu ve kaynağı açılır (<details>)
 function besinSatiriOlustur(besin, acikMi) {
   const satir = ogeOlustur("li");
@@ -236,7 +234,7 @@ function irklariGoster() {
   if (eslesenler.length === 0) {
     const bos = ogeOlustur("div", "bos-durum");
     bos.appendChild(ogeOlustur("p", "bos-durum__baslik", "Bu aramayla eşleşen bir ırk yok."));
-    bos.appendChild(ogeOlustur("p", null, "Listede Türkiye'de sık görülen 32 ırk bulunuyor. Melez hayvanlar için ırk seçmeniz gerekmez."));
+    bos.appendChild(ogeOlustur("p", null, "Listede Türkiye'de sık görülen " + irkDurumu.tumu.length + " ırk bulunuyor. Melez hayvanlar için ırk seçmeniz gerekmez."));
     irkListesi.replaceChildren(bos);
     irkSonucSayisi.textContent = "Sonuç yok.";
     return;
@@ -349,16 +347,6 @@ document.getElementById("irk-arama").addEventListener("input", function (olay) {
 
 cipGrubunuKur('[data-filtre="irk"]', irkDurumu, irklariGoster);
 
-document.getElementById("irk-penceresi-kapat").addEventListener("click", function () {
-  irkPenceresi.close();
-});
-
-// Pencerenin dışındaki karartılmış alana tıklanınca kapat
-irkPenceresi.addEventListener("click", function (olay) {
-  if (olay.target === irkPenceresi) {
-    irkPenceresi.close();
-  }
-});
 
 
 /* ---------- Başlat ---------- */

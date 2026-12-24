@@ -14,7 +14,6 @@ const karneDurum = document.getElementById("karne-durum");
 const karneEylemleri = document.getElementById("karne-eylemleri");
 const karneBos = document.getElementById("karne-bos");
 
-const CINSIYET_ADLARI = { disi: "Dişi", erkek: "Erkek" };
 
 
 /* ---------- 1. Karneyi çizme ---------- */
@@ -22,7 +21,7 @@ const CINSIYET_ADLARI = { disi: "Dişi", erkek: "Erkek" };
 function karneBilgileriniCiz(yuk) {
   const hayvan = yuk.hayvan;
   document.getElementById("karne-hayvan-adi").textContent = hayvan.ad;
-  const turAdi = hayvan.tur === "kedi" ? "Kedi" : "Köpek";
+  const turAdi = TUR_ADLARI[hayvan.tur];
   document.getElementById("karne-hayvan-ozet").textContent = [turAdi, hayvan.irk].filter(Boolean).join(" · ");
   document.getElementById("karne-damga").textContent = yuk.tarih ? tarihGoster(yuk.tarih) : "Paylaşım";
 

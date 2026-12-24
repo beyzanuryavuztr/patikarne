@@ -15,9 +15,6 @@
 
 /* ---------- 1. Veriler ve yardımcılar ---------- */
 
-const TUR_AD = { kedi: "Kedi", kopek: "Köpek" };
-const CINSIYET_AD = { disi: "Dişi", erkek: "Erkek" };
-
 // Her kayıt türünün görünen adı ve "Uygulama adı" alanı için öneriler
 const TIP_BILGILERI = {
   asi: { ad: "Aşı", oneriler: ["Kuduz aşısı", "Karma aşı (DHPPi/L)", "Karma aşı (FVRCP)", "Lösemi aşısı (FeLV)", "Bordetella aşısı", "Lyme aşısı"] },
@@ -88,21 +85,6 @@ function yasMetni(dogumTarihi) {
     return ay + " aylık";
   }
   return Math.floor(ay / 12) + " yaş";
-}
-
-// Sonraki tarihin durumunu rozet metni ve rengi olarak verir
-function sonrakiDurumu(tarih) {
-  const kalanGun = gunFarki(tarih);
-  if (kalanGun < 0) {
-    return { metin: Math.abs(kalanGun) + " gün gecikti", sinif: "yuksek" };
-  }
-  if (kalanGun === 0) {
-    return { metin: "Bugün", sinif: "orta" };
-  }
-  if (kalanGun <= 7) {
-    return { metin: kalanGun + " gün sonra", sinif: "orta" };
-  }
-  return { metin: kalanGun + " gün sonra", sinif: "dusuk" };
 }
 
 function kiloMetni(kg) {
@@ -189,7 +171,7 @@ function hayvanKartiniCiz() {
   }
 
   document.getElementById("hayvan-adi").textContent = hayvan.ad;
-  const ozetParcalari = [TUR_AD[hayvan.tur], hayvan.irk, yasMetni(hayvan.dogumTarihi)].filter(Boolean);
+  const ozetParcalari = [TUR_ADLARI[hayvan.tur], hayvan.irk, yasMetni(hayvan.dogumTarihi)].filter(Boolean);
   document.getElementById("hayvan-ozet").textContent = ozetParcalari.join(" · ");
 
   // Bilgi listesi: yalnızca dolu alanlar gösterilir
@@ -197,7 +179,7 @@ function hayvanKartiniCiz() {
   const satirlar = [
     ["Son kilo", kilo !== null ? kiloMetni(kilo) : "Henüz tartım yok"],
     ["Doğum tarihi", tarihGoster(hayvan.dogumTarihi)],
-    ["Cinsiyet", CINSIYET_AD[hayvan.cinsiyet] || ""],
+    ["Cinsiyet", CINSIYET_ADLARI[hayvan.cinsiyet] || ""],
     ["Mikroçip", hayvan.mikrocip],
     ["Alerji / sürekli ilaç", hayvan.alerjiler]
   ];
@@ -224,13 +206,7 @@ function yaklasanKayitlar(hayvanId) {
 function yaklasanOgesiOlustur(hayvan, kayit) {
   const oge = ogeOlustur("article", "yaklasan");
 
-  // Takvim yaprağı görünümlü tarih bloğu
-  const tarih = tarihAyristir(kayit.sonrakiTarih);
-  const tarihBlogu = ogeOlustur("div", "tarih-blogu");
-  tarihBlogu.setAttribute("aria-hidden", "true");
-  tarihBlogu.appendChild(ogeOlustur("span", "tarih-blogu__gun", String(tarih.getDate())));
-  tarihBlogu.appendChild(ogeOlustur("span", "tarih-blogu__ay", tarih.toLocaleDateString("tr-TR", { month: "short" })));
-  oge.appendChild(tarihBlogu);
+  oge.appendChild(tarihBloguOlustur(kayit.sonrakiTarih));
 
   const govde = ogeOlustur("div", "yaklasan__govde");
   govde.appendChild(ogeOlustur("h3", "yaklasan__baslik", kayit.baslik));
@@ -672,13 +648,6 @@ hayvanFormu.addEventListener("submit", function (olay) {
   hayvanPenceresi.close();
   ekraniGuncelle();
   bildirimGoster(eskiHayvan ? hayvan.ad + " güncellendi." : hayvan.ad + " eklendi.");
-});
-
-// Pencereyi kapatan düğmeler ve pencere dışına tıklama
-hayvanPenceresi.addEventListener("click", function (olay) {
-  if (olay.target === hayvanPenceresi || olay.target.closest("[data-pencere-kapat]")) {
-    hayvanPenceresi.close();
-  }
 });
 
 // "Hayvan ekle" düğmeleri (boş ekranda ve hayvan seçicide)
@@ -1705,12 +1674,24 @@ kayitFormunuHazirla();
 irkOnerileriniYukle();
 ekraniGuncelle();
 
-// Ana sayfadaki karolardan gelen "sahip.html#karne" gibi bağlantılar ilgili sekmeyi açar.
+// "sahip.html#karne" gibi bağlantılar ilgili sekmeyi açar. "sahip.html#kayip-karti" gibi bir
+// araç kartı adresi ise Araçlar sekmesini açar, o kartı açık getirir ve ona kaydırır.
 // Sayfa zaten açıkken yalnızca # kısmı değişirse sayfa yenilenmez; "hashchange" olayı yakalanır.
 function sekmeyiAdrestenAc() {
-  const sekmeAdi = window.location.hash.slice(1);
-  if (document.getElementById("sekme-" + sekmeAdi)) {
-    sekmeyiAc(sekmeAdi);
+  const ad = window.location.hash.slice(1);
+  if (ad === "") {
+    return;
+  }
+  if (document.getElementById("sekme-" + ad)) {
+    sekmeyiAc(ad);
+    return;
+  }
+  const kart = document.getElementById(ad);
+  const panel = kart && kart.tagName === "DETAILS" ? kart.closest(".sekme-paneli") : null;
+  if (panel && !kart.hidden) {
+    sekmeyiAc(panel.id.replace("sekme-", ""));
+    kart.open = true;
+    kart.scrollIntoView({ block: "start" });
   }
 }
 // Sayfa açıkken bir klinik davet bağlantısına (#klinik=…) dokunulursa da davet işlenir

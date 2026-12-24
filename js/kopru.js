@@ -1,6 +1,6 @@
 /* kopru.js
    Patikarne'nin dış dünyayla veri alışverişi:
-   1. Gelen verinin temizlenmesi: yedek dosyası (ve ileride paylaşım bağlantıları)
+   1. Gelen verinin temizlenmesi: yedek dosyası ve paylaşım bağlantıları
       dışarıdan geldiği için güvenilmez kabul edilir. Yalnızca bilinen alanlar,
       doğru türde ve makul uzunlukta ise alınır; geri kalan her şey atılır.
    2. Google Takvim bağlantısı (anahtarsız): yaklaşan tarihi telefonun takvimine ekler.

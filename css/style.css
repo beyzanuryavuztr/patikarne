@@ -109,7 +109,6 @@
   /* Temaya göre değişmeyen renkler: koyu sahne üstündeki yazılar ve yazdırılan afişler */
   --sabit-koyu: #1f1a2e;
   --sabit-beyaz: #ffffff;
-  --sabit-acik-metin: #fbf1e2;
   --sabit-soluk-metin: #e0d3bf;
   --sabit-ikincil: #5d5670;
   --sabit-vurgu: #c4302a;
@@ -1969,10 +1968,11 @@ textarea.alan__girdi--kisa {
   color: var(--renk-baslik);
 }
 
-/* Dosya seçici gizliyken onu açan etikete klavye odağı gösterilir */
-.gorsel-gizli:focus-visible + .metin-dugmesi,
-input[type="file"].gorsel-gizli:focus-visible {
+/* Dosya seçici gizliyken klavye odağı, onu açan etikette gösterilir
+   (etiket bir paragrafın içinde, gizli dosya seçici hemen o paragrafın ardında) */
+p:has(+ input[type="file"]:focus-visible) .metin-dugmesi {
   outline: 2px solid var(--renk-odak);
+  outline-offset: 2px;
 }
 
 label.dugme:has(+ input[type="file"]:focus-visible) {
@@ -2144,7 +2144,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 .sekme.secili {
   background-color: var(--renk-yuzey);
   color: var(--renk-baslik);
-  box-shadow: 0 1px 2px rgba(43, 33, 66, 0.12);
+  box-shadow: 0 1px 2px rgba(31, 26, 46, 0.12);
 }
 
 .sekme-paneli__ust {
@@ -3404,8 +3404,9 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   color: var(--sabit-soluk-metin);
 }
 
-.afis__telefon {
-  margin: 0.3rem 0 !important;
+/* ".afis p" kuralından (margin: 0) daha belirgin seçici; !important gerekmez */
+.afis .afis__telefon {
+  margin: 0.3rem 0;
   font-family: var(--yazi-baslik);
   font-size: clamp(2rem, 1.4rem + 2.5vw, 3rem);
   font-weight: 700;
@@ -3646,7 +3647,7 @@ code {
 
 .alt-bant a {
   color: var(--renk-alt-bant-metin);
-  text-decoration-color: rgba(235, 230, 245, 0.35);
+  text-decoration-color: rgba(251, 241, 226, 0.35);
 }
 
 .alt-bant a:hover {
@@ -3670,7 +3671,7 @@ code {
   gap: var(--bosluk-2);
   margin-top: var(--bosluk-6);
   padding-top: var(--bosluk-4);
-  border-top: 1px solid rgba(235, 230, 245, 0.14);
+  border-top: 1px solid rgba(251, 241, 226, 0.14);
   font-size: var(--boyut-kucuk);
   color: var(--renk-alt-bant-ikincil);
 }
@@ -3803,7 +3804,7 @@ code {
   to { -webkit-mask-position: 2.25rem 50%; mask-position: 2.25rem 50%; }
 }
 
-/* Adım numaraları ve besin kartları üzerine gelince zıplar */
+/* Adım numaraları üzerine gelince zıplar */
 .adim:hover::before {
   animation: zipla 500ms var(--yay);
 }
@@ -4683,7 +4684,7 @@ code {
     --renk-baslik: #000000;
     --renk-metin: #111111;
     --renk-metin-ikincil: #444444;
-    --renk-vurgu: #4b3496;
+    --renk-vurgu: #c4302a;
     color-scheme: light;
   }
 

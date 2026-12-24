@@ -17,6 +17,10 @@
 const DEPO_ONEKI = "patikarne:";
 const CANLI_SITE = "https://beyzanuryavuztr.github.io/patikarne/";
 
+// Tür ve cinsiyet değerlerinin ekranda görünen adları (bütün sayfalarda ortak)
+const TUR_ADLARI = { kedi: "Kedi", kopek: "Köpek" };
+const CINSIYET_ADLARI = { disi: "Dişi", erkek: "Erkek" };
+
 
 /* ---------- 1. localStorage yardımcıları ----------
    Her anahtarın başına "patikarne:" eklenir; değerler JSON olarak saklanır. */
@@ -223,6 +227,30 @@ function tarihGoster(metin) {
 }
 
 
+// Sonraki tarihin durumunu rozet metni ve rengi olarak verir (sahip ve klinik panelinde ortak):
+// geçmişse "N gün gecikti" (kırmızı), bir hafta içindeyse turuncu, daha ilerideyse yeşil
+function sonrakiDurumu(tarih) {
+  const kalanGun = gunFarki(tarih);
+  if (kalanGun < 0) {
+    return { metin: Math.abs(kalanGun) + " gün gecikti", sinif: "yuksek" };
+  }
+  if (kalanGun === 0) {
+    return { metin: "Bugün", sinif: "orta" };
+  }
+  return { metin: kalanGun + " gün sonra", sinif: kalanGun <= 7 ? "orta" : "dusuk" };
+}
+
+// Takvim yaprağı görünümlü tarih bloğu ("29 / ARA"). Süstür; tarih yanındaki metinde de yazar.
+function tarihBloguOlustur(tarihMetni) {
+  const tarih = tarihAyristir(tarihMetni);
+  const blok = ogeOlustur("div", "tarih-blogu");
+  blok.setAttribute("aria-hidden", "true");
+  blok.appendChild(ogeOlustur("span", "tarih-blogu__gun", String(tarih.getDate())));
+  blok.appendChild(ogeOlustur("span", "tarih-blogu__ay", tarih.toLocaleDateString("tr-TR", { month: "short" })));
+  return blok;
+}
+
+
 /* ---------- 4. Bildirim, yükleniyor ve hata kutuları ---------- */
 
 // Ekranın altında birkaç saniye görünen kısa mesaj
@@ -260,7 +288,7 @@ function bildirimGoster(mesaj, tur) {
   }, 4500);
 }
 
-// Bir öğedeki sayıyı 0'dan gerçek değerine kadar sayarak gösterir ("%61", "12.400 ₺" gibi metinlerde de).
+// Bir öğedeki sayıyı 0'dan gerçek değerine kadar sayarak gösterir ("%61" gibi metinlerde de).
 // Sayının önündeki ve arkasındaki yazı aynen kalır. "Hareketi azalt" açıksa sayı doğrudan yazılır.
 function sayarakGoster(oge) {
   const metin = oge.textContent;
@@ -321,6 +349,19 @@ function hataKutusuGoster(kapsayici, aciklama, tekrarDeneFonksiyonu) {
   }
   kapsayici.replaceChildren(kutu);
   kapsayici.setAttribute("aria-busy", "false");
+}
+
+
+// Bütün açılır pencereler (<dialog class="pencere">): kapatma düğmesine (data-pencere-kapat)
+// veya pencerenin dışındaki karartılmış alana tıklanınca kapanır. Escape'i tarayıcı kendisi işler.
+function pencereleriKur() {
+  document.querySelectorAll("dialog.pencere").forEach(function (pencere) {
+    pencere.addEventListener("click", function (olay) {
+      if (olay.target === pencere || olay.target.closest("[data-pencere-kapat]")) {
+        pencere.close();
+      }
+    });
+  });
 }
 
 
@@ -598,8 +639,8 @@ function iPhoneMu() {
 }
 
 function servisCalisaniniKaydet() {
-  const guvenliAdresMi = window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-  if ("serviceWorker" in navigator && guvenliAdresMi) {
+  const guvenliBaglantiMi = window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+  if ("serviceWorker" in navigator && guvenliBaglantiMi) {
     navigator.serviceWorker.register("sw.js").catch(function () {
       // Kayıt başarısız olsa da site normal çalışır
     });
@@ -647,7 +688,7 @@ function belirmeAnimasyonunuKur() {
 /* ---------- 10. Sayfanın altında gezen kedi ve köpek ----------
    Alt bandın üst kenarında köpek soldan sağa, kedi sağdan sola yürür. Yalnızca süstür
    (aria-hidden); ama fareyle üstlerine tıklanınca başlarının üstünde bir kalp çıkar.
-   Çizimler aşağıdaki şekil listelerinden createElementNS ile üretilir; innerHTML kullanılmaz. */
+   Çizimler aşağıdaki şekil listelerinden createElementNS ile üretilir (HTML metni kullanılmaz). */
 
 const SVG_ADRESI = "http://www.w3.org/2000/svg";
 
@@ -827,6 +868,7 @@ function ikonlariCiz() {
 
 
 bildirimAlaniniHazirla();
+pencereleriKur();
 menuyuKur();
 temaDugmesiniKur();
 panelBaglantisiniAyarla();
