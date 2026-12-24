@@ -2412,7 +2412,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   background-color: var(--renk-yuzey);
 }
 
-.yedek-karti h3 {
+.yedek-karti h4 {
   margin: 0;
 }
 
@@ -2431,7 +2431,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   border-top: 1px solid var(--renk-cizgi);
 }
 
-.tehlike-alani h3 {
+.tehlike-alani h4 {
   font-family: var(--yazi-govde);
   font-size: 0.75rem;
   font-weight: 600;
@@ -2782,7 +2782,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   margin: 0;
 }
 
-/* Özet kartları: mama takibi ve kilo grafiği */
+/* Özet kartları: Kliniğim ve kilo grafiği */
 .ozet-izgara {
   display: grid;
   gap: var(--bosluk-3);
@@ -3106,12 +3106,6 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 
 .kurulum-icerik p {
   margin: 0;
-}
-
-.kayip-bolumu {
-  margin-top: var(--bosluk-6);
-  padding-top: var(--bosluk-5);
-  border-top: 1px solid var(--renk-cizgi);
 }
 
 /* ---------- Yazdırılabilir afişler (afis.html) ----------

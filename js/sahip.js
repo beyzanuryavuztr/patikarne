@@ -1659,3 +1659,14 @@ paylasFormunuHazirla();
 kayitFormunuHazirla();
 irkOnerileriniYukle();
 ekraniGuncelle();
+
+// Ana sayfadaki karolardan gelen "sahip.html#karne" gibi bağlantılar ilgili sekmeyi açar.
+// Sayfa zaten açıkken yalnızca # kısmı değişirse sayfa yenilenmez; "hashchange" olayı yakalanır.
+function sekmeyiAdrestenAc() {
+  const sekmeAdi = window.location.hash.slice(1);
+  if (document.getElementById("sekme-" + sekmeAdi)) {
+    sekmeyiAc(sekmeAdi);
+  }
+}
+window.addEventListener("hashchange", sekmeyiAdrestenAc);
+sekmeyiAdrestenAc();
