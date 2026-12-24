@@ -57,7 +57,7 @@
           <li><a href="index.html">Ana sayfa</a></li>
           <li><a href="index.html#rol" data-panel-linki aria-current="page">Panelim</a></li>
           <li><a href="rehber.html">Rehber</a></li>
-          <li><a href="klinikler.html">Klinikler için</a></li>
+          <li><a href="iletisim.html">İletişim</a></li>
         </ul>
         <button class="tema-dugmesi" type="button" aria-pressed="false">
           <svg class="ikon-ay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -95,7 +95,7 @@
               <button class="dugme dugme--birincil" type="button" data-hayvan-ekle>Hayvan ekle</button>
               <button id="ornek-yukle" class="dugme dugme--ikincil" type="button">Örnek verilerle deneyin</button>
             </div>
-            <p class="kucuk-metin ikincil-metin">Örnek veriler "Yedekle" bölümünden tek dokunuşla kaldırılabilir. Daha önce yedek aldıysanız <label class="metin-dugmesi" for="yedek-dosyasi-bos">yedekten geri yükleyin</label>.</p>
+            <p class="kucuk-metin ikincil-metin">Örnek veriler "Araçlar → Yedek ve veriler" kartından tek dokunuşla kaldırılabilir. Daha önce yedek aldıysanız <label class="metin-dugmesi" for="yedek-dosyasi-bos">yedekten geri yükleyin</label>.</p>
             <input id="yedek-dosyasi-bos" class="gorsel-gizli" type="file" accept=".json,application/json" data-yedek-yukle>
           </div>
         </div>
@@ -121,7 +121,7 @@
           <button class="sekme" type="button" data-sekme="karne" aria-pressed="false" aria-controls="sekme-karne">Karne</button>
           <button class="sekme" type="button" data-sekme="ekle" aria-pressed="false" aria-controls="sekme-ekle">Kayıt ekle</button>
           <button class="sekme" type="button" data-sekme="paylas" aria-pressed="false" aria-controls="sekme-paylas">Paylaş</button>
-          <button class="sekme" type="button" data-sekme="yedek" aria-pressed="false" aria-controls="sekme-yedek">Yedekle</button>
+          <button class="sekme" type="button" data-sekme="araclar" aria-pressed="false" aria-controls="sekme-araclar">Araçlar</button>
         </div>
 
         <!-- Özet: yaklaşan tarihler -->
@@ -137,54 +137,6 @@
             <section id="klinigim-karti" class="ozet-karti klinigim" aria-labelledby="klinigim-baslik" hidden>
               <h3 id="klinigim-baslik" class="ozet-karti__baslik">Kliniğim</h3>
               <div id="klinigim-icerik" class="klinigim__icerik"></div>
-            </section>
-
-            <!-- Yürüyüş havası (yalnızca köpekler; Open-Meteo API) -->
-            <section id="yuruyus-karti" class="ozet-karti" aria-labelledby="yuruyus-baslik" hidden>
-              <h3 id="yuruyus-baslik" class="ozet-karti__baslik">Yürüyüş havası</h3>
-              <div id="hava-durumu" class="hava-durumu" aria-live="polite"></div>
-              <form id="sehir-formu" class="form sehir-formu" novalidate>
-                <div class="alan">
-                  <label class="alan__etiket" for="sehir-adi">Şehir veya ilçe</label>
-                  <div class="satir-form">
-                    <input class="alan__girdi" id="sehir-adi" name="sehir" type="text" required minlength="2" maxlength="50" autocomplete="address-level2" placeholder="Ör. Rize, Çayeli" aria-describedby="sehir-adi-hata">
-                    <button class="dugme dugme--birincil" type="submit">Getir</button>
-                  </div>
-                  <p class="alan__hata" id="sehir-adi-hata" aria-live="polite"></p>
-                </div>
-                <button id="konum-kullan" class="dugme dugme--sade" type="button">Konumumu kullan</button>
-              </form>
-              <p class="kucuk-metin ikincil-metin hava-kaynak">Hava verisi: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Öneriler geneldir; hayvanınızın durumu için veterinerinize danışın.</p>
-            </section>
-
-            <!-- Mama takibi -->
-            <section class="ozet-karti" aria-labelledby="mama-baslik">
-              <h3 id="mama-baslik" class="ozet-karti__baslik">Mama takibi</h3>
-              <div id="mama-durumu" class="mama-durumu" aria-live="polite"></div>
-              <form id="mama-formu" class="form mama-formu" novalidate hidden>
-                <div class="form-izgara form-izgara--uclu">
-                  <div class="alan">
-                    <label class="alan__etiket" for="mama-paket">Paket (kg)</label>
-                    <input class="alan__girdi" id="mama-paket" name="paketKg" type="number" inputmode="decimal" required min="0.1" max="50" step="0.1" aria-describedby="mama-paket-hata">
-                    <p class="alan__hata" id="mama-paket-hata" aria-live="polite"></p>
-                  </div>
-                  <div class="alan">
-                    <label class="alan__etiket" for="mama-gunluk">Günlük miktar (g)</label>
-                    <input class="alan__girdi" id="mama-gunluk" name="gunlukGram" type="number" inputmode="numeric" required min="5" max="2000" step="1" aria-describedby="mama-gunluk-hata">
-                    <p class="alan__hata" id="mama-gunluk-hata" aria-live="polite"></p>
-                  </div>
-                  <div class="alan">
-                    <label class="alan__etiket" for="mama-baslangic">Paketi açtığınız gün</label>
-                    <input class="alan__girdi" id="mama-baslangic" name="baslangic" type="date" required data-max-mesaji="Paketi açtığınız gün bugünden sonra olamaz." aria-describedby="mama-baslangic-hata">
-                    <p class="alan__hata" id="mama-baslangic-hata" aria-live="polite"></p>
-                  </div>
-                </div>
-                <p class="alan__ipucu">Günlük miktarı mama paketindeki tablodan veya veterinerinizden öğrenebilirsiniz.</p>
-                <div class="dugme-grubu">
-                  <button class="dugme dugme--birincil" type="submit">Hesapla ve kaydet</button>
-                  <button id="mama-vazgec" class="dugme dugme--sade" type="button">Vazgeç</button>
-                </div>
-              </form>
             </section>
 
             <!-- Kilo grafiği (SVG, kütüphanesiz) -->
@@ -331,133 +283,217 @@
           </div>
           <p class="not-kutusu kaynak-notu">Bağlantı karnedeki bilgileri içinde taşır; bağlantıyı alan herkes bu bilgileri görebilir. Fotoğraf bağlantıya eklenmez. Yalnızca güvendiğiniz kişilere gönderin.</p>
 
-          <!-- Bakıcı notu: bakıcıya gönderilen bakım talimatları bağlantısı -->
-          <section class="kayip-bolumu" aria-labelledby="bakici-baslik">
-            <h3 id="bakici-baslik">Bakıcıya not bırakın</h3>
-            <p class="ikincil-metin">Tatile mi gidiyorsunuz? Beslenme, ilaç ve alışkanlık bilgilerini tek bir bağlantıyla bakıcıya gönderin. Bağlantıda sizi ve kliniğinizi tek dokunuşla arama düğmeleri de bulunur.</p>
-            <form id="bakici-formu" class="form form-kutusu" novalidate>
-              <div class="form-izgara">
-                <div class="alan">
-                  <label class="alan__etiket" for="bakici-baslangic">Başlangıç <span class="alan__zorunlu">(zorunlu)</span></label>
-                  <input class="alan__girdi" id="bakici-baslangic" name="baslangic" type="date" required aria-describedby="bakici-baslangic-hata">
-                  <p class="alan__hata" id="bakici-baslangic-hata" aria-live="polite"></p>
-                </div>
-                <div class="alan">
-                  <label class="alan__etiket" for="bakici-bitis">Bitiş <span class="alan__zorunlu">(zorunlu)</span></label>
-                  <input class="alan__girdi" id="bakici-bitis" name="bitis" type="date" required aria-describedby="bakici-bitis-hata">
-                  <p class="alan__hata" id="bakici-bitis-hata" aria-live="polite"></p>
-                </div>
-                <div class="alan">
-                  <label class="alan__etiket" for="bakici-tel">Size ulaşılacak telefon <span class="alan__zorunlu">(zorunlu)</span></label>
-                  <input class="alan__girdi" id="bakici-tel" name="tel" type="tel" inputmode="tel" required maxlength="20" placeholder="05XX XXX XX XX" aria-describedby="bakici-tel-hata">
-                  <p class="alan__hata" id="bakici-tel-hata" aria-live="polite"></p>
-                </div>
-                <div class="alan">
-                  <label class="alan__etiket" for="bakici-ad">Adınız</label>
-                  <input class="alan__girdi" id="bakici-ad" name="ad" type="text" maxlength="60" autocomplete="name" aria-describedby="bakici-ad-hata">
-                  <p class="alan__hata" id="bakici-ad-hata" aria-live="polite"></p>
-                </div>
-                <div class="alan alan--genis">
-                  <label class="alan__etiket" for="bakici-beslenme">Beslenme</label>
-                  <textarea class="alan__girdi alan__girdi--kisa" id="bakici-beslenme" name="beslenme" maxlength="300" placeholder="Ör. Sabah ve akşam 90 g kuru mama; suyunu her gün tazeleyin." aria-describedby="bakici-beslenme-hata"></textarea>
-                  <p class="alan__hata" id="bakici-beslenme-hata" aria-live="polite"></p>
-                </div>
-                <div class="alan alan--genis">
-                  <label class="alan__etiket" for="bakici-ilaclar">İlaçlar ve saatleri</label>
-                  <textarea class="alan__girdi alan__girdi--kisa" id="bakici-ilaclar" name="ilaclar" maxlength="300" placeholder="Yoksa boş bırakın." aria-describedby="bakici-ilaclar-hata"></textarea>
-                  <p class="alan__hata" id="bakici-ilaclar-hata" aria-live="polite"></p>
-                </div>
-                <div class="alan alan--genis">
-                  <label class="alan__etiket" for="bakici-aliskanliklar">Yürüyüş, oyun ve alışkanlıklar</label>
-                  <textarea class="alan__girdi alan__girdi--kisa" id="bakici-aliskanliklar" name="aliskanliklar" maxlength="300" placeholder="Ör. Günde iki yürüyüş; bisikletlerden korkar, tasmayı bırakmayın." aria-describedby="bakici-aliskanliklar-hata"></textarea>
-                  <p class="alan__hata" id="bakici-aliskanliklar-hata" aria-live="polite"></p>
-                </div>
-                <div class="alan alan--genis">
-                  <label class="alan__etiket" for="bakici-notlar">Diğer notlar</label>
-                  <textarea class="alan__girdi alan__girdi--kisa" id="bakici-notlar" name="notlar" maxlength="300" aria-describedby="bakici-notlar-hata"></textarea>
-                  <p class="alan__hata" id="bakici-notlar-hata" aria-live="polite"></p>
-                </div>
-              </div>
-              <button class="dugme dugme--birincil" type="submit">Bakıcı bağlantısı oluştur</button>
-            </form>
-            <div id="bakici-sonuc" class="paylas-sonuc" hidden>
-              <label class="alan__etiket" for="bakici-baglanti">Bakıcı bağlantınız hazır</label>
-              <input class="alan__girdi" id="bakici-baglanti" type="text" readonly>
-              <div class="dugme-grubu">
-                <a id="bakici-whatsapp" class="dugme dugme--birincil" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp ile gönder</a>
-                <button id="bakici-kopyala" class="dugme dugme--ikincil" type="button">Kopyala</button>
-                <a id="bakici-onizle" class="dugme dugme--sade" href="karne.html" target="_blank" rel="noopener">Önizle</a>
-              </div>
-            </div>
-          </section>
-
-          <!-- Kayıp ilanı: yazdırılabilir A4 afiş -->
-          <section class="kayip-bolumu" aria-labelledby="kayip-baslik">
-            <h3 id="kayip-baslik">Kayıp ilanı hazırlayın</h3>
-            <p class="ikincil-metin">Umarız hiç gerekmez. Gerekirse fotoğraflı, QR kodlu bir A4 ilanı saniyeler içinde hazırlayıp yazdırabilirsiniz.</p>
-            <form id="kayip-formu" class="form form-kutusu" novalidate>
-              <div class="form-izgara">
-                <div class="alan">
-                  <label class="alan__etiket" for="kayip-yer">Son görüldüğü yer <span class="alan__zorunlu">(zorunlu)</span></label>
-                  <input class="alan__girdi" id="kayip-yer" name="yer" type="text" required minlength="3" maxlength="80" placeholder="Ör. Çayeli, Merkez Mahallesi" aria-describedby="kayip-yer-hata">
-                  <p class="alan__hata" id="kayip-yer-hata" aria-live="polite"></p>
-                </div>
-                <div class="alan">
-                  <label class="alan__etiket" for="kayip-tarih">Son görüldüğü tarih <span class="alan__zorunlu">(zorunlu)</span></label>
-                  <input class="alan__girdi" id="kayip-tarih" name="tarih" type="date" required data-max-mesaji="Tarih bugünden sonra olamaz." aria-describedby="kayip-tarih-hata">
-                  <p class="alan__hata" id="kayip-tarih-hata" aria-live="polite"></p>
-                </div>
-                <div class="alan">
-                  <label class="alan__etiket" for="kayip-tel">Ulaşılacak telefon <span class="alan__zorunlu">(zorunlu)</span></label>
-                  <input class="alan__girdi" id="kayip-tel" name="tel" type="tel" inputmode="tel" required maxlength="20" placeholder="05XX XXX XX XX" aria-describedby="kayip-tel-hata">
-                  <p class="alan__hata" id="kayip-tel-hata" aria-live="polite"></p>
-                </div>
-                <div class="alan">
-                  <label class="alan__etiket" for="kayip-odul">Ödül</label>
-                  <input class="alan__girdi" id="kayip-odul" name="odul" type="text" maxlength="40" placeholder="İsteğe bağlı" aria-describedby="kayip-odul-hata">
-                  <p class="alan__hata" id="kayip-odul-hata" aria-live="polite"></p>
-                </div>
-                <div class="alan alan--genis">
-                  <label class="alan__etiket" for="kayip-aciklama">Ayırt edici özellikler</label>
-                  <textarea class="alan__girdi alan__girdi--kisa" id="kayip-aciklama" name="aciklama" maxlength="200" placeholder="Ör. Kırmızı tasmalı, sol kulağında beyaz leke, ürkek; kovalamayın." aria-describedby="kayip-aciklama-hata"></textarea>
-                  <p class="alan__hata" id="kayip-aciklama-hata" aria-live="polite"></p>
-                </div>
-              </div>
-              <p class="alan__ipucu">Telefon numaranız ilanda ve QR kodunda yer alır (QR kodu api.qrserver.com hizmetiyle oluşturulur). İlan yalnızca bu cihazda hazırlanır.</p>
-              <button class="dugme dugme--birincil" type="submit">İlanı hazırla</button>
-            </form>
-          </section>
         </section>
 
-        <!-- Yedekleme ve veri yönetimi -->
-        <section id="sekme-yedek" class="sekme-paneli" aria-labelledby="yedek-baslik" hidden>
+        <!-- Araçlar: dokunulunca açılan kartlar; aynı anda biri açık kalır -->
+        <section id="sekme-araclar" class="sekme-paneli" aria-labelledby="araclar-baslik" hidden>
           <header class="sekme-paneli__ust">
-            <h2 id="yedek-baslik">Yedekle ve geri yükle</h2>
-          </header>
-          <div class="yedek-izgara">
-            <article class="yedek-karti">
-              <h3>Yedek indir</h3>
-              <p>Kayıtlarınız yalnızca bu tarayıcıda durur. Telefon değiştirdiğinizde veya tarayıcı verilerini sildiğinizde kaybolmaması için ara sıra yedek alın.</p>
-              <button id="yedek-indir" class="dugme dugme--birincil" type="button">Yedeği indir (.json)</button>
-            </article>
-            <article class="yedek-karti">
-              <h3>Yedekten geri yükle</h3>
-              <p>Daha önce indirdiğiniz Patikarne yedek dosyasını seçin. Bu cihazdaki mevcut kayıtların yerini alır.</p>
-              <label class="dugme dugme--ikincil" for="yedek-dosyasi">Dosya seç</label>
-              <input id="yedek-dosyasi" class="gorsel-gizli" type="file" accept=".json,application/json" data-yedek-yukle>
-            </article>
-            <article id="kurulum-karti" class="yedek-karti">
-              <h3>Uygulama olarak yükleyin</h3>
-              <p>Patikarne'yi ana ekranınıza ekleyin: simgesinden tek dokunuşla açılır, internet yokken de çalışır. iPhone'da ana ekrana eklenen uygulamanın verileri tarayıcıya göre daha uzun süre korunur.</p>
-              <div id="kurulum-icerik" class="kurulum-icerik"></div>
-            </article>
-          </div>
-          <div class="tehlike-alani">
-            <h3>Verileri kaldır</h3>
-            <div class="dugme-grubu">
-              <button id="ornekleri-kaldir" class="dugme dugme--ikincil" type="button">Örnek verileri kaldır</button>
-              <button id="hepsini-sil" class="dugme dugme--sade tehlike-metni" type="button">Bu cihazdaki bütün kayıtları sil</button>
+            <div>
+              <h2 id="araclar-baslik">Araçlar</h2>
+              <p class="kucuk-metin ikincil-metin">Günlük bakım için yardımcılar. Bir karta dokunun, yerinde açılsın.</p>
             </div>
+          </header>
+          <div class="arac-grubu">
+            <!-- Yürüyüş havası (yalnızca köpekler; Open-Meteo API) -->
+            <details id="yuruyus-karti" class="arac hikon-tetik" name="sahip-araclari" hidden>
+              <summary class="arac__ozet">
+                <span class="hikon" data-ikon="gunes"></span>
+                <h3 id="yuruyus-baslik" class="arac__baslik">Yürüyüş havası</h3>
+                <span class="arac__aciklama">Hava durumuna göre bugün ne zaman yürüyüşe çıkılır</span>
+              </summary>
+              <div class="arac__icerik">
+                <div id="hava-durumu" class="hava-durumu" aria-live="polite"></div>
+                <form id="sehir-formu" class="form sehir-formu" novalidate>
+                  <div class="alan">
+                    <label class="alan__etiket" for="sehir-adi">Şehir veya ilçe</label>
+                    <div class="satir-form">
+                      <input class="alan__girdi" id="sehir-adi" name="sehir" type="text" required minlength="2" maxlength="50" autocomplete="address-level2" placeholder="Ör. Rize, Çayeli" aria-describedby="sehir-adi-hata">
+                      <button class="dugme dugme--birincil" type="submit">Getir</button>
+                    </div>
+                    <p class="alan__hata" id="sehir-adi-hata" aria-live="polite"></p>
+                  </div>
+                  <button id="konum-kullan" class="dugme dugme--sade" type="button">Konumumu kullan</button>
+                </form>
+                <p class="kucuk-metin ikincil-metin hava-kaynak">Hava verisi: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Öneriler geneldir; hayvanınızın durumu için veterinerinize danışın.</p>
+              </div>
+            </details>
+            <!-- Mama takibi -->
+            <details id="mama-karti" class="arac hikon-tetik" name="sahip-araclari">
+              <summary class="arac__ozet">
+                <span class="hikon" data-ikon="mama"></span>
+                <h3 id="mama-baslik" class="arac__baslik">Mama takibi</h3>
+                <span class="arac__aciklama">Paketin ne zaman biteceğini önceden görün</span>
+              </summary>
+              <div class="arac__icerik">
+                <div id="mama-durumu" class="mama-durumu" aria-live="polite"></div>
+                <form id="mama-formu" class="form mama-formu" novalidate hidden>
+                  <div class="form-izgara form-izgara--uclu">
+                    <div class="alan">
+                      <label class="alan__etiket" for="mama-paket">Paket (kg)</label>
+                      <input class="alan__girdi" id="mama-paket" name="paketKg" type="number" inputmode="decimal" required min="0.1" max="50" step="0.1" aria-describedby="mama-paket-hata">
+                      <p class="alan__hata" id="mama-paket-hata" aria-live="polite"></p>
+                    </div>
+                    <div class="alan">
+                      <label class="alan__etiket" for="mama-gunluk">Günlük miktar (g)</label>
+                      <input class="alan__girdi" id="mama-gunluk" name="gunlukGram" type="number" inputmode="numeric" required min="5" max="2000" step="1" aria-describedby="mama-gunluk-hata">
+                      <p class="alan__hata" id="mama-gunluk-hata" aria-live="polite"></p>
+                    </div>
+                    <div class="alan">
+                      <label class="alan__etiket" for="mama-baslangic">Paketi açtığınız gün</label>
+                      <input class="alan__girdi" id="mama-baslangic" name="baslangic" type="date" required data-max-mesaji="Paketi açtığınız gün bugünden sonra olamaz." aria-describedby="mama-baslangic-hata">
+                      <p class="alan__hata" id="mama-baslangic-hata" aria-live="polite"></p>
+                    </div>
+                  </div>
+                  <p class="alan__ipucu">Günlük miktarı mama paketindeki tablodan veya veterinerinizden öğrenebilirsiniz.</p>
+                  <div class="dugme-grubu">
+                    <button class="dugme dugme--birincil" type="submit">Hesapla ve kaydet</button>
+                    <button id="mama-vazgec" class="dugme dugme--sade" type="button">Vazgeç</button>
+                  </div>
+                </form>
+              </div>
+            </details>
+            <!-- Bakıcı notu: bakıcıya gönderilen bakım talimatları bağlantısı -->
+            <details id="bakici-karti" class="arac hikon-tetik" name="sahip-araclari">
+              <summary class="arac__ozet">
+                <span class="hikon" data-ikon="ev"></span>
+                <h3 id="bakici-baslik" class="arac__baslik">Bakıcıya not bırakın</h3>
+                <span class="arac__aciklama">Beslenme, ilaç ve alışkanlıkları tek bağlantıyla gönderin</span>
+              </summary>
+              <div class="arac__icerik">
+                <p class="ikincil-metin">Tatile mi gidiyorsunuz? Beslenme, ilaç ve alışkanlık bilgilerini tek bir bağlantıyla bakıcıya gönderin. Bağlantıda sizi ve kliniğinizi tek dokunuşla arama düğmeleri de bulunur.</p>
+                <form id="bakici-formu" class="form form-kutusu" novalidate>
+                  <div class="form-izgara">
+                    <div class="alan">
+                      <label class="alan__etiket" for="bakici-baslangic">Başlangıç <span class="alan__zorunlu">(zorunlu)</span></label>
+                      <input class="alan__girdi" id="bakici-baslangic" name="baslangic" type="date" required aria-describedby="bakici-baslangic-hata">
+                      <p class="alan__hata" id="bakici-baslangic-hata" aria-live="polite"></p>
+                    </div>
+                    <div class="alan">
+                      <label class="alan__etiket" for="bakici-bitis">Bitiş <span class="alan__zorunlu">(zorunlu)</span></label>
+                      <input class="alan__girdi" id="bakici-bitis" name="bitis" type="date" required aria-describedby="bakici-bitis-hata">
+                      <p class="alan__hata" id="bakici-bitis-hata" aria-live="polite"></p>
+                    </div>
+                    <div class="alan">
+                      <label class="alan__etiket" for="bakici-tel">Size ulaşılacak telefon <span class="alan__zorunlu">(zorunlu)</span></label>
+                      <input class="alan__girdi" id="bakici-tel" name="tel" type="tel" inputmode="tel" required maxlength="20" placeholder="05XX XXX XX XX" aria-describedby="bakici-tel-hata">
+                      <p class="alan__hata" id="bakici-tel-hata" aria-live="polite"></p>
+                    </div>
+                    <div class="alan">
+                      <label class="alan__etiket" for="bakici-ad">Adınız</label>
+                      <input class="alan__girdi" id="bakici-ad" name="ad" type="text" maxlength="60" autocomplete="name" aria-describedby="bakici-ad-hata">
+                      <p class="alan__hata" id="bakici-ad-hata" aria-live="polite"></p>
+                    </div>
+                    <div class="alan alan--genis">
+                      <label class="alan__etiket" for="bakici-beslenme">Beslenme</label>
+                      <textarea class="alan__girdi alan__girdi--kisa" id="bakici-beslenme" name="beslenme" maxlength="300" placeholder="Ör. Sabah ve akşam 90 g kuru mama; suyunu her gün tazeleyin." aria-describedby="bakici-beslenme-hata"></textarea>
+                      <p class="alan__hata" id="bakici-beslenme-hata" aria-live="polite"></p>
+                    </div>
+                    <div class="alan alan--genis">
+                      <label class="alan__etiket" for="bakici-ilaclar">İlaçlar ve saatleri</label>
+                      <textarea class="alan__girdi alan__girdi--kisa" id="bakici-ilaclar" name="ilaclar" maxlength="300" placeholder="Yoksa boş bırakın." aria-describedby="bakici-ilaclar-hata"></textarea>
+                      <p class="alan__hata" id="bakici-ilaclar-hata" aria-live="polite"></p>
+                    </div>
+                    <div class="alan alan--genis">
+                      <label class="alan__etiket" for="bakici-aliskanliklar">Yürüyüş, oyun ve alışkanlıklar</label>
+                      <textarea class="alan__girdi alan__girdi--kisa" id="bakici-aliskanliklar" name="aliskanliklar" maxlength="300" placeholder="Ör. Günde iki yürüyüş; bisikletlerden korkar, tasmayı bırakmayın." aria-describedby="bakici-aliskanliklar-hata"></textarea>
+                      <p class="alan__hata" id="bakici-aliskanliklar-hata" aria-live="polite"></p>
+                    </div>
+                    <div class="alan alan--genis">
+                      <label class="alan__etiket" for="bakici-notlar">Diğer notlar</label>
+                      <textarea class="alan__girdi alan__girdi--kisa" id="bakici-notlar" name="notlar" maxlength="300" aria-describedby="bakici-notlar-hata"></textarea>
+                      <p class="alan__hata" id="bakici-notlar-hata" aria-live="polite"></p>
+                    </div>
+                  </div>
+                  <button class="dugme dugme--birincil" type="submit">Bakıcı bağlantısı oluştur</button>
+                </form>
+                <div id="bakici-sonuc" class="paylas-sonuc" hidden>
+                  <label class="alan__etiket" for="bakici-baglanti">Bakıcı bağlantınız hazır</label>
+                  <input class="alan__girdi" id="bakici-baglanti" type="text" readonly>
+                  <div class="dugme-grubu">
+                    <a id="bakici-whatsapp" class="dugme dugme--birincil" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp ile gönder</a>
+                    <button id="bakici-kopyala" class="dugme dugme--ikincil" type="button">Kopyala</button>
+                    <a id="bakici-onizle" class="dugme dugme--sade" href="karne.html" target="_blank" rel="noopener">Önizle</a>
+                  </div>
+                </div>
+              </div>
+            </details>
+            <!-- Kayıp ilanı: yazdırılabilir A4 afiş -->
+            <details id="kayip-karti" class="arac hikon-tetik" name="sahip-araclari">
+              <summary class="arac__ozet">
+                <span class="hikon" data-ikon="pati"></span>
+                <h3 id="kayip-baslik" class="arac__baslik">Kayıp ilanı hazırlayın</h3>
+                <span class="arac__aciklama">Fotoğraflı, QR kodlu A4 ilanı saniyeler içinde</span>
+              </summary>
+              <div class="arac__icerik">
+                <p class="ikincil-metin">Umarız hiç gerekmez. Gerekirse fotoğraflı, QR kodlu bir A4 ilanı saniyeler içinde hazırlayıp yazdırabilirsiniz.</p>
+                <form id="kayip-formu" class="form form-kutusu" novalidate>
+                  <div class="form-izgara">
+                    <div class="alan">
+                      <label class="alan__etiket" for="kayip-yer">Son görüldüğü yer <span class="alan__zorunlu">(zorunlu)</span></label>
+                      <input class="alan__girdi" id="kayip-yer" name="yer" type="text" required minlength="3" maxlength="80" placeholder="Ör. Çayeli, Merkez Mahallesi" aria-describedby="kayip-yer-hata">
+                      <p class="alan__hata" id="kayip-yer-hata" aria-live="polite"></p>
+                    </div>
+                    <div class="alan">
+                      <label class="alan__etiket" for="kayip-tarih">Son görüldüğü tarih <span class="alan__zorunlu">(zorunlu)</span></label>
+                      <input class="alan__girdi" id="kayip-tarih" name="tarih" type="date" required data-max-mesaji="Tarih bugünden sonra olamaz." aria-describedby="kayip-tarih-hata">
+                      <p class="alan__hata" id="kayip-tarih-hata" aria-live="polite"></p>
+                    </div>
+                    <div class="alan">
+                      <label class="alan__etiket" for="kayip-tel">Ulaşılacak telefon <span class="alan__zorunlu">(zorunlu)</span></label>
+                      <input class="alan__girdi" id="kayip-tel" name="tel" type="tel" inputmode="tel" required maxlength="20" placeholder="05XX XXX XX XX" aria-describedby="kayip-tel-hata">
+                      <p class="alan__hata" id="kayip-tel-hata" aria-live="polite"></p>
+                    </div>
+                    <div class="alan">
+                      <label class="alan__etiket" for="kayip-odul">Ödül</label>
+                      <input class="alan__girdi" id="kayip-odul" name="odul" type="text" maxlength="40" placeholder="İsteğe bağlı" aria-describedby="kayip-odul-hata">
+                      <p class="alan__hata" id="kayip-odul-hata" aria-live="polite"></p>
+                    </div>
+                    <div class="alan alan--genis">
+                      <label class="alan__etiket" for="kayip-aciklama">Ayırt edici özellikler</label>
+                      <textarea class="alan__girdi alan__girdi--kisa" id="kayip-aciklama" name="aciklama" maxlength="200" placeholder="Ör. Kırmızı tasmalı, sol kulağında beyaz leke, ürkek; kovalamayın." aria-describedby="kayip-aciklama-hata"></textarea>
+                      <p class="alan__hata" id="kayip-aciklama-hata" aria-live="polite"></p>
+                    </div>
+                  </div>
+                  <p class="alan__ipucu">Telefon numaranız ilanda ve QR kodunda yer alır (QR kodu api.qrserver.com hizmetiyle oluşturulur). İlan yalnızca bu cihazda hazırlanır.</p>
+                  <button class="dugme dugme--birincil" type="submit">İlanı hazırla</button>
+                </form>
+              </div>
+            </details>
+            <!-- Yedekleme, uygulama olarak kurulum ve veri yönetimi -->
+            <details id="veri-karti" class="arac hikon-tetik" name="sahip-araclari">
+              <summary class="arac__ozet">
+                <span class="hikon" data-ikon="yedek"></span>
+                <h3 id="yedek-baslik" class="arac__baslik">Yedek ve veriler</h3>
+                <span class="arac__aciklama">Yedek indirin, geri yükleyin, uygulama olarak kurun</span>
+              </summary>
+              <div class="arac__icerik">
+                <div class="yedek-izgara">
+                  <article class="yedek-karti">
+                    <h4>Yedek indir</h4>
+                    <p>Kayıtlarınız yalnızca bu tarayıcıda durur. Telefon değiştirdiğinizde veya tarayıcı verilerini sildiğinizde kaybolmaması için ara sıra yedek alın.</p>
+                    <button id="yedek-indir" class="dugme dugme--birincil" type="button">Yedeği indir (.json)</button>
+                  </article>
+                  <article class="yedek-karti">
+                    <h4>Yedekten geri yükle</h4>
+                    <p>Daha önce indirdiğiniz Patikarne yedek dosyasını seçin. Bu cihazdaki mevcut kayıtların yerini alır.</p>
+                    <label class="dugme dugme--ikincil" for="yedek-dosyasi">Dosya seç</label>
+                    <input id="yedek-dosyasi" class="gorsel-gizli" type="file" accept=".json,application/json" data-yedek-yukle>
+                  </article>
+                  <article id="kurulum-karti" class="yedek-karti">
+                    <h4>Uygulama olarak yükleyin</h4>
+                    <p>Patikarne'yi ana ekranınıza ekleyin: simgesinden tek dokunuşla açılır, internet yokken de çalışır. iPhone'da ana ekrana eklenen uygulamanın verileri tarayıcıya göre daha uzun süre korunur.</p>
+                    <div id="kurulum-icerik" class="kurulum-icerik"></div>
+                  </article>
+                </div>
+                <div class="tehlike-alani">
+                  <h4>Verileri kaldır</h4>
+                  <div class="dugme-grubu">
+                    <button id="ornekleri-kaldir" class="dugme dugme--ikincil" type="button">Örnek verileri kaldır</button>
+                    <button id="hepsini-sil" class="dugme dugme--sade tehlike-metni" type="button">Bu cihazdaki bütün kayıtları sil</button>
+                  </div>
+                </div>
+              </div>
+            </details>
           </div>
         </section>
       </div>
@@ -559,7 +595,7 @@
           <ul class="alt-bant__liste">
             <li><a href="index.html">Ana sayfa</a></li>
             <li><a href="rehber.html">Rehber</a></li>
-            <li><a href="klinikler.html">Klinikler için</a></li>
+            <li><a href="iletisim.html">İletişim</a></li>
           </ul>
         </nav>
         <div>

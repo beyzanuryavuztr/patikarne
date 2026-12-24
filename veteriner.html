@@ -57,7 +57,7 @@
           <li><a href="index.html">Ana sayfa</a></li>
           <li><a href="index.html#rol" data-panel-linki aria-current="page">Panelim</a></li>
           <li><a href="rehber.html">Rehber</a></li>
-          <li><a href="klinikler.html">Klinikler için</a></li>
+          <li><a href="iletisim.html">İletişim</a></li>
         </ul>
         <button class="tema-dugmesi" type="button" aria-pressed="false">
           <svg class="ikon-ay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -87,7 +87,7 @@
 
     <div class="kapsayici vet-izgara">
       <div class="vet-izgara__ana">
-        <!-- Bu ayın özeti: hatırlatmaların kliniğe kazandırdıkları -->
+        <!-- Bu ayın özeti: yaklaşan aşılar ve hatırlatmaların sonucu -->
         <section class="vet-bolum" aria-labelledby="istatistik-baslik">
           <header class="sekme-paneli__ust">
             <h2 id="istatistik-baslik">Bu ay</h2>
@@ -133,25 +133,6 @@
       </div>
 
       <div class="vet-izgara__yan">
-        <!-- Müşteri daveti: kliniğe özel bağlantı ve tezgâh afişi -->
-        <section id="davet-bolumu" class="vet-bolum vet-kutu vet-kutu--vurgulu" aria-labelledby="davet-baslik">
-          <h2 id="davet-baslik" class="vet-kutu__baslik">Müşterilerinizi davet edin</h2>
-          <p class="kucuk-metin ikincil-metin">Bu bağlantıyı veya tezgâh afişindeki QR kodunu paylaşın. Müşterileriniz Patikarne'yi kliniğinizin adı ve rengiyle açar, karnelerini size tek dokunuşla gönderir.</p>
-          <div id="davet-icerik" class="davet-icerik"></div>
-        </section>
-
-        <!-- Hasta listesini Excel/CSV'den içe aktarma -->
-        <section id="aktarim-bolumu" class="vet-bolum vet-kutu" aria-labelledby="aktarim-baslik">
-          <h2 id="aktarim-baslik" class="vet-kutu__baslik">Hasta listenizi aktarın</h2>
-          <p class="kucuk-metin ikincil-metin">Klinik yazılımınızdan veya Excel'den "aşısı yaklaşanlar" listesini CSV olarak kaydedip yükleyin; hatırlatma listesi hemen dolar. Aynı dosyayı tekrar yüklemek kayıtları çoğaltmaz.</p>
-          <div class="dugme-grubu">
-            <label class="dugme dugme--birincil" for="aktarim-dosyasi">CSV dosyası seç</label>
-            <input id="aktarim-dosyasi" class="gorsel-gizli" type="file" accept=".csv,text/csv,.txt">
-            <button id="sablon-indir" class="dugme dugme--sade" type="button">Örnek şablonu indir</button>
-          </div>
-          <div id="aktarim-onizleme" class="aktarim-onizleme" aria-live="polite"></div>
-        </section>
-
         <!-- Bugünkü randevular -->
         <section class="vet-bolum vet-kutu" aria-labelledby="randevu-baslik">
           <h2 id="randevu-baslik" class="vet-kutu__baslik">Bugünkü randevular</h2>
@@ -172,46 +153,79 @@
           </form>
         </section>
 
-        <!-- Klinik ayarları -->
-        <section id="klinik-ayarlari" class="vet-bolum vet-kutu" aria-labelledby="ayar-baslik">
-          <h2 id="ayar-baslik" class="vet-kutu__baslik">Klinik ayarları</h2>
-          <p id="ayar-uyari" class="not-kutusu not-kutusu--uyari" hidden>Başlamadan önce klinik adınızı kaydedin; hatırlatma mesajlarında bu ad kullanılır.</p>
-          <form id="klinik-formu" class="form" novalidate>
-            <div class="alan">
-              <label class="alan__etiket" for="klinik-ad">Klinik adı <span class="alan__zorunlu">(zorunlu)</span></label>
-              <input class="alan__girdi" id="klinik-ad" name="ad" type="text" required minlength="2" maxlength="80" autocomplete="organization" aria-describedby="klinik-ad-hata">
-              <p class="alan__hata" id="klinik-ad-hata" aria-live="polite"></p>
+        <!-- Klinik araçları: dokunulunca açılır, aynı anda biri açık kalır -->
+        <section class="vet-bolum arac-grubu" aria-labelledby="araclar-baslik">
+          <h2 id="araclar-baslik" class="vet-kutu__baslik">Klinik araçları</h2>
+          <!-- Müşteri daveti: kliniğe özel bağlantı ve tezgâh afişi -->
+          <details id="davet-bolumu" class="arac hikon-tetik" name="klinik-araclari">
+            <summary class="arac__ozet">
+              <span class="hikon" data-ikon="ucak"></span>
+              <h3 id="davet-baslik" class="arac__baslik">Müşterilerinizi davet edin</h3>
+              <span class="arac__aciklama">Kliniğinize özel bağlantı ve QR'lı tezgâh afişi</span>
+            </summary>
+            <div class="arac__icerik">
+              <p class="kucuk-metin ikincil-metin">Bu bağlantıyı veya tezgâh afişindeki QR kodunu paylaşın. Müşterileriniz Patikarne'yi kliniğinizin adı ve rengiyle açar, karnelerini size tek dokunuşla gönderir.</p>
+              <div id="davet-icerik" class="davet-icerik"></div>
             </div>
-            <div class="alan">
-              <label class="alan__etiket" for="klinik-tel">Klinik WhatsApp numarası</label>
-              <input class="alan__girdi" id="klinik-tel" name="tel" type="tel" inputmode="tel" maxlength="20" placeholder="05XX XXX XX XX" aria-describedby="klinik-tel-hata">
-              <p class="alan__hata" id="klinik-tel-hata" aria-live="polite"></p>
-            </div>
-            <div class="alan">
-              <label class="alan__etiket" for="klinik-ucret">Ortalama işlem ücreti (₺)</label>
-              <input class="alan__girdi" id="klinik-ucret" name="ucret" type="number" inputmode="numeric" min="0" max="100000" step="1" placeholder="750" aria-describedby="klinik-ucret-ipucu klinik-ucret-hata">
-              <p class="alan__ipucu" id="klinik-ucret-ipucu">Aylık özetteki tahmini gelir için; aşı veya kontrol başına ortalama.</p>
-              <p class="alan__hata" id="klinik-ucret-hata" aria-live="polite"></p>
-            </div>
-            <div class="alan">
-              <label class="alan__etiket" for="klinik-mesaj">Hatırlatma mesajı</label>
-              <textarea class="alan__girdi alan__girdi--kisa" id="klinik-mesaj" name="mesaj" maxlength="500" aria-describedby="klinik-mesaj-ipucu klinik-mesaj-hata"></textarea>
-              <p class="alan__ipucu" id="klinik-mesaj-ipucu">Kullanılabilecek alanlar: {sahip} {hayvan} {uygulama} {tarih} {klinik}. Boş bırakılırsa varsayılan mesaj kullanılır.</p>
-              <p class="alan__hata" id="klinik-mesaj-hata" aria-live="polite"></p>
-            </div>
-            <div class="alan">
-              <label class="alan__etiket" for="klinik-renk">Kurumsal renk</label>
-              <div class="renk-secici">
-                <input class="renk-secici__girdi" id="klinik-renk" name="renk" type="color" value="#c4302a" aria-describedby="klinik-renk-bilgi klinik-renk-hata">
-                <p class="alan__ipucu" id="klinik-renk-bilgi"></p>
+          </details>
+          <!-- Hasta listesini Excel/CSV'den içe aktarma -->
+          <details id="aktarim-bolumu" class="arac hikon-tetik" name="klinik-araclari">
+            <summary class="arac__ozet">
+              <span class="hikon" data-ikon="yedek"></span>
+              <h3 id="aktarim-baslik" class="arac__baslik">Hasta listenizi aktarın</h3>
+              <span class="arac__aciklama">Excel'den CSV ile hatırlatma listesini doldurun</span>
+            </summary>
+            <div class="arac__icerik">
+              <p class="kucuk-metin ikincil-metin">Klinik yazılımınızdan veya Excel'den "aşısı yaklaşanlar" listesini CSV olarak kaydedip yükleyin; hatırlatma listesi hemen dolar. Aynı dosyayı tekrar yüklemek kayıtları çoğaltmaz.</p>
+              <div class="dugme-grubu">
+                <label class="dugme dugme--birincil" for="aktarim-dosyasi">CSV dosyası seç</label>
+                <input id="aktarim-dosyasi" class="gorsel-gizli" type="file" accept=".csv,text/csv,.txt">
+                <button id="sablon-indir" class="dugme dugme--sade" type="button">Örnek şablonu indir</button>
               </div>
-              <p class="alan__hata" id="klinik-renk-hata" aria-live="polite"></p>
+              <div id="aktarim-onizleme" class="aktarim-onizleme" aria-live="polite"></div>
             </div>
-            <div class="dugme-grubu">
-              <button class="dugme dugme--birincil" type="submit">Kaydet</button>
-              <button id="renk-sifirla" class="dugme dugme--sade" type="button">Varsayılan renk</button>
+          </details>
+          <!-- Klinik ayarları -->
+          <details id="klinik-ayarlari" class="arac hikon-tetik" name="klinik-araclari">
+            <summary class="arac__ozet">
+              <span class="hikon" data-ikon="ev"></span>
+              <h3 id="ayar-baslik" class="arac__baslik">Klinik ayarları</h3>
+              <span class="arac__aciklama">Ad, WhatsApp numarası, mesaj ve kurumsal renk</span>
+            </summary>
+            <div class="arac__icerik">
+              <p id="ayar-uyari" class="not-kutusu not-kutusu--uyari" hidden>Başlamadan önce klinik adınızı kaydedin; hatırlatma mesajlarında bu ad kullanılır.</p>
+              <form id="klinik-formu" class="form" novalidate>
+                <div class="alan">
+                  <label class="alan__etiket" for="klinik-ad">Klinik adı <span class="alan__zorunlu">(zorunlu)</span></label>
+                  <input class="alan__girdi" id="klinik-ad" name="ad" type="text" required minlength="2" maxlength="80" autocomplete="organization" aria-describedby="klinik-ad-hata">
+                  <p class="alan__hata" id="klinik-ad-hata" aria-live="polite"></p>
+                </div>
+                <div class="alan">
+                  <label class="alan__etiket" for="klinik-tel">Klinik WhatsApp numarası</label>
+                  <input class="alan__girdi" id="klinik-tel" name="tel" type="tel" inputmode="tel" maxlength="20" placeholder="05XX XXX XX XX" aria-describedby="klinik-tel-hata">
+                  <p class="alan__hata" id="klinik-tel-hata" aria-live="polite"></p>
+                </div>
+                <div class="alan">
+                  <label class="alan__etiket" for="klinik-mesaj">Hatırlatma mesajı</label>
+                  <textarea class="alan__girdi alan__girdi--kisa" id="klinik-mesaj" name="mesaj" maxlength="500" aria-describedby="klinik-mesaj-ipucu klinik-mesaj-hata"></textarea>
+                  <p class="alan__ipucu" id="klinik-mesaj-ipucu">Kullanılabilecek alanlar: {sahip} {hayvan} {uygulama} {tarih} {klinik}. Boş bırakılırsa varsayılan mesaj kullanılır.</p>
+                  <p class="alan__hata" id="klinik-mesaj-hata" aria-live="polite"></p>
+                </div>
+                <div class="alan">
+                  <label class="alan__etiket" for="klinik-renk">Kurumsal renk</label>
+                  <div class="renk-secici">
+                    <input class="renk-secici__girdi" id="klinik-renk" name="renk" type="color" value="#c4302a" aria-describedby="klinik-renk-bilgi klinik-renk-hata">
+                    <p class="alan__ipucu" id="klinik-renk-bilgi"></p>
+                  </div>
+                  <p class="alan__hata" id="klinik-renk-hata" aria-live="polite"></p>
+                </div>
+                <div class="dugme-grubu">
+                  <button class="dugme dugme--birincil" type="submit">Kaydet</button>
+                  <button id="renk-sifirla" class="dugme dugme--sade" type="button">Varsayılan renk</button>
+                </div>
+              </form>
             </div>
-          </form>
+          </details>
         </section>
       </div>
     </div>
@@ -330,7 +344,7 @@
           <ul class="alt-bant__liste">
             <li><a href="index.html">Ana sayfa</a></li>
             <li><a href="rehber.html">Rehber</a></li>
-            <li><a href="klinikler.html">Klinikler için</a></li>
+            <li><a href="iletisim.html">İletişim</a></li>
           </ul>
         </nav>
         <div>

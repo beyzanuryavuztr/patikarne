@@ -3,7 +3,7 @@
    1. Veriler: örnek hastalar data/demo-hastalar.json dosyasından fetch ile gelir
       (tarihler bugüne göre hesaplanır); sahiplerden gelen karneler localStorage'dadır.
    2. Hatırlatma listesi: 7 gün içinde gelen ve geciken uygulamalar, WhatsApp mesajıyla.
-   2b. Bu ayın özeti: gönderilen hatırlatma, geri dönen hasta ve tahmini ek gelir.
+   2b. Bu ayın özeti: bekleyen uygulama, gönderilen hatırlatma, geri dönen hasta.
    2c. Hatırlatmaları sırayla gönderme (toplu akış) ve düzenlenebilir mesaj şablonu.
    3. Hasta listesi: arama ve tür filtresi.
    4. Kayıt gönderme: muayenede yapılan işlem bir bağlantıya dönüştürülüp sahibe gönderilir.
@@ -233,11 +233,9 @@ function hatirlatmalariCiz(hastalar) {
 }
 
 
-/* ---------- 2b. Bu ayın özeti (hatırlatma → geri dönüş → gelir) ----------
+/* ---------- 2b. Bu ayın özeti (bekleyen uygulama → hatırlatma → geri dönüş) ----------
    WhatsApp hatırlatmasına tıklanınca kayıt tutulur. Aynı hastaya sonraki 45 gün içinde
-   kayıt gönderilirse hasta "geri döndü" sayılır. Tahmini gelir = geri dönen × ortalama ücret. */
-
-const VARSAYILAN_UCRET = 750;
+   kayıt gönderilirse hasta "geri döndü" sayılır. */
 
 function hatirlatmaGecmisi() {
   return depoOku("hatirlatmaGecmisi", []);
@@ -283,8 +281,8 @@ function istatistikleriCiz() {
   const buAy = hatirlatmaGecmisi().filter(function (h) {
     return h.tarih >= ayBasi;
   });
-  const ucret = Number(klinikBilgisi().ucret) || VARSAYILAN_UCRET;
   const not = document.getElementById("istatistik-not");
+  const bekleyenUygulama = hatirlatmaOgeleriniBul(tumHastalar()).length;
 
   let gonderilen = buAy.length;
   let donen = buAy.filter(function (h) {
@@ -297,16 +295,15 @@ function istatistikleriCiz() {
     donen = 11;
     not.textContent = "Örnek rakamlar. WhatsApp hatırlatması gönderdikçe gerçek rakamlarınız görünür.";
   } else {
-    not.textContent = "Tahmini gelir, ortalama işlem ücreti (" + ucret.toLocaleString("tr-TR") + " ₺) ile hesaplanır.";
+    not.textContent = "Hatırlatılan hasta 45 gün içinde kliniğe gelirse \"geri döndü\" sayılır.";
   }
   const oran = gonderilen > 0 ? Math.round(donen / gonderilen * 100) : 0;
-  const gelir = donen * ucret;
 
   document.getElementById("istatistikler").replaceChildren(
+    istatistikKutusu(String(bekleyenUygulama), "uygulama bekliyor (7 gün içinde veya geciken)", true),
     istatistikKutusu(String(gonderilen), "hatırlatma gönderildi"),
     istatistikKutusu(String(donen), "hasta geri döndü"),
-    istatistikKutusu("%" + oran, "dönüş oranı"),
-    istatistikKutusu(gelir.toLocaleString("tr-TR") + " ₺", "tahmini ek gelir", true)
+    istatistikKutusu("%" + oran, "dönüş oranı")
   );
 }
 
@@ -671,11 +668,14 @@ function klinikFormunuDoldur() {
   const klinik = klinikBilgisi();
   klinikFormu.elements.ad.value = klinik.ad || "";
   klinikFormu.elements.tel.value = klinik.tel || "";
-  klinikFormu.elements.ucret.value = klinik.ucret || "";
   klinikFormu.elements.mesaj.value = klinik.mesaj || "";
   klinikFormu.elements.mesaj.placeholder = VARSAYILAN_MESAJ;
   renkGirdisi.value = klinik.renk || VARSAYILAN_RENK;
   document.getElementById("ayar-uyari").hidden = Boolean(klinik.ad);
+  // Klinik adı yoksa ayarlar açık gelir; önce ad kaydedilmeli
+  if (!klinik.ad) {
+    document.getElementById("klinik-ayarlari").open = true;
+  }
   renkBilgisiniGuncelle();
   basligiGuncelle();
   davetBolumunuCiz();
@@ -713,7 +713,6 @@ klinikFormu.addEventListener("submit", function (olay) {
   const klinik = {
     ad: klinikFormu.elements.ad.value.trim(),
     tel: klinikFormu.elements.tel.value.trim(),
-    ucret: klinikFormu.elements.ucret.value === "" ? "" : Math.round(Number(klinikFormu.elements.ucret.value)),
     mesaj: metinAl(klinikFormu.elements.mesaj.value, 500),
     renk: renkGirdisi.value
   };
@@ -746,7 +745,7 @@ function davetBolumunuCiz() {
   const klinik = klinikBilgisi();
   const icerik = document.getElementById("davet-icerik");
   if (!klinik.ad) {
-    icerik.replaceChildren(ogeOlustur("p", "not-kutusu not-kutusu--uyari", "Davet bağlantınızı oluşturmak için önce aşağıdan klinik adınızı kaydedin."));
+    icerik.replaceChildren(ogeOlustur("p", "not-kutusu not-kutusu--uyari", "Davet bağlantınızı oluşturmak için önce Klinik ayarları bölümünden klinik adınızı kaydedin."));
     return;
   }
   const baglanti = klinikDavetLinki(klinik);

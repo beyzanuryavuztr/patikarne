@@ -5,7 +5,7 @@
    kullanıcıya gecikmeden ulaşır. Dış servislere (Vikipedi, Open-Meteo) dokunulmaz.
    Not: Bu dosya sayfadan ayrı bir ortamda çalışır; DOM'a erişemez. */
 
-const ONBELLEK_ADI = "patikarne-v4";
+const ONBELLEK_ADI = "patikarne-v5";
 
 // Kurulumda hazır tutulacak dosyalar (site çevrimdışıyken de açılabilsin)
 const HAZIR_DOSYALAR = [
@@ -15,7 +15,7 @@ const HAZIR_DOSYALAR = [
   "veteriner.html",
   "karne.html",
   "rehber.html",
-  "klinikler.html",
+  "iletisim.html",
   "afis.html",
   "gizlilik.html",
   "css/style.css",
@@ -27,7 +27,7 @@ const HAZIR_DOSYALAR = [
   "js/veteriner.js",
   "js/karne.js",
   "js/rehber.js",
-  "js/klinikler.js",
+  "js/iletisim.js",
   "js/afis.js",
   "data/besinler.json",
   "data/irklar.json",
