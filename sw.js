@@ -5,7 +5,7 @@
    kullanıcıya gecikmeden ulaşır. Dış servislere (Vikipedi, Open-Meteo) dokunulmaz.
    Not: Bu dosya sayfadan ayrı bir ortamda çalışır; DOM'a erişemez. */
 
-const ONBELLEK_ADI = "patikarne-v6";
+const ONBELLEK_ADI = "patikarne-v7";
 
 // Kurulumda hazır tutulacak dosyalar (site çevrimdışıyken de açılabilsin)
 const HAZIR_DOSYALAR = [
@@ -50,7 +50,12 @@ const HAZIR_DOSYALAR = [
   "img/fotograflar/iletisim-kahraman.webp",
   "img/fotograflar/iletisim-kahraman-800.webp",
   "img/fotograflar/bos-durum-800.webp",
-  "img/fotograflar/kayip-404.webp"
+  "img/fotograflar/kayip-404.webp",
+  // Her girişte değişen fotoğrafların telefon boyutları (büyükleri ağdan gelir)
+  "img/fotograflar/kahraman-istanbul-kedi-800.webp",
+  "img/fotograflar/kahraman-istanbul-tekir-800.webp",
+  "img/fotograflar/kahraman-rumelifeneri-kopek-800.webp",
+  "img/fotograflar/kahraman-ankara-kopek-800.webp"
 ];
 
 // Kurulum: dosyaları önbelleğe al. Biri eksik olsa bile kurulum bozulmasın diye tek tek eklenir.

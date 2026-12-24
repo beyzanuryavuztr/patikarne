@@ -1216,7 +1216,7 @@ textarea.alan__girdi {
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  object-position: 66% 50%;
+  object-position: var(--foto-konum, 66% 50%); /* JS seçilen fotoğrafa göre değiştirir */
   border: 3px solid var(--renk-cerceve);
   border-radius: var(--kose-buyuk);
   box-shadow: var(--golge-buyuk);
@@ -1432,6 +1432,7 @@ textarea.alan__girdi {
   width: 100%;
   aspect-ratio: 3 / 2;
   object-fit: cover;
+  object-position: var(--foto-konum, 50% 50%);
   border: 6px solid var(--renk-yuzey);
   border-radius: var(--kose-buyuk);
   box-shadow: var(--golge);
