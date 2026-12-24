@@ -11,7 +11,6 @@
 const besinDurumu = { tumu: [], kaynaklar: {}, arama: "", tur: "hepsi" };
 const irkDurumu = { tumu: [], arama: "", tur: "hepsi" };
 
-const TUR_ADLARI = { kedi: "Kedi", kopek: "Köpek" };
 const RISK_ADLARI = { yuksek: "Yüksek risk", orta: "Orta risk", dusuk: "Düşük risk" };
 const BOYUT_ADLARI = { kucuk: "Küçük", orta: "Orta boy", buyuk: "Büyük" };
 const TUY_ADLARI = { kisa: "kısa tüylü", orta: "orta tüylü", uzun: "uzun tüylü", tuysuz: "tüysüz" };
@@ -56,7 +55,7 @@ async function besinleriYukle() {
   yukleniyorGoster(besinListesi, 3);
   besinSonucSayisi.textContent = "";
   try {
-    const yanit = await fetch("data/besinler.json");
+    const yanit = await fetch("data/besinler.json", zamanAsimi());
     if (!yanit.ok) {
       throw new Error("Sunucu yanıtı: " + yanit.status);
     }
@@ -91,7 +90,6 @@ function besinEslesiyorMu(besin) {
   return aranacakMetin.indexOf(besinDurumu.arama) !== -1;
 }
 
-// Ayrıntılar (neden, belirtiler, kaynak) katlanır alanda durur; az sonuç varsa açık gelir
 // Tek bir besin satırı: adına dokununca neden tehlikeli olduğu ve kaynağı açılır (<details>)
 function besinSatiriOlustur(besin, acikMi) {
   const satir = ogeOlustur("li");
@@ -189,7 +187,7 @@ async function irklariYukle() {
   yukleniyorGoster(irkListesi, 4);
   irkSonucSayisi.textContent = "";
   try {
-    const yanit = await fetch("data/irklar.json");
+    const yanit = await fetch("data/irklar.json", zamanAsimi());
     if (!yanit.ok) {
       throw new Error("Sunucu yanıtı: " + yanit.status);
     }
@@ -236,7 +234,7 @@ function irklariGoster() {
   if (eslesenler.length === 0) {
     const bos = ogeOlustur("div", "bos-durum");
     bos.appendChild(ogeOlustur("p", "bos-durum__baslik", "Bu aramayla eşleşen bir ırk yok."));
-    bos.appendChild(ogeOlustur("p", null, "Listede Türkiye'de sık görülen 32 ırk bulunuyor. Melez hayvanlar için ırk seçmeniz gerekmez."));
+    bos.appendChild(ogeOlustur("p", null, "Listede Türkiye'de sık görülen " + irkDurumu.tumu.length + " ırk bulunuyor. Melez hayvanlar için ırk seçmeniz gerekmez."));
     irkListesi.replaceChildren(bos);
     irkSonucSayisi.textContent = "Sonuç yok.";
     return;
@@ -261,7 +259,7 @@ async function vikipediOzetiGetir(dil, baslik) {
 
   const guvenliDil = dil === "en" ? "en" : "tr";
   const adres = "https://" + guvenliDil + ".wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(baslik.replace(/ /g, "_"));
-  const yanit = await fetch(adres);
+  const yanit = await fetch(adres, zamanAsimi());
   if (!yanit.ok) {
     throw new Error("Vikipedi yanıtı: " + yanit.status);
   }
@@ -281,16 +279,28 @@ async function vikipediOzetiGetir(dil, baslik) {
   return ozet;
 }
 
+// Açılan son pencerenin numarası: pencere kapatılıp başka ırk açılırsa, önceki ırkın
+// geç gelen Vikipedi yanıtı yeni pencereye yazılmaz
+let irkIstegiNo = 0;
+
 async function irkPenceresiniAc(irk) {
+  const istekNo = ++irkIstegiNo;
   document.getElementById("irk-penceresi-baslik").textContent = irk.ad;
   document.getElementById("irk-penceresi-ozet").textContent = irkOzeti(irk);
   yukleniyorGoster(irkPenceresiIcerik, 2);
-  irkPenceresi.showModal();
+  if (!irkPenceresi.open) {
+    irkPenceresi.showModal();
+  }
 
   try {
     const ozet = await vikipediOzetiGetir(irk.wiki.dil, irk.wiki.baslik);
-    irkAyrintisiniGoster(irk, ozet);
+    if (istekNo === irkIstegiNo) {
+      irkAyrintisiniGoster(irk, ozet);
+    }
   } catch (hata) {
+    if (istekNo !== irkIstegiNo) {
+      return;
+    }
     hataKutusuGoster(irkPenceresiIcerik, "Vikipedi'ye şu anda ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.", function () {
       irkPenceresiniAc(irk);
     });
@@ -337,16 +347,6 @@ document.getElementById("irk-arama").addEventListener("input", function (olay) {
 
 cipGrubunuKur('[data-filtre="irk"]', irkDurumu, irklariGoster);
 
-document.getElementById("irk-penceresi-kapat").addEventListener("click", function () {
-  irkPenceresi.close();
-});
-
-// Pencerenin dışındaki karartılmış alana tıklanınca kapat
-irkPenceresi.addEventListener("click", function (olay) {
-  if (olay.target === irkPenceresi) {
-    irkPenceresi.close();
-  }
-});
 
 
 /* ---------- Başlat ---------- */

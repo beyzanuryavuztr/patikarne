@@ -12,7 +12,6 @@
    5c. Excel/CSV'den hasta içe aktarma (önizlemeli).
    6. Paylaşılan karneyi bağlantıdan açma. */
 
-const TUR_ADLARI = { kedi: "Kedi", kopek: "Köpek" };
 
 let ornekHastalar = [];        // demo-hastalar.json'dan
 let ornekRandevular = [];
@@ -87,11 +86,11 @@ function tumHastalar() {
   });
 }
 
-async function ornekVerileriYukle() {
+async function ornekHastalariYukle() {
   yukleniyorGoster(hatirlatmaListesi, 3);
   yukleniyorGoster(hastaListesi, 2);
   try {
-    const yanit = await fetch("data/demo-hastalar.json");
+    const yanit = await fetch("data/demo-hastalar.json", zamanAsimi());
     if (!yanit.ok) {
       throw new Error("Sunucu yanıtı: " + yanit.status);
     }
@@ -104,7 +103,7 @@ async function ornekVerileriYukle() {
     // Örnekler gelmese de paylaşılan hastalar gösterilebilir
     ornekVerilerYuklendi = false;
     paneliCiz();
-    hataKutusuGoster(hatirlatmaListesi, "Örnek hasta verileri alınamadı. Bağlantınızı kontrol edip tekrar deneyin.", ornekVerileriYukle);
+    hataKutusuGoster(hatirlatmaListesi, "Örnek hasta verileri alınamadı. Bağlantınızı kontrol edip tekrar deneyin.", ornekHastalariYukle);
   }
 }
 
@@ -139,26 +138,13 @@ function hatirlatmaOgesiOlustur(oge) {
   const kayit = oge.kayit;
   const kart = ogeOlustur("article", "yaklasan hatirlatma");
 
-  const tarih = tarihAyristir(kayit.sonrakiTarih);
-  const tarihBlogu = ogeOlustur("div", "tarih-blogu");
-  tarihBlogu.setAttribute("aria-hidden", "true");
-  tarihBlogu.appendChild(ogeOlustur("span", "tarih-blogu__gun", String(tarih.getDate())));
-  tarihBlogu.appendChild(ogeOlustur("span", "tarih-blogu__ay", tarih.toLocaleDateString("tr-TR", { month: "short" })));
-  kart.appendChild(tarihBlogu);
+  kart.appendChild(tarihBloguOlustur(kayit.sonrakiTarih));
 
   const govde = ogeOlustur("div", "yaklasan__govde");
   govde.appendChild(ogeOlustur("h3", "yaklasan__baslik", hasta.ad + " · " + kayit.baslik));
   const bilgi = ogeOlustur("p", "yaklasan__bilgi", (hasta.sahipAd || "Sahip bilgisi yok") + " · " + TUR_ADLARI[hasta.tur] + " ");
-  const kalanGun = gunFarki(kayit.sonrakiTarih);
-  let durumMetni = kalanGun + " gün sonra";
-  let durumSinifi = "orta";
-  if (kalanGun < 0) {
-    durumMetni = Math.abs(kalanGun) + " gün gecikti";
-    durumSinifi = "yuksek";
-  } else if (kalanGun === 0) {
-    durumMetni = "Bugün";
-  }
-  bilgi.appendChild(ogeOlustur("span", "rozet rozet--" + durumSinifi, durumMetni));
+  const durum = sonrakiDurumu(kayit.sonrakiTarih);
+  bilgi.appendChild(ogeOlustur("span", "rozet rozet--" + durum.sinif, durum.metin));
   govde.appendChild(bilgi);
   kart.appendChild(govde);
 
@@ -334,8 +320,7 @@ function siradakiniGoster() {
   }
 
   const oge = siraDurumu.ogeler[siraDurumu.sira];
-  const kalanGun = gunFarki(oge.kayit.sonrakiTarih);
-  const durum = kalanGun < 0 ? Math.abs(kalanGun) + " gün gecikti" : (kalanGun === 0 ? "bugün" : kalanGun + " gün sonra");
+  const durum = sonrakiDurumu(oge.kayit.sonrakiTarih).metin.toLocaleLowerCase("tr-TR");
   document.getElementById("sira-ilerleme").textContent = (siraDurumu.sira + 1) + " / " + toplam;
   document.getElementById("sira-hasta").textContent = oge.hasta.ad + " · " + oge.kayit.baslik;
   document.getElementById("sira-bilgi").textContent =
@@ -383,12 +368,6 @@ document.getElementById("sira-atla").addEventListener("click", function () {
   siradakiniGoster();
 });
 
-siraPenceresi.addEventListener("click", function (olay) {
-  if (olay.target === siraPenceresi || olay.target.closest("[data-pencere-kapat]")) {
-    siraPenceresi.close();
-  }
-});
-
 // Pencere nasıl kapanırsa kapansın (Escape dahil) liste güncellenir
 siraPenceresi.addEventListener("close", paneliCiz);
 
@@ -406,8 +385,11 @@ function hastaKartiOlustur(hasta) {
   const kart = ogeOlustur("article", "hasta-karti");
   const ust = ogeOlustur("div", "hasta-karti__ust");
   ust.appendChild(ogeOlustur("p", "irk-karti__tur", TUR_ADLARI[hasta.tur]));
-  const kaynakAdlari = { paylasim: "Paylaşılan karne", aktarim: "Aktarıldı", ornek: "Örnek" };
-  ust.appendChild(ogeOlustur("span", "rozet", kaynakAdlari[hasta.kaynak]));
+  // Örnek hastalar sayfanın üstündeki tek şeritte belirtilir; kartta yalnızca gerçek kaynak yazar
+  const kaynakAdlari = { paylasim: "Paylaşılan karne", aktarim: "Aktarıldı" };
+  if (kaynakAdlari[hasta.kaynak]) {
+    ust.appendChild(ogeOlustur("span", "rozet", kaynakAdlari[hasta.kaynak]));
+  }
   kart.appendChild(ust);
   kart.appendChild(ogeOlustur("h3", "hasta-karti__ad", hasta.ad));
   kart.appendChild(ogeOlustur("p", "hasta-karti__bilgi", [hasta.irk, hasta.sahipAd ? "Sahibi: " + hasta.sahipAd : ""].filter(Boolean).join(" · ")));
@@ -422,10 +404,10 @@ function hastaKartiOlustur(hasta) {
     kart.appendChild(ogeOlustur("p", "hasta-karti__son", "Son işlem: " + sonKayitlar[0].baslik + " · " + tarihGoster(sonKayitlar[0].tarih)));
   }
 
-  const dugme = ogeOlustur("button", "dugme dugme--sade hasta-karti__dugme", "Kayıt gönder");
+  const dugme = ogeOlustur("button", "dugme dugme--sade hasta-karti__dugme", "Sahibine kayıt gönder");
   dugme.type = "button";
   dugme.dataset.hastaId = hasta.id;
-  dugme.setAttribute("aria-label", hasta.ad + " için kayıt gönder");
+  dugme.setAttribute("aria-label", hasta.ad + " için sahibine kayıt gönder");
   kart.appendChild(dugme);
   return kart;
 }
@@ -548,7 +530,7 @@ function islemPenceresiniAc(hasta) {
   formHatalariniTemizle(islemFormu);
   islemFormu.hidden = false;
   document.getElementById("islem-sonuc").hidden = true;
-  document.getElementById("islem-penceresi-baslik").textContent = hasta.ad + " · kayıt gönder";
+  document.getElementById("islem-penceresi-baslik").textContent = hasta.ad + " · sahibine kayıt gönder";
   document.getElementById("islem-penceresi-ozet").textContent =
     "Kayıt bir bağlantıya dönüştürülür; " + (hasta.sahipAd || "sahibi") + " bağlantıyı açınca karnesine ekler.";
   const tarihAlani = document.getElementById("islem-tarih");
@@ -592,14 +574,19 @@ islemFormu.addEventListener("submit", async function (olay) {
   // Kayıt klinikte de saklanır; hatırlatma listesi bu yeni tarihi de görür
   const ekKayitlar = depoOku("klinikKayitlari", []);
   ekKayitlar.push(kayit);
-  geriDonusuIsaretle(hasta.id);
   if (!depoYaz("klinikKayitlari", ekKayitlar)) {
     bildirimGoster("Kaydedilemedi: tarayıcı hafızası dolu.", "hata");
     return;
   }
+  // Hatırlatılan hasta geldiyse "geri döndü" sayılır (yalnızca kayıt başarıyla saklandıysa)
+  geriDonusuIsaretle(hasta.id);
 
+  // Bağlantı hazırlanırken düğme kilitlenir; çift tıklama aynı kaydı iki kez eklemesin
+  const kaydetDugmesi = islemFormu.querySelector("[type=submit]");
+  kaydetDugmesi.disabled = true;
   const klinik = { ad: klinikAdi(), tel: klinikBilgisi().tel };
   const baglanti = await paylasimLinkiOlustur(islemYukuOlustur(klinik, hasta, [kayit]));
+  kaydetDugmesi.disabled = false;
   document.getElementById("islem-baglantisi").value = baglanti;
   const mesaj = "Merhaba" + (hasta.sahipAd ? " " + hasta.sahipAd.split(" ")[0] : "") + ", " + klinikAdi() + " olarak " +
     hasta.ad + " için bugün yaptığımız işlemi karnenize eklemek için bağlantıya dokunun: " + baglanti;
@@ -641,11 +628,6 @@ hastaListesi.addEventListener("click", function (olay) {
   }
 });
 
-islemPenceresi.addEventListener("click", function (olay) {
-  if (olay.target === islemPenceresi || olay.target.closest("[data-pencere-kapat]")) {
-    islemPenceresi.close();
-  }
-});
 
 
 /* ---------- 5. Klinik ayarları ---------- */
@@ -660,7 +642,7 @@ function renkBilgisiniGuncelle() {
   const oran = kontrastOrani(renkGirdisi.value, ACIK_ZEMIN);
   const yeterliMi = oran >= 4.5;
   document.getElementById("klinik-renk-bilgi").textContent =
-    "Kontrast " + oran.toFixed(1).replace(".", ",") + ":1 · " + (yeterliMi ? "metin için okunaklı" : "metin için yetersiz (en az 4,5:1)");
+    yeterliMi ? "Okunaklı ✓ Bu renk yazılarda rahat okunur." : "Bu renk açık zeminde zor okunur; daha koyu bir ton seçin.";
   return yeterliMi;
 }
 
@@ -933,7 +915,7 @@ karneAcFormu.addEventListener("submit", function (olay) {
 /* ---------- Başlat ---------- */
 
 // Klinik paneline doğrudan gelen kullanıcının rolü hatırlanır
-if (depoOku("rol", null) === null) {
+if (depoOku("rol", null, "string") === null) {
   depoYaz("rol", "veteriner");
   panelBaglantisiniAyarla();
 }
@@ -946,4 +928,4 @@ canliDogrulamayiKur(islemFormu);
 canliDogrulamayiKur(klinikFormu);
 canliDogrulamayiKur(karneAcFormu);
 klinikFormunuDoldur();
-ornekVerileriYukle();
+ornekHastalariYukle();

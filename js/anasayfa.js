@@ -2,12 +2,18 @@
    Ana sayfadaki rol seçimi:
    - "Sahip paneline geç" / "Klinik paneline geç" düğmeleri seçimi localStorage'a kaydeder.
    - Daha önce seçim yapılmışsa "Panelinize devam edin" şeridi gösterilir.
-   Otomatik yönlendirme yapılmaz; kullanıcı ana sayfayı her zaman görebilir. */
+   - Ana ekrana eklenen uygulama simgesinden açılınca (?kaynak=uygulama) doğrudan panele gidilir;
+     menüdeki "Ana sayfa" bağlantısı ise ana sayfayı her zaman açar. */
 
 const ROL_BILGILERI = {
   sahip: { ad: "Hayvan sahibi", sayfa: "sahip.html" },
   veteriner: { ad: "Veteriner kliniği", sayfa: "veteriner.html" }
 };
+
+// Kayıtlı rolün bilgisi; bilinmeyen bir değer (elle bozulmuş kayıt) için null
+function rolBilgisi(rol) {
+  return Object.prototype.hasOwnProperty.call(ROL_BILGILERI, rol) ? ROL_BILGILERI[rol] : null;
+}
 
 function rolSecimDugmeleriniKur() {
   const dugmeler = document.querySelectorAll("[data-rol-sec]");
@@ -21,8 +27,7 @@ function rolSecimDugmeleriniKur() {
 }
 
 function devamSeridiniGoster() {
-  const kayitliRol = depoOku("rol", null);
-  const bilgi = ROL_BILGILERI[kayitliRol];
+  const bilgi = rolBilgisi(depoOku("rol", null, "string"));
   if (!bilgi) {
     return;
   }
@@ -33,8 +38,9 @@ function devamSeridiniGoster() {
 
 // Ana ekrandaki simgeden açıldıysa ve rol biliniyorsa doğrudan panele geç
 function uygulamaAcilisiniYonlendir() {
-  const bilgi = ROL_BILGILERI[depoOku("rol", null)];
-  if (uygulamaOlarakAcikMi() && bilgi) {
+  const bilgi = rolBilgisi(depoOku("rol", null, "string"));
+  const simgedenMi = new URLSearchParams(window.location.search).get("kaynak") === "uygulama";
+  if (simgedenMi && uygulamaOlarakAcikMi() && bilgi) {
     window.location.replace(bilgi.sayfa);
   }
 }

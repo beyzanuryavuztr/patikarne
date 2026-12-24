@@ -1,6 +1,6 @@
 /* kopru.js
    Patikarne'nin dış dünyayla veri alışverişi:
-   1. Gelen verinin temizlenmesi: yedek dosyası (ve ileride paylaşım bağlantıları)
+   1. Gelen verinin temizlenmesi: yedek dosyası ve paylaşım bağlantıları
       dışarıdan geldiği için güvenilmez kabul edilir. Yalnızca bilinen alanlar,
       doğru türde ve makul uzunlukta ise alınır; geri kalan her şey atılır.
    2. Google Takvim bağlantısı (anahtarsız): yaklaşan tarihi telefonun takvimine ekler.
@@ -500,7 +500,7 @@ function icsMetni(baslik, tarih, aciklama) {
 // Dosya baytlarını metne çevirir: önce UTF-8 denenir, geçersizse Türkçe Windows kodlaması
 function csvMetniniCoz(baytlar) {
   try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(baytlar).replace(/^﻿/, "");
+    return new TextDecoder("utf-8", { fatal: true }).decode(baytlar).replace(/^\uFEFF/, "");
   } catch (hata) {
     return new TextDecoder("windows-1254").decode(baytlar);
   }
@@ -653,7 +653,10 @@ function csvHastalariniOku(satirlar, sutunlar) {
     }
 
     const tel = telefonuDuzenle(hucre(satir, "sahipTel"));
-    const kimlik = ("akt-" + aramaMetni(ad).replace(/[^a-z0-9]+/g, "-") + "-" + (tel || "tel-yok")).slice(0, 60);
+    // Kimlik: hayvan adı + sahibin telefonu (yoksa sahibin adı). Böylece telefonu yazılmamış
+    // iki farklı sahibin "Pamuk" adlı hayvanları tek hasta gibi birleşmez.
+    const sahipIzi = tel || aramaMetni(hucre(satir, "sahipAd")) || "sahip-yok";
+    const kimlik = ("akt-" + aramaMetni(ad) + "-" + sahipIzi).replace(/[^a-z0-9]+/g, "-").slice(0, 60);
     if (!hastalar[kimlik]) {
       hastalar[kimlik] = {
         id: kimlik, ad: ad, tur: tur, irk: metinAl(hucre(satir, "irk"), 40),
@@ -689,5 +692,5 @@ function csvSablonu() {
     "Pamuk;Kedi;Van kedisi;Elif Kaya;0532 000 00 00;Karma aşı (FVRCP);05.12.2025;05.12.2026",
     "Karabaş;Köpek;Kangal;Murat Demir;0533 000 00 00;Kuduz aşısı;10.12.2025;10.12.2026"
   ];
-  return "﻿" + satirlar.join("\r\n") + "\r\n";
+  return "\uFEFF" + satirlar.join("\r\n") + "\r\n";
 }

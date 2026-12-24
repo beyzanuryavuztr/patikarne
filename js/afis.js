@@ -44,7 +44,7 @@ function durumGoster(baslik, aciklama, linkMetni, linkAdresi) {
 /* ---------- Klinik tezgâh afişi ---------- */
 
 function klinikAfisiniCiz() {
-  const klinik = depoOku("klinik", null);
+  const klinik = depoOku("klinik", null, "object");
   if (!klinik || !klinik.ad) {
     durumGoster("Klinik bilgisi bulunamadı", "Afiş için önce klinik panelinden klinik adınızı kaydedin.", "Klinik paneline git", "veteriner.html");
     return;
@@ -81,13 +81,13 @@ function klinikAfisiniCiz() {
 /* ---------- Kayıp ilanı ---------- */
 
 function kayipIlaniniCiz() {
-  const ilan = depoOku("kayipIlani", null);
+  const ilan = depoOku("kayipIlani", null, "object");
   const hayvan = ilan ? depoOku("hayvanlar", []).map(hayvanTemizle).filter(Boolean).find(function (h) {
     return h.id === ilan.hayvanId;
   }) : null;
   const telefon = ilan ? telefonuDuzenle(ilan.tel) : "";
   if (!ilan || !hayvan || !telefon) {
-    durumGoster("İlan bilgisi bulunamadı", "Kayıp ilanını sahip panelindeki \"Araçlar\" sekmesinden hazırlayabilirsiniz.", "Sahip paneline git", "sahip.html#araclar");
+    durumGoster("İlan bilgisi bulunamadı", "Kayıp ilanını sahip panelindeki \"Araçlar\" sekmesinden hazırlayabilirsiniz.", "Kayıp ilanı hazırla", "sahip.html#kayip-karti");
     return;
   }
   document.getElementById("sayfa-baslik").textContent = "Kayıp ilanı · " + hayvan.ad;
@@ -110,10 +110,10 @@ function kayipIlaniniCiz() {
   }
 
   const bilgiler = ogeOlustur("dl", "afis__bilgiler");
-  const turAdi = hayvan.tur === "kedi" ? "Kedi" : "Köpek";
+  const turAdi = TUR_ADLARI[hayvan.tur];
   [
     ["Tür", [turAdi, hayvan.irk].filter(Boolean).join(" · ")],
-    ["Cinsiyet", { disi: "Dişi", erkek: "Erkek" }[hayvan.cinsiyet] || ""],
+    ["Cinsiyet", CINSIYET_ADLARI[hayvan.cinsiyet] || ""],
     ["Son görüldüğü yer", ilan.yer],
     ["Tarih", tarihGoster(ilan.tarih)],
     ["Mikroçip", hayvan.mikrocip ? "Var (" + hayvan.mikrocip + ")" : ""],

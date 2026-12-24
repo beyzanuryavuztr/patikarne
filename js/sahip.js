@@ -15,9 +15,6 @@
 
 /* ---------- 1. Veriler ve yardımcılar ---------- */
 
-const TUR_AD = { kedi: "Kedi", kopek: "Köpek" };
-const CINSIYET_AD = { disi: "Dişi", erkek: "Erkek" };
-
 // Her kayıt türünün görünen adı ve "Uygulama adı" alanı için öneriler
 const TIP_BILGILERI = {
   asi: { ad: "Aşı", oneriler: ["Kuduz aşısı", "Karma aşı (DHPPi/L)", "Karma aşı (FVRCP)", "Lösemi aşısı (FeLV)", "Bordetella aşısı", "Lyme aşısı"] },
@@ -30,7 +27,7 @@ const TIP_BILGILERI = {
 // Depodan okunan veri de temizlenir (elle bozulmuş kayıtlar ekranı bozmasın)
 let hayvanlar = depoOku("hayvanlar", []).map(hayvanTemizle).filter(Boolean);
 let kayitlar = depoOku("kayitlar", []).map(kayitTemizle).filter(Boolean);
-let seciliHayvanId = depoOku("seciliHayvan", null);
+let seciliHayvanId = depoOku("seciliHayvan", null, "string");
 
 let duzenlenenHayvanId = null; // null ise pencere yeni hayvan eklemek için açılmıştır
 let secilenFoto = null;        // pencerede seçilen fotoğrafın küçültülmüş hâli
@@ -90,21 +87,6 @@ function yasMetni(dogumTarihi) {
   return Math.floor(ay / 12) + " yaş";
 }
 
-// Sonraki tarihin durumunu rozet metni ve rengi olarak verir
-function sonrakiDurumu(tarih) {
-  const kalanGun = gunFarki(tarih);
-  if (kalanGun < 0) {
-    return { metin: Math.abs(kalanGun) + " gün gecikti", sinif: "yuksek" };
-  }
-  if (kalanGun === 0) {
-    return { metin: "Bugün", sinif: "orta" };
-  }
-  if (kalanGun <= 7) {
-    return { metin: kalanGun + " gün sonra", sinif: "orta" };
-  }
-  return { metin: kalanGun + " gün sonra", sinif: "dusuk" };
-}
-
 function kiloMetni(kg) {
   return kg.toLocaleString("tr-TR") + " kg";
 }
@@ -131,6 +113,9 @@ function ekraniGuncelle() {
   document.getElementById("bos-panel").hidden = hayvanVarMi;
   document.getElementById("dolu-panel").hidden = !hayvanVarMi;
   document.getElementById("hayvan-secici").hidden = !hayvanVarMi;
+  if (!hayvanVarMi) {
+    document.getElementById("sayfa-baslik").textContent = "Karnem";
+  }
   document.getElementById("ornekleri-kaldir").hidden = !hayvanlar.some(function (hayvan) {
     return hayvan.demo;
   });
@@ -172,10 +157,43 @@ function hayvanCipleriniCiz() {
   kapsayici.replaceChildren(...cipler);
 }
 
+// Fotoğrafı olmayan hayvan için önden çizilmiş kedi / köpek yüzü (64×64 ızgara)
+const YUZ_SEKILLERI = {
+  kedi: [
+    ["path", { class: "yuz__kulak", d: "M12 30 14 6 30 18Z" }],
+    ["path", { class: "yuz__kulak", d: "M52 30 50 6 34 18Z" }],
+    ["circle", { class: "yuz__bas", cx: 32, cy: 36, r: 22 }],
+    ["circle", { class: "yuz__goz", cx: 24, cy: 34, r: 3 }],
+    ["circle", { class: "yuz__goz", cx: 40, cy: 34, r: 3 }],
+    ["path", { class: "yuz__burun", d: "M29 41h6l-3 3.5Z" }],
+    ["path", { class: "yuz__cizgi", d: "M32 44.5c-1.5 3-5 3-6 1M32 44.5c1.5 3 5 3 6 1M8 40l12 2M8 47l12-2M56 40l-12 2M56 47l-12-2" }]
+  ],
+  kopek: [
+    ["circle", { class: "yuz__bas", cx: 32, cy: 34, r: 21 }],
+    ["ellipse", { class: "yuz__kulak", cx: 12, cy: 30, rx: 7, ry: 14, transform: "rotate(18 12 30)" }],
+    ["ellipse", { class: "yuz__kulak", cx: 52, cy: 30, rx: 7, ry: 14, transform: "rotate(-18 52 30)" }],
+    ["ellipse", { class: "yuz__agiz", cx: 32, cy: 44, rx: 11, ry: 8 }],
+    ["circle", { class: "yuz__goz", cx: 24, cy: 31, r: 3 }],
+    ["circle", { class: "yuz__goz", cx: 40, cy: 31, r: 3 }],
+    ["ellipse", { class: "yuz__burun", cx: 32, cy: 40, rx: 4, ry: 3 }],
+    ["path", { class: "yuz__cizgi", d: "M32 43v3c-2 2.5-5 2-6 0M32 46c2 2.5 5 2 6 0" }]
+  ]
+};
+
+// Türkçe ses uyumuyla iyelik eki: Maya'nın, Pamuk'un, Bilge'nin, Gümüş'ün
+function iyelikli(ad) {
+  const unluler = ad.toLocaleLowerCase("tr").match(/[aeıioöuü]/g);
+  const sonUnlu = unluler ? unluler[unluler.length - 1] : "e";
+  const ek = { a: "ın", ı: "ın", e: "in", i: "in", o: "un", u: "un", ö: "ün", ü: "ün" }[sonUnlu];
+  const unluyleBitiyorMu = /[aeıioöuü]$/.test(ad.toLocaleLowerCase("tr"));
+  return ad + "'" + (unluyleBitiyorMu ? "n" : "") + ek;
+}
+
 function hayvanKartiniCiz() {
   const hayvan = seciliHayvan();
+  document.getElementById("sayfa-baslik").textContent = iyelikli(hayvan.ad) + " karnesi";
 
-  // Fotoğraf varsa fotoğraf, yoksa adın baş harfi
+  // Fotoğraf varsa fotoğraf, yoksa türüne göre çizilmiş yüz
   const gorselAlani = document.getElementById("hayvan-gorseli");
   if (hayvan.foto) {
     const resim = ogeOlustur("img", "hayvan-paneli__foto");
@@ -183,13 +201,13 @@ function hayvanKartiniCiz() {
     resim.alt = hayvan.ad + " adlı " + (hayvan.tur === "kedi" ? "kedinin" : "köpeğin") + " fotoğrafı";
     gorselAlani.replaceChildren(resim);
   } else {
-    const monogram = ogeOlustur("span", "hayvan-paneli__monogram", hayvan.ad.charAt(0).toLocaleUpperCase("tr"));
-    monogram.setAttribute("aria-hidden", "true");
-    gorselAlani.replaceChildren(monogram);
+    const yuz = svgOgesi("svg", { class: "hayvan-paneli__yuz", viewBox: "0 0 64 64", "aria-hidden": "true", focusable: "false" });
+    sekilleriEkle(yuz, YUZ_SEKILLERI[hayvan.tur] || YUZ_SEKILLERI.kedi);
+    gorselAlani.replaceChildren(yuz);
   }
 
   document.getElementById("hayvan-adi").textContent = hayvan.ad;
-  const ozetParcalari = [TUR_AD[hayvan.tur], hayvan.irk, yasMetni(hayvan.dogumTarihi)].filter(Boolean);
+  const ozetParcalari = [TUR_ADLARI[hayvan.tur], hayvan.irk, yasMetni(hayvan.dogumTarihi)].filter(Boolean);
   document.getElementById("hayvan-ozet").textContent = ozetParcalari.join(" · ");
 
   // Bilgi listesi: yalnızca dolu alanlar gösterilir
@@ -197,7 +215,7 @@ function hayvanKartiniCiz() {
   const satirlar = [
     ["Son kilo", kilo !== null ? kiloMetni(kilo) : "Henüz tartım yok"],
     ["Doğum tarihi", tarihGoster(hayvan.dogumTarihi)],
-    ["Cinsiyet", CINSIYET_AD[hayvan.cinsiyet] || ""],
+    ["Cinsiyet", CINSIYET_ADLARI[hayvan.cinsiyet] || ""],
     ["Mikroçip", hayvan.mikrocip],
     ["Alerji / sürekli ilaç", hayvan.alerjiler]
   ];
@@ -208,12 +226,6 @@ function hayvanKartiniCiz() {
       tanimlar.push(ogeOlustur("dd", null, satir[1]));
     }
   });
-  if (hayvan.demo) {
-    tanimlar.push(ogeOlustur("dt", null, "Kaynak"));
-    const dd = ogeOlustur("dd");
-    dd.appendChild(ogeOlustur("span", "rozet", "Örnek veri"));
-    tanimlar.push(dd);
-  }
   document.getElementById("hayvan-bilgileri").replaceChildren(...tanimlar);
 }
 
@@ -224,13 +236,7 @@ function yaklasanKayitlar(hayvanId) {
 function yaklasanOgesiOlustur(hayvan, kayit) {
   const oge = ogeOlustur("article", "yaklasan");
 
-  // Takvim yaprağı görünümlü tarih bloğu
-  const tarih = tarihAyristir(kayit.sonrakiTarih);
-  const tarihBlogu = ogeOlustur("div", "tarih-blogu");
-  tarihBlogu.setAttribute("aria-hidden", "true");
-  tarihBlogu.appendChild(ogeOlustur("span", "tarih-blogu__gun", String(tarih.getDate())));
-  tarihBlogu.appendChild(ogeOlustur("span", "tarih-blogu__ay", tarih.toLocaleDateString("tr-TR", { month: "short" })));
-  oge.appendChild(tarihBlogu);
+  oge.appendChild(tarihBloguOlustur(kayit.sonrakiTarih));
 
   const govde = ogeOlustur("div", "yaklasan__govde");
   govde.appendChild(ogeOlustur("h3", "yaklasan__baslik", kayit.baslik));
@@ -241,8 +247,11 @@ function yaklasanOgesiOlustur(hayvan, kayit) {
   oge.appendChild(govde);
 
   if (gunFarki(kayit.sonrakiTarih) >= 0) {
-    const eylemler = ogeOlustur("div", "yaklasan__eylemler");
-    const takvimLinki = ogeOlustur("a", "ok-linki", "Google Takvim");
+    // İki takvim seçeneği tek "Takvime ekle" açılır kutusunda durur
+    const eylemler = ogeOlustur("details", "takvim-secici yaklasan__eylemler");
+    eylemler.appendChild(ogeOlustur("summary", "takvim-secici__dugme", "Takvime ekle"));
+    const secenekler = ogeOlustur("div", "takvim-secici__liste");
+    const takvimLinki = ogeOlustur("a", null, "Google Takvim");
     takvimLinki.href = googleTakvimLinki(
       hayvan.ad + " — " + kayit.baslik,
       kayit.sonrakiTarih,
@@ -253,14 +262,19 @@ function yaklasanOgesiOlustur(hayvan, kayit) {
     takvimLinki.setAttribute("aria-label", kayit.baslik + " tarihini Google Takvim'e ekle (yeni sekmede açılır)");
 
     // iPhone / Outlook: .ics dosyası indirilir, telefon takvime eklemeyi önerir
-    const icsDugmesi = ogeOlustur("button", "metin-dugmesi metin-dugmesi--dugme", "iPhone takvimi (.ics)");
+    const icsDugmesi = ogeOlustur("button", "metin-dugmesi metin-dugmesi--dugme", "iPhone / Outlook (.ics)");
     icsDugmesi.type = "button";
     icsDugmesi.setAttribute("aria-label", kayit.baslik + " tarihini takvim dosyası olarak indir");
     icsDugmesi.addEventListener("click", function () {
       const dosyaAdi = aramaMetni(hayvan.ad + "-" + kayit.baslik).replace(/[^a-z0-9]+/g, "-") + ".ics";
       dosyaIndir(dosyaAdi, icsMetni(hayvan.ad + " — " + kayit.baslik, kayit.sonrakiTarih, "Patikarne hatırlatması. Kesin bilgi için veterinerinize danışın."), "text/calendar;charset=utf-8");
     });
-    eylemler.append(takvimLinki, icsDugmesi);
+    // Bir seçenek seçilince kutu kapanır
+    secenekler.addEventListener("click", function () {
+      eylemler.open = false;
+    });
+    secenekler.append(takvimLinki, icsDugmesi);
+    eylemler.appendChild(secenekler);
     oge.appendChild(eylemler);
   } else {
     oge.appendChild(ogeOlustur("p", "yaklasan__uyari", "Tarih geçti; veterinerinizle görüşün."));
@@ -368,9 +382,22 @@ function sekmeyiAc(sekmeAdi) {
   document.querySelectorAll(".sekme-paneli").forEach(function (panel) {
     panel.hidden = panel.id !== "sekme-" + sekmeAdi;
   });
+  // Grafik gizli sekmede çizilemez (genişlik 0); Özet her açıldığında güncel hâli çizilir
+  if (sekmeAdi === "ozet") {
+    kiloGrafiginiCiz();
+  }
 }
 
-// Sekme düğmeleri ve sayfadaki "Kayıt ekle" gibi kısayol düğmeleri
+// Açık "Takvime ekle" kutusu, dışarıya tıklanınca kapanır
+document.addEventListener("click", function (olay) {
+  document.querySelectorAll(".takvim-secici[open]").forEach(function (kutu) {
+    if (!kutu.contains(olay.target)) {
+      kutu.open = false;
+    }
+  });
+});
+
+// Sekme düğmeleri ve sayfadaki "+ Kayıt ekle" gibi kısayol düğmeleri
 document.getElementById("dolu-panel").addEventListener("click", function (olay) {
   const sekmeDugmesi = olay.target.closest("[data-sekme]");
   const kisayol = olay.target.closest("[data-sekmeye-git]");
@@ -470,6 +497,7 @@ function kayitFormunuGonder(olay) {
   ekraniGuncelle();
   sekmeyiAc("karne");
   bildirimGoster(yeniKayit.baslik + " kaydı eklendi.");
+  kutla();
 }
 
 kayitFormu.addEventListener("submit", kayitFormunuGonder);
@@ -668,12 +696,8 @@ hayvanFormu.addEventListener("submit", function (olay) {
   hayvanPenceresi.close();
   ekraniGuncelle();
   bildirimGoster(eskiHayvan ? hayvan.ad + " güncellendi." : hayvan.ad + " eklendi.");
-});
-
-// Pencereyi kapatan düğmeler ve pencere dışına tıklama
-hayvanPenceresi.addEventListener("click", function (olay) {
-  if (olay.target === hayvanPenceresi || olay.target.closest("[data-pencere-kapat]")) {
-    hayvanPenceresi.close();
+  if (!eskiHayvan) {
+    kutla();
   }
 });
 
@@ -722,7 +746,7 @@ document.getElementById("hayvan-cipleri").addEventListener("click", function (ol
 // Dosya okunamazsa alan yine çalışır, yalnızca öneri gösterilmez.
 async function irkOnerileriniYukle() {
   try {
-    const yanit = await fetch("data/irklar.json");
+    const yanit = await fetch("data/irklar.json", zamanAsimi());
     if (!yanit.ok) {
       throw new Error("Sunucu yanıtı: " + yanit.status);
     }
@@ -882,16 +906,22 @@ mamaFormu.addEventListener("submit", function (olay) {
 
 document.getElementById("mama-vazgec").addEventListener("click", mamaDurumunuCiz);
 
-// Ekran döndürülünce veya pencere boyutu değişince grafik yeni genişliğe göre çizilir
+// Ekran döndürülünce grafik yeni genişliğe göre çizilir. Telefonda kaydırırken adres çubuğu
+// gizlenip açıldığında da resize olayı gelir; genişlik değişmediyse yeniden çizilmez.
+// Sürükleyerek boyutlandırmada her ara adımda değil, durduktan 200 ms sonra çizilir.
+let grafikZamanlayici = null;
+let sonGrafikGenisligi = 0;
 window.addEventListener("resize", function () {
-  if (!document.getElementById("dolu-panel").hidden) {
-    kiloGrafiginiCiz();
-  }
+  clearTimeout(grafikZamanlayici);
+  grafikZamanlayici = setTimeout(function () {
+    const genislik = document.getElementById("kilo-grafigi").clientWidth;
+    if (genislik > 0 && genislik !== sonGrafikGenisligi) {
+      kiloGrafiginiCiz();
+    }
+  }, 200);
 });
 
 // --- Kilo grafiği ---
-
-// svgOgesi() ortak.js içindedir (gezen hayvanlar da kullanır)
 
 function kiloGrafiginiCiz() {
   const alan = document.getElementById("kilo-grafigi");
@@ -902,23 +932,32 @@ function kiloGrafiginiCiz() {
   });
 
   if (tartimlar.length < 2) {
-    alan.replaceChildren(ogeOlustur("p", "ikincil-metin", "Grafik için en az iki tartım kaydı gerekir. \"Kayıt ekle\" bölümünden türü \"Tartım\" seçerek ekleyin."));
+    alan.replaceChildren(ogeOlustur("p", "ikincil-metin", "Grafik için en az iki tartım kaydı gerekir. \"Ekle\" sekmesinden türü \"Tartım\" seçerek ekleyin."));
     return;
   }
 
-  // Çizim alanı kutunun gerçek genişliğinde kurulur; böylece yazılar telefonda küçülmez
-  const genislik = Math.max(280, Math.round(alan.clientWidth || 600));
+  // Çizim alanı kutunun gerçek genişliğinde kurulur; böylece yazılar telefonda küçülmez.
+  // Özet sekmesi gizliyken genişlik 0'dır; o zaman çizilmez, sekme açılınca çizilir (sekmeyiAc).
+  if (alan.clientWidth === 0) {
+    return;
+  }
+  sonGrafikGenisligi = alan.clientWidth;
+  const genislik = Math.max(280, Math.round(alan.clientWidth));
   const yukseklik = genislik < 480 ? 190 : 220;
   const kenar = { sol: 48, sag: 20, ust: 18, alt: 34 };
 
   const kilolar = tartimlar.map(function (t) {
     return t.kg;
   });
-  let enAz = Math.min.apply(null, kilolar);
-  let enCok = Math.max.apply(null, kilolar);
-  const pay = Math.max((enCok - enAz) * 0.25, 0.5);
-  enAz = Math.max(0, enAz - pay);
-  enCok = enCok + pay;
+  // Eksen "yuvarlak" adımlarla kurulur (ör. 9 · 9,5 · 10 · 10,5): aralığı en fazla 3 adıma
+  // bölen en küçük adım seçilir; alt ve üst sınır, noktalar kenara yapışmasın diye bir adım dışarıda.
+  const enAzKilo = Math.min.apply(null, kilolar);
+  const enCokKilo = Math.max.apply(null, kilolar);
+  const adim = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].find(function (aday) {
+    return (enCokKilo - enAzKilo) / aday <= 3;
+  }) || 50;
+  const enAz = Math.max(0, (Math.ceil(enAzKilo / adim) - 1) * adim);
+  const enCok = (Math.floor(enCokKilo / adim) + 1) * adim;
 
   const ilkGun = tarihAyristir(tartimlar[0].tarih).getTime();
   const sonGun = tarihAyristir(tartimlar[tartimlar.length - 1].tarih).getTime();
@@ -946,9 +985,10 @@ function kiloGrafiginiCiz() {
       tarihGoster(son.tarih) + " tarihinde " + kiloMetni(son.kg) + " (" + farkMetni + ")."
   });
 
-  // Yatay kılavuz çizgileri ve kilo etiketleri
-  for (let i = 0; i <= 2; i++) {
-    const deger = enAz + (enCok - enAz) * i / 2;
+  // Yatay kılavuz çizgileri ve kilo etiketleri (her adımda bir çizgi)
+  const adimSayisi = Math.round((enCok - enAz) / adim);
+  for (let i = 0; i <= adimSayisi; i++) {
+    const deger = Math.round((enAz + adim * i) * 10) / 10;
     const y = yKonumu(deger);
     svg.appendChild(svgOgesi("line", { x1: kenar.sol, x2: genislik - kenar.sag, y1: y, y2: y, class: "kilo-grafigi__izgara" }));
     const etiket = svgOgesi("text", { x: kenar.sol - 8, y: y + 4, "text-anchor": "end", class: "kilo-grafigi__etiket" });
@@ -976,13 +1016,22 @@ function kiloGrafiginiCiz() {
     svg.appendChild(nokta);
   });
 
-  // İlk ve son tarih etiketleri
-  [ilk, son].forEach(function (t, sira) {
-    const etiket = svgOgesi("text", {
-      x: xKonumu(t.tarih), y: yukseklik - 10,
-      "text-anchor": sira === 0 ? "start" : "end",
-      class: "kilo-grafigi__etiket"
-    });
+  // Tarih etiketleri: ilk ve son her zaman; aradakiler, komşularıyla üst üste binmeyecekse (60 px)
+  const etiketlenecekler = tartimlar.filter(function (t, sira) {
+    if (sira === 0 || sira === tartimlar.length - 1) {
+      return true;
+    }
+    const x = xKonumu(t.tarih);
+    return x - xKonumu(tartimlar[sira - 1].tarih) >= 60 && xKonumu(son.tarih) - x >= 60;
+  });
+  etiketlenecekler.forEach(function (t, sira) {
+    let hiza = "middle";
+    if (sira === 0) {
+      hiza = "start";
+    } else if (sira === etiketlenecekler.length - 1) {
+      hiza = "end";
+    }
+    const etiket = svgOgesi("text", { x: xKonumu(t.tarih), y: yukseklik - 10, "text-anchor": hiza, class: "kilo-grafigi__etiket" });
     etiket.textContent = kisaTarih(t.tarih);
     svg.appendChild(etiket);
   });
@@ -1089,7 +1138,7 @@ async function havaVerisiniGetir(konum) {
   }
   const adres = "https://api.open-meteo.com/v1/forecast?latitude=" + konum.lat + "&longitude=" + konum.lon +
     "&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,uv_index,is_day&timezone=auto";
-  const yanit = await fetch(adres);
+  const yanit = await fetch(adres, zamanAsimi());
   if (!yanit.ok) {
     throw new Error("Open-Meteo yanıtı: " + yanit.status);
   }
@@ -1101,14 +1150,19 @@ async function havaVerisiniGetir(konum) {
   return veri.current;
 }
 
+// Her çizimde artar; geç gelen eski bir hava yanıtı yenisinin üstüne yazılmasın diye
+let havaIstegiNo = 0;
+
 async function yuruyusKartiniCiz() {
+  const istekNo = ++havaIstegiNo;
   const hayvan = seciliHayvan();
   const kart = document.getElementById("yuruyus-karti");
   kart.hidden = hayvan.tur !== "kopek";
   if (kart.hidden) {
     return;
   }
-  const konum = depoOku("konum", null);
+  const kayitliKonum = depoOku("konum", null, "object");
+  const konum = kayitliKonum && typeof kayitliKonum.lat === "number" && typeof kayitliKonum.lon === "number" ? kayitliKonum : null;
   sehirFormu.hidden = konum !== null;
   if (konum === null) {
     havaDurumu.replaceChildren(ogeOlustur("p", "ikincil-metin", "Bulunduğunuz yerin hava durumuna göre yürüyüş önerisi alın."));
@@ -1118,6 +1172,9 @@ async function yuruyusKartiniCiz() {
   yukleniyorGoster(havaDurumu, 1);
   try {
     const hava = await havaVerisiniGetir(konum);
+    if (istekNo !== havaIstegiNo) {
+      return;
+    }
     const oneri = yuruyusOnerisi(hava, hayvan.irk);
 
     const ust = ogeOlustur("div", "hava-ozet");
@@ -1148,6 +1205,9 @@ async function yuruyusKartiniCiz() {
     havaDurumu.replaceChildren(ust, kutu, degistir);
     havaDurumu.setAttribute("aria-busy", "false");
   } catch (hata) {
+    if (istekNo !== havaIstegiNo) {
+      return;
+    }
     hataKutusuGoster(havaDurumu, "Hava durumu şu anda alınamadı. Bağlantınızı kontrol edip tekrar deneyin.", yuruyusKartiniCiz);
   }
 }
@@ -1170,7 +1230,7 @@ sehirFormu.addEventListener("submit", async function (olay) {
   yukleniyorGoster(havaDurumu, 1);
   try {
     const adres = "https://geocoding-api.open-meteo.com/v1/search?count=1&language=tr&countryCode=TR&name=" + encodeURIComponent(alan.value.trim());
-    const yanit = await fetch(adres);
+    const yanit = await fetch(adres, zamanAsimi());
     if (!yanit.ok) {
       throw new Error("Konum arama yanıtı: " + yanit.status);
     }
@@ -1244,21 +1304,20 @@ paylasFormu.addEventListener("submit", async function (olay) {
   const baglanti = await paylasimLinkiOlustur(karneYukuOlustur(hayvan, paylasilacaklar, sahipAdi, sahipTelefonu));
   paylasBaglantisi.value = baglanti;
 
-  // Uzunluk bilgisi: çok uzun bağlantıları bazı uygulamalar kesebilir
-  const uzunlukMetni = baglanti.length.toLocaleString("tr-TR") + " karakter, " + paylasilacaklar.length + " kayıt. ";
+  // Çok uzun bağlantıları bazı uygulamalar kesebilir; o zaman kısaltma önerilir
+  const kayitMetni = hayvan.ad + " için " + paylasilacaklar.length + " kayıt bağlantıya eklendi.";
   document.getElementById("paylas-uzunluk").textContent = baglanti.length > BAGLANTI_SINIRI
-    ? uzunlukMetni + "Bağlantı uzun; bazı uygulamalar kesebilir. \"Yalnızca son 12 ay\" seçeneğini deneyin veya yedek dosyasını gönderin."
-    : uzunlukMetni + "Mesajlaşma uygulamaları için uygun uzunlukta.";
+    ? kayitMetni + " Bağlantı uzun; bazı uygulamalar kesebilir. \"Yalnızca son 12 ay\" seçeneğini deneyin veya yedek dosyasını gönderin."
+    : kayitMetni;
 
   const mesaj = hayvan.ad + " için Patikarne sağlık karnesi: " + baglanti;
-  const klinik = depoOku("benimKlinigim", null);
+  const klinik = depoOku("benimKlinigim", null, "object");
   const paylasWhatsapp = document.getElementById("paylas-whatsapp");
   paylasWhatsapp.href = whatsappLinki(klinik ? klinik.tel : "", mesaj);
   paylasWhatsapp.textContent = klinik && klinik.tel ? klinik.ad + " WhatsApp hattına gönder" : "WhatsApp ile gönder";
   document.getElementById("paylas-onizle").href = baglanti;
   paylasSonucu.hidden = false;
-  paylasBaglantisi.focus();
-  paylasBaglantisi.select();
+  document.getElementById("paylas-hazir").focus();
 });
 
 document.getElementById("paylas-dugmesi").addEventListener("click", async function () {
@@ -1267,8 +1326,8 @@ document.getElementById("paylas-dugmesi").addEventListener("click", async functi
   if (sonuc === "kopyalandi") {
     bildirimGoster("Bağlantı panoya kopyalandı.");
   } else if (sonuc === "basarisiz") {
+    document.getElementById("paylas-ayrinti").open = true;
     paylasBaglantisi.focus();
-    paylasBaglantisi.select();
     bildirimGoster("Bağlantıyı seçip kopyalayın.", "hata");
   }
 });
@@ -1301,7 +1360,7 @@ function klinikDavetiniIsle() {
 }
 
 function klinigimiCiz() {
-  const klinik = depoOku("benimKlinigim", null);
+  const klinik = depoOku("benimKlinigim", null, "object");
   const rozet = document.getElementById("klinik-rozeti");
   const kart = document.getElementById("klinigim-karti");
   rozet.hidden = !klinik;
@@ -1309,7 +1368,7 @@ function klinigimiCiz() {
   if (!klinik) {
     return;
   }
-  rozet.textContent = klinik.ad + " iş birliğiyle";
+  rozet.textContent = "Kliniğiniz: " + klinik.ad;
 
   const parcalar = [ogeOlustur("p", "klinigim__ad", klinik.ad)];
   const dugmeler = ogeOlustur("div", "dugme-grubu");
@@ -1323,10 +1382,11 @@ function klinigimiCiz() {
     const ara = ogeOlustur("a", "dugme dugme--ikincil", "Arayın");
     ara.href = "tel:+" + klinik.tel;
     dugmeler.appendChild(ara);
-  } else {
-    parcalar.push(ogeOlustur("p", "kucuk-metin ikincil-metin", "Kliniğin telefon numarası davet bağlantısında yer almıyor."));
+  } else if (klinik.demo) {
+    parcalar.push(ogeOlustur("p", "kucuk-metin ikincil-metin", "Bu örnek bir kliniktir. Kendi kliniğiniz size davet bağlantısı gönderdiğinde WhatsApp ve arama düğmeleri burada görünür."));
   }
-  const gonder = ogeOlustur("button", "dugme dugme--sade", "Karnemi kliniğe gönder");
+  // Telefon yoksa asıl işlem karneyi göndermektir; o zaman birincil düğme olur
+  const gonder = ogeOlustur("button", klinik.tel ? "dugme dugme--ikincil" : "dugme dugme--birincil", "Karnemi kliniğe gönder");
   gonder.type = "button";
   gonder.dataset.sekmeyeGit = "paylas";
   dugmeler.appendChild(gonder);
@@ -1351,7 +1411,7 @@ const bakiciFormu = document.getElementById("bakici-formu");
 
 function bakiciFormunuHazirla() {
   const hayvan = seciliHayvan();
-  const onceki = depoOku("bakiciNotu", null);
+  const onceki = depoOku("bakiciNotu", null, "object");
   const sahipBilgisi = depoOku("sahipBilgisi", { ad: "", tel: "" });
   bakiciFormu.reset();
   formHatalariniTemizle(bakiciFormu);
@@ -1400,12 +1460,12 @@ bakiciFormu.addEventListener("submit", async function (olay) {
   depoYaz("bakiciNotu", Object.assign({ hayvanId: hayvan.id }, bakim));
   depoYaz("sahipBilgisi", { ad: alanlar.ad.value.trim(), tel: alanlar.tel.value.trim() });
 
-  const baglanti = await paylasimLinkiOlustur(bakiciYukuOlustur(hayvan, bakim, alanlar.ad.value, alanlar.tel.value, depoOku("benimKlinigim", null)));
+  const baglanti = await paylasimLinkiOlustur(bakiciYukuOlustur(hayvan, bakim, alanlar.ad.value, alanlar.tel.value, depoOku("benimKlinigim", null, "object")));
   document.getElementById("bakici-baglanti").value = baglanti;
   document.getElementById("bakici-whatsapp").href = whatsappLinki("", hayvan.ad + " için bakım notları: " + baglanti);
   document.getElementById("bakici-onizle").href = baglanti;
   document.getElementById("bakici-sonuc").hidden = false;
-  document.getElementById("bakici-baglanti").focus();
+  document.getElementById("bakici-hazir").focus();
 });
 
 document.getElementById("bakici-kopyala").addEventListener("click", async function () {
@@ -1414,7 +1474,8 @@ document.getElementById("bakici-kopyala").addEventListener("click", async functi
   if (sonuc === "kopyalandi") {
     bildirimGoster("Bakıcı bağlantısı kopyalandı.");
   } else {
-    girdi.select();
+    document.getElementById("bakici-ayrinti").open = true;
+    girdi.focus();
     bildirimGoster("Bağlantıyı seçip kopyalayın.", "hata");
   }
 });
@@ -1429,7 +1490,7 @@ const kayipFormu = document.getElementById("kayip-formu");
 
 function kayipFormunuHazirla() {
   const hayvan = seciliHayvan();
-  const onceki = depoOku("kayipIlani", null);
+  const onceki = depoOku("kayipIlani", null, "object");
   kayipFormu.reset();
   formHatalariniTemizle(kayipFormu);
   kayipFormu.elements.tarih.max = bugunMetni();
@@ -1527,7 +1588,7 @@ function ornekVerileriYukle() {
   ];
 
   // Kliniğim kartını göstermek için örnek klinik (kendi kliniğiniz varsa dokunulmaz)
-  if (!depoOku("benimKlinigim", null)) {
+  if (!depoOku("benimKlinigim", null, "object")) {
     depoYaz("benimKlinigim", { ad: "Örnek Veteriner Kliniği", tel: "", renk: "", demo: true });
   }
 
@@ -1549,7 +1610,7 @@ function ornekVerileriKaldir() {
   kayitlar = kayitlar.filter(function (kayit) {
     return !kayit.demo;
   });
-  const klinik = depoOku("benimKlinigim", null);
+  const klinik = depoOku("benimKlinigim", null, "object");
   if (klinik && klinik.demo) {
     depoSil("benimKlinigim");
   }
@@ -1614,17 +1675,26 @@ async function yedektenYukle(dosyaGirdisi) {
   bildirimGoster(hayvanlar.length + " hayvan ve " + kayitlar.length + " kayıt geri yüklendi.");
 }
 
+// Gizlilik sayfasında söz verildiği gibi Patikarne'nin bu cihazda tuttuğu her şeyi siler
+// (yalnızca açık/koyu tema tercihi kalır)
 function tumVerileriSil() {
-  if (!window.confirm("Bu cihazdaki bütün hayvanlar ve kayıtlar silinsin mi? Yedeğiniz yoksa bu işlem geri alınamaz.")) {
+  if (!window.confirm("Bu cihazdaki bütün Patikarne verileri silinsin mi? Hayvanlar, kayıtlar, adınız ve telefonunuz, klinik bağlantınız, bakıcı ve kayıp ilanı notları ile klinik paneli verileri kaldırılır. Yedeğiniz yoksa bu işlem geri alınamaz.")) {
     return;
   }
+  depoyuTemizle();
   hayvanlar = [];
   kayitlar = [];
-  verileriKaydet();
-  depoSil("seciliHayvan");
+  depoYaz("rol", "sahip");
+  klinikRenginiUygula(null);
+  // Açık formlarda kalan ad, telefon ve notlar da temizlenir; sonuç kutuları gizlenir
+  [paylasFormu, kayipFormu, bakiciFormu].forEach(function (form) {
+    form.reset();
+  });
+  document.getElementById("paylas-sonuc").hidden = true;
+  document.getElementById("bakici-sonuc").hidden = true;
   sekmeyiAc("ozet");
   ekraniGuncelle();
-  bildirimGoster("Bütün kayıtlar silindi.");
+  bildirimGoster("Bu cihazdaki bütün Patikarne verileri silindi.");
 }
 
 document.getElementById("ornek-yukle").addEventListener("click", ornekVerileriYukle);
@@ -1641,7 +1711,7 @@ document.querySelectorAll("[data-yedek-yukle]").forEach(function (girdi) {
 /* ---------- Başlat ---------- */
 
 // Sahip paneline doğrudan gelen kullanıcının rolü hatırlanır
-if (depoOku("rol", null) === null) {
+if (depoOku("rol", null, "string") === null) {
   depoYaz("rol", "sahip");
   panelBaglantisiniAyarla();
 }
@@ -1660,13 +1730,33 @@ kayitFormunuHazirla();
 irkOnerileriniYukle();
 ekraniGuncelle();
 
-// Ana sayfadaki karolardan gelen "sahip.html#karne" gibi bağlantılar ilgili sekmeyi açar.
+// "sahip.html#karne" gibi bağlantılar ilgili sekmeyi açar. "sahip.html#kayip-karti" gibi bir
+// araç kartı adresi ise Araçlar sekmesini açar, o kartı açık getirir ve ona kaydırır.
 // Sayfa zaten açıkken yalnızca # kısmı değişirse sayfa yenilenmez; "hashchange" olayı yakalanır.
 function sekmeyiAdrestenAc() {
-  const sekmeAdi = window.location.hash.slice(1);
-  if (document.getElementById("sekme-" + sekmeAdi)) {
-    sekmeyiAc(sekmeAdi);
+  const ad = window.location.hash.slice(1);
+  if (ad === "") {
+    return;
+  }
+  if (document.getElementById("sekme-" + ad)) {
+    sekmeyiAc(ad);
+    return;
+  }
+  const kart = document.getElementById(ad);
+  const panel = kart && kart.tagName === "DETAILS" ? kart.closest(".sekme-paneli") : null;
+  if (panel && !kart.hidden) {
+    sekmeyiAc(panel.id.replace("sekme-", ""));
+    kart.open = true;
+    kart.scrollIntoView({ block: "start" });
   }
 }
-window.addEventListener("hashchange", sekmeyiAdrestenAc);
+// Sayfa açıkken bir klinik davet bağlantısına (#klinik=…) dokunulursa da davet işlenir
+window.addEventListener("hashchange", function () {
+  if (window.location.hash.indexOf("#klinik=") === 0) {
+    klinikDavetiniIsle();
+    ekraniGuncelle();
+  } else {
+    sekmeyiAdrestenAc();
+  }
+});
 sekmeyiAdrestenAc();

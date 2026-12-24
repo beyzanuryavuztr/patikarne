@@ -4,30 +4,48 @@
    2. Öğe oluşturma ve metin araçları
    3. Tarih araçları
    4. Bildirim, yükleniyor ve hata kutuları
-   5. Menü, tema düğmesi ve "Panelim" bağlantısı
+   5. Menü, tema düğmesi ve panel bağlantısı
    6. Form doğrulama (bütün formlar ortak kullanır)
    7. Klinik rengi (white-label) ve kontrast hesabı
    8. Uygulama olarak kurulum (PWA, service worker)
    9. Ekrana girerken beliren öğeler
    10. Sayfanın altında gezen kedi ve köpek
    11. Hareketli ikonlar (data-ikon)
+   12. Uçan martı ve kutlama yağmuru
    Sayfaya özel dosyalar (anasayfa.js, rehber.js ...) bu dosyadan SONRA yüklenir
    ve buradaki fonksiyonları kullanır. */
 
 const DEPO_ONEKI = "patikarne:";
 const CANLI_SITE = "https://beyzanuryavuztr.github.io/patikarne/";
 
+// Tür ve cinsiyet değerlerinin ekranda görünen adları (bütün sayfalarda ortak)
+const TUR_ADLARI = { kedi: "Kedi", kopek: "Köpek" };
+const CINSIYET_ADLARI = { disi: "Dişi", erkek: "Erkek" };
+
 
 /* ---------- 1. localStorage yardımcıları ----------
    Her anahtarın başına "patikarne:" eklenir; değerler JSON olarak saklanır. */
 
-function depoOku(anahtar, varsayilanDeger) {
+// Bir değerin türünü adıyla verir: "dizi", "yok" (null) ya da typeof sonucu ("object", "string"…)
+function turAdi(deger) {
+  if (Array.isArray(deger)) {
+    return "dizi";
+  }
+  return deger === null ? "yok" : typeof deger;
+}
+
+// Kayıtlı değer beklenen türde değilse (ör. liste yerine metin) varsayılan döner; böylece
+// elle bozulmuş bir kayıt sayfayı çökertmez. Beklenen tür varsayılandan anlaşılır; varsayılanı
+// null olan anahtarlarda üçüncü parametreyle ("object" ya da "string") verilir.
+function depoOku(anahtar, varsayilanDeger, beklenenTur) {
   try {
     const hamDeger = localStorage.getItem(DEPO_ONEKI + anahtar);
     if (hamDeger === null) {
       return varsayilanDeger;
     }
-    return JSON.parse(hamDeger);
+    const deger = JSON.parse(hamDeger);
+    const tur = beklenenTur || turAdi(varsayilanDeger);
+    return turAdi(deger) === tur ? deger : varsayilanDeger;
   } catch (hata) {
     return varsayilanDeger;
   }
@@ -40,6 +58,19 @@ function depoYaz(anahtar, deger) {
     return true;
   } catch (hata) {
     return false;
+  }
+}
+
+// Tema tercihi dışındaki bütün "patikarne:" anahtarlarını siler ("bütün verileri sil" için)
+function depoyuTemizle() {
+  try {
+    Object.keys(localStorage).forEach(function (anahtar) {
+      if (anahtar.indexOf(DEPO_ONEKI) === 0 && anahtar !== DEPO_ONEKI + "tema") {
+        localStorage.removeItem(anahtar);
+      }
+    });
+  } catch (hata) {
+    // Depolama kapalıysa silinecek bir şey de yoktur
   }
 }
 
@@ -111,6 +142,14 @@ function kimlikUret() {
     return window.crypto.randomUUID();
   }
   return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+}
+
+
+// fetch(adres, zamanAsimi()) olarak kullanılır: 8 saniyede yanıt gelmezse istek iptal edilir;
+// böylece "yükleniyor" durumu sonsuza kadar sürmez, hata kutusu gösterilir.
+// AbortSignal.timeout'u tanımayan eski tarayıcılarda boş seçenek döner (zaman aşımı olmaz).
+function zamanAsimi() {
+  return typeof AbortSignal.timeout === "function" ? { signal: AbortSignal.timeout(8000) } : {};
 }
 
 
@@ -189,10 +228,36 @@ function tarihGoster(metin) {
 }
 
 
+// Sonraki tarihin durumunu rozet metni ve rengi olarak verir (sahip ve klinik panelinde ortak):
+// geçmişse "N gün gecikti" (kırmızı), bir hafta içindeyse turuncu, daha ilerideyse yeşil
+function sonrakiDurumu(tarih) {
+  const kalanGun = gunFarki(tarih);
+  if (kalanGun < 0) {
+    return { metin: Math.abs(kalanGun) + " gün gecikti", sinif: "yuksek" };
+  }
+  if (kalanGun === 0) {
+    return { metin: "Bugün", sinif: "orta" };
+  }
+  return { metin: kalanGun + " gün sonra", sinif: kalanGun <= 7 ? "orta" : "dusuk" };
+}
+
+// Takvim yaprağı görünümlü tarih bloğu ("29 / ARA"). Süstür; tarih yanındaki metinde de yazar.
+function tarihBloguOlustur(tarihMetni) {
+  const tarih = tarihAyristir(tarihMetni);
+  const blok = ogeOlustur("div", "tarih-blogu");
+  blok.setAttribute("aria-hidden", "true");
+  blok.appendChild(ogeOlustur("span", "tarih-blogu__gun", String(tarih.getDate())));
+  blok.appendChild(ogeOlustur("span", "tarih-blogu__ay", tarih.toLocaleDateString("tr-TR", { month: "short" })));
+  return blok;
+}
+
+
 /* ---------- 4. Bildirim, yükleniyor ve hata kutuları ---------- */
 
 // Ekranın altında birkaç saniye görünen kısa mesaj
-function bildirimGoster(mesaj, tur) {
+// Bildirim alanı sayfa açılırken boş olarak eklenir. Ekran okuyucular yalnızca önceden var olan
+// bir "canlı bölgedeki" değişiklikleri okur; alan ilk mesajla birlikte eklenseydi o mesaj kaçardı.
+function bildirimAlaniniHazirla() {
   let alan = document.querySelector(".bildirim-alani");
   if (!alan) {
     alan = ogeOlustur("div", "bildirim-alani");
@@ -200,6 +265,11 @@ function bildirimGoster(mesaj, tur) {
     alan.setAttribute("aria-live", "polite");
     document.body.appendChild(alan);
   }
+  return alan;
+}
+
+function bildirimGoster(mesaj, tur) {
+  const alan = bildirimAlaniniHazirla();
   const bildirim = ogeOlustur("p", "bildirim", mesaj);
   if (tur === "hata") {
     bildirim.classList.add("bildirim--hata");
@@ -219,7 +289,7 @@ function bildirimGoster(mesaj, tur) {
   }, 4500);
 }
 
-// Bir öğedeki sayıyı 0'dan gerçek değerine kadar sayarak gösterir ("%61", "12.400 ₺" gibi metinlerde de).
+// Bir öğedeki sayıyı 0'dan gerçek değerine kadar sayarak gösterir ("%61" gibi metinlerde de).
 // Sayının önündeki ve arkasındaki yazı aynen kalır. "Hareketi azalt" açıksa sayı doğrudan yazılır.
 function sayarakGoster(oge) {
   const metin = oge.textContent;
@@ -283,7 +353,20 @@ function hataKutusuGoster(kapsayici, aciklama, tekrarDeneFonksiyonu) {
 }
 
 
-/* ---------- 5. Menü, tema düğmesi ve "Panelim" bağlantısı ---------- */
+// Bütün açılır pencereler (<dialog class="pencere">): kapatma düğmesine (data-pencere-kapat)
+// veya pencerenin dışındaki karartılmış alana tıklanınca kapanır. Escape'i tarayıcı kendisi işler.
+function pencereleriKur() {
+  document.querySelectorAll("dialog.pencere").forEach(function (pencere) {
+    pencere.addEventListener("click", function (olay) {
+      if (olay.target === pencere || olay.target.closest("[data-pencere-kapat]")) {
+        pencere.close();
+      }
+    });
+  });
+}
+
+
+/* ---------- 5. Menü, tema düğmesi ve panel bağlantısı ---------- */
 
 function menuyuKur() {
   const menuDugmesi = document.querySelector(".menu-dugmesi");
@@ -341,15 +424,17 @@ function temaDugmesiniKur() {
   dugmeyiGuncelle();
 }
 
-// Rol seçilmişse "Panelim" bağlantısı doğrudan o panele gider
+// Rol seçilmişse menüdeki panel bağlantısı doğrudan o panele gider ve adını alır:
+// hayvan sahibi için "Karnem", klinik için "Klinik paneli". Rol yoksa ana sayfadaki seçime gider.
 function panelBaglantisiniAyarla() {
-  const rol = depoOku("rol", null);
-  const baglantilar = document.querySelectorAll("[data-panel-linki]");
-  baglantilar.forEach(function (baglanti) {
+  const rol = depoOku("rol", null, "string");
+  document.querySelectorAll("[data-panel-linki]").forEach(function (baglanti) {
     if (rol === "sahip") {
       baglanti.href = "sahip.html";
+      baglanti.textContent = "Karnem";
     } else if (rol === "veteriner") {
       baglanti.href = "veteriner.html";
+      baglanti.textContent = "Klinik paneli";
     }
   });
 }
@@ -521,13 +606,13 @@ function klinikRenginiUygula(renk) {
   }
   kok.style.setProperty("--klinik-vurgu", renk);
   // Düğme yazısı: beyaz yeterince okunuyorsa beyaz, değilse koyu
-  kok.style.setProperty("--klinik-vurgu-metin", kontrastOrani(renk, "#ffffff") >= 4.5 ? "#ffffff" : "#1a120d");
+  kok.style.setProperty("--klinik-vurgu-metin", kontrastOrani(renk, "#ffffff") >= 4.5 ? "#ffffff" : "#1f1a2e");
 }
 
 // Klinik kendi panelinde kendi rengini; sahip ise bağlı olduğu kliniğin rengini görür
 function kayitliKlinikRenginiUygula() {
-  const anahtar = depoOku("rol", null) === "veteriner" ? "klinik" : "benimKlinigim";
-  const klinik = depoOku(anahtar, null);
+  const anahtar = depoOku("rol", null, "string") === "veteriner" ? "klinik" : "benimKlinigim";
+  const klinik = depoOku(anahtar, null, "object");
   if (klinik && klinik.renk) {
     klinikRenginiUygula(klinik.renk);
   }
@@ -557,8 +642,8 @@ function iPhoneMu() {
 }
 
 function servisCalisaniniKaydet() {
-  const guvenliAdresMi = window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-  if ("serviceWorker" in navigator && guvenliAdresMi) {
+  const guvenliBaglantiMi = window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+  if ("serviceWorker" in navigator && guvenliBaglantiMi) {
     navigator.serviceWorker.register("sw.js").catch(function () {
       // Kayıt başarısız olsa da site normal çalışır
     });
@@ -606,7 +691,7 @@ function belirmeAnimasyonunuKur() {
 /* ---------- 10. Sayfanın altında gezen kedi ve köpek ----------
    Alt bandın üst kenarında köpek soldan sağa, kedi sağdan sola yürür. Yalnızca süstür
    (aria-hidden); ama fareyle üstlerine tıklanınca başlarının üstünde bir kalp çıkar.
-   Çizimler aşağıdaki şekil listelerinden createElementNS ile üretilir; innerHTML kullanılmaz. */
+   Çizimler aşağıdaki şekil listelerinden createElementNS ile üretilir (HTML metni kullanılmaz). */
 
 const SVG_ADRESI = "http://www.w3.org/2000/svg";
 
@@ -666,8 +751,7 @@ function hayvanCiz(tur) {
 
 function gezenHayvanlariEkle() {
   const altBant = document.querySelector(".alt-bant");
-  const hareketAzMi = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!altBant || hareketAzMi) {
+  if (!altBant || hareketAzMi()) {
     return;
   }
   const gezinti = ogeOlustur("div", "gezinti");
@@ -785,6 +869,67 @@ function ikonlariCiz() {
 }
 
 
+/* ---------- 12. Uçan martı ve kutlama yağmuru ----------
+   İkisi de yalnızca süstür: ekran okuyucudan gizlenir (aria-hidden) ve
+   "hareketi azalt" ayarı açıksa hiç eklenmez. Hareketler style.css'te. */
+
+function hareketAzMi() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+// Sayfanın üst kısmından ara sıra bir martı geçer; tıklanınca "Ak ak!" der
+function martiyiEkle() {
+  if (hareketAzMi()) {
+    return;
+  }
+  const gokyuzu = ogeOlustur("div", "gokyuzu");
+  gokyuzu.setAttribute("aria-hidden", "true");
+  const marti = ogeOlustur("span", "marti");
+  const svg = svgOgesi("svg", { viewBox: "0 0 64 40", focusable: "false" });
+  sekilleriEkle(svg, [
+    ["path", { class: "marti__kanat marti__kanat--arka", d: "M30 20C24 8 14 4 4 6c8 3 14 9 18 16Z" }],
+    ["path", { class: "marti__govde", d: "M14 22c8-4 24-5 36-2 4 1 7 3 8 5-3 1-6 1-9 1-10 3-25 3-35-4Z" }],
+    ["path", { class: "marti__gaga", d: "M57 24l6 1.5-6 1.5Z" }],
+    ["circle", { class: "marti__goz", cx: 52, cy: 22.5, r: 1.3 }],
+    ["path", { class: "marti__kanat", d: "M32 21C30 10 36 3 46 0c-4 6-6 13-6 21Z" }]
+  ]);
+  marti.appendChild(svg);
+  marti.addEventListener("click", function () {
+    marti.classList.remove("otuyor");
+    void marti.offsetWidth; // animasyonu baştan başlatır
+    marti.classList.add("otuyor");
+  });
+  gokyuzu.appendChild(marti);
+  document.body.appendChild(gokyuzu);
+}
+
+// Kayıt veya hayvan eklenince ekranın ortasından pati, kalp ve kemikler saçılır
+function kutla() {
+  if (hareketAzMi()) {
+    return;
+  }
+  const kutlama = ogeOlustur("div", "kutlama");
+  kutlama.setAttribute("aria-hidden", "true");
+  const turler = ["pati", "kalp", "kemik"];
+  for (let i = 0; i < 12; i++) {
+    const parca = ogeOlustur("span", "kutlama__parca kutlama__parca--" + turler[i % 3]);
+    // Her parça çember üzerinde farklı bir yöne, biraz rastgele uzaklığa uçar
+    const aci = (i / 12) * 2 * Math.PI;
+    const uzaklik = 110 + Math.random() * 90;
+    parca.style.setProperty("--x", Math.round(Math.cos(aci) * uzaklik) + "px");
+    parca.style.setProperty("--y", Math.round(Math.sin(aci) * uzaklik) + "px");
+    parca.style.setProperty("--don", Math.round(Math.random() * 360 - 180) + "deg");
+    kutlama.appendChild(parca);
+  }
+  document.body.appendChild(kutlama);
+  setTimeout(function () {
+    kutlama.remove();
+  }, 1300);
+}
+
+
+bildirimAlaniniHazirla();
+pencereleriKur();
 menuyuKur();
 temaDugmesiniKur();
 panelBaglantisiniAyarla();
@@ -793,3 +938,4 @@ servisCalisaniniKaydet();
 belirmeAnimasyonunuKur();
 gezenHayvanlariEkle();
 ikonlariCiz();
+martiyiEkle();

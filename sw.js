@@ -5,7 +5,7 @@
    kullanıcıya gecikmeden ulaşır. Dış servislere (Vikipedi, Open-Meteo) dokunulmaz.
    Not: Bu dosya sayfadan ayrı bir ortamda çalışır; DOM'a erişemez. */
 
-const ONBELLEK_ADI = "patikarne-v5";
+const ONBELLEK_ADI = "patikarne-v6";
 
 // Kurulumda hazır tutulacak dosyalar (site çevrimdışıyken de açılabilsin)
 const HAZIR_DOSYALAR = [
@@ -18,6 +18,8 @@ const HAZIR_DOSYALAR = [
   "iletisim.html",
   "afis.html",
   "gizlilik.html",
+  "404.html",
+  "manifest.webmanifest",
   "css/style.css",
   "js/tema.js",
   "js/ortak.js",
@@ -37,7 +39,18 @@ const HAZIR_DOSYALAR = [
   "fonts/onest-latin.woff2",
   "fonts/onest-latin-ext.woff2",
   "img/logo.svg",
-  "img/ikonlar/ikon-192.png"
+  "img/ikonlar/ikon-192.png",
+  "img/ikonlar/ikon-512.png",
+  "img/ikonlar/ikon-maskelenebilir-512.png",
+  "img/ikonlar/apple-touch-icon.png",
+  "img/fotograflar/ana-kahraman.webp",
+  "img/fotograflar/ana-kahraman-800.webp",
+  "img/fotograflar/rol-sahip-800.webp",
+  "img/fotograflar/rol-veteriner-800.webp",
+  "img/fotograflar/iletisim-kahraman.webp",
+  "img/fotograflar/iletisim-kahraman-800.webp",
+  "img/fotograflar/bos-durum-800.webp",
+  "img/fotograflar/kayip-404.webp"
 ];
 
 // Kurulum: dosyaları önbelleğe al. Biri eksik olsa bile kurulum bozulmasın diye tek tek eklenir.
@@ -80,15 +93,20 @@ self.addEventListener("fetch", function (olay) {
     fetch(istek).then(function (yanit) {
       if (yanit.ok) {
         const kopya = yanit.clone();
-        caches.open(ONBELLEK_ADI).then(function (onbellek) {
-          onbellek.put(istek, kopya);
-        });
+        // waitUntil: kopya önbelleğe yazılana kadar hizmet çalışanı kapatılmaz
+        olay.waitUntil(caches.open(ONBELLEK_ADI).then(function (onbellek) {
+          return onbellek.put(istek, kopya);
+        }));
       }
       return yanit;
     }).catch(function () {
-      // Bağlantı yok: önbellekteki kopya, o da yoksa ana sayfa
+      // Bağlantı yok: önbellekteki kopya. Kopyası olmayan bir SAYFA istenirse ana sayfa açılır;
+      // resim, JSON gibi dosyalarda ana sayfa döndürülmez (yoksa JSON yerine HTML okunurdu).
       return caches.match(istek, { ignoreSearch: true }).then(function (kayitli) {
-        return kayitli || caches.match("index.html");
+        if (kayitli) {
+          return kayitli;
+        }
+        return istek.mode === "navigate" ? caches.match("index.html") : Response.error();
       });
     })
   );

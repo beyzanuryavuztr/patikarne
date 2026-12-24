@@ -15,7 +15,7 @@
   <meta property="og:image" content="https://beyzanuryavuztr.github.io/patikarne/img/paylasim.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Patikarne: Aşı tarihleri artık kâğıtta kaybolmuyor. Sahibinin sevdiği bir köpek.">
+  <meta property="og:image:alt" content="Patikarne: Aşı tarihleri artık kâğıtta kaybolmuyor. Balat'ta renkli evlerin önünde bir arabanın üstünde oturan tekir kedi.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#fff6e9">
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
@@ -55,7 +55,7 @@
       <nav id="ana-menu" class="ana-menu" aria-label="Ana menü">
         <ul class="ana-menu__liste">
           <li><a href="index.html">Ana sayfa</a></li>
-          <li><a href="index.html#rol" data-panel-linki aria-current="page">Panelim</a></li>
+          <li><a href="index.html#rol" data-panel-linki aria-current="page">Klinik paneli</a></li>
           <li><a href="rehber.html">Rehber</a></li>
           <li><a href="iletisim.html">İletişim</a></li>
         </ul>
@@ -101,7 +101,7 @@
           <header class="sekme-paneli__ust">
             <div>
               <h2 id="hatirlatma-baslik">Hatırlatma listesi</h2>
-              <p class="kucuk-metin ikincil-metin">Önümüzdeki 7 gün ve geciken uygulamalar</p>
+              <p class="kucuk-metin ikincil-metin">Önümüzdeki 7 gün ve geciken uygulamalar. "Sırayla gönder" mesajları tek tek açar; her birini WhatsApp'ta siz gönderirsiniz.</p>
             </div>
             <button id="sira-baslat" class="dugme dugme--birincil" type="button" hidden>Sırayla gönder</button>
           </header>
@@ -160,7 +160,7 @@
           <details id="davet-bolumu" class="arac hikon-tetik" name="klinik-araclari">
             <summary class="arac__ozet">
               <span class="hikon" data-ikon="ucak"></span>
-              <h3 id="davet-baslik" class="arac__baslik">Müşterilerinizi davet edin</h3>
+              <h3 class="arac__baslik">Müşterilerinizi davet edin</h3>
               <span class="arac__aciklama">Kliniğinize özel bağlantı ve QR'lı tezgâh afişi</span>
             </summary>
             <div class="arac__icerik">
@@ -169,10 +169,10 @@
             </div>
           </details>
           <!-- Hasta listesini Excel/CSV'den içe aktarma -->
-          <details id="aktarim-bolumu" class="arac hikon-tetik" name="klinik-araclari">
+          <details class="arac hikon-tetik" name="klinik-araclari">
             <summary class="arac__ozet">
               <span class="hikon" data-ikon="yedek"></span>
-              <h3 id="aktarim-baslik" class="arac__baslik">Hasta listenizi aktarın</h3>
+              <h3 class="arac__baslik">Hasta listenizi aktarın</h3>
               <span class="arac__aciklama">Excel'den CSV ile hatırlatma listesini doldurun</span>
             </summary>
             <div class="arac__icerik">
@@ -189,7 +189,7 @@
           <details id="klinik-ayarlari" class="arac hikon-tetik" name="klinik-araclari">
             <summary class="arac__ozet">
               <span class="hikon" data-ikon="ev"></span>
-              <h3 id="ayar-baslik" class="arac__baslik">Klinik ayarları</h3>
+              <h3 class="arac__baslik">Klinik ayarları</h3>
               <span class="arac__aciklama">Ad, WhatsApp numarası, mesaj ve kurumsal renk</span>
             </summary>
             <div class="arac__icerik">
@@ -238,7 +238,7 @@
             <h2 id="sira-baslik" class="pencere__baslik">Hatırlatmaları sırayla gönderin</h2>
             <p id="sira-ilerleme" class="kucuk-metin ikincil-metin" aria-live="polite"></p>
           </div>
-          <button class="menu-dugmesi pencere__kapat" type="button" data-pencere-kapat>
+          <button class="ikon-dugmesi pencere__kapat" type="button" data-pencere-kapat>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
             <span class="gorsel-gizli">Pencereyi kapat</span>
           </button>
@@ -268,10 +268,10 @@
       <div class="pencere__ic">
         <header class="pencere__ust">
           <div>
-            <h2 id="islem-penceresi-baslik" class="pencere__baslik">Kayıt gönder</h2>
+            <h2 id="islem-penceresi-baslik" class="pencere__baslik">Sahibine kayıt gönder</h2>
             <p id="islem-penceresi-ozet" class="kucuk-metin ikincil-metin"></p>
           </div>
-          <button class="menu-dugmesi pencere__kapat" type="button" data-pencere-kapat>
+          <button class="ikon-dugmesi pencere__kapat" type="button" data-pencere-kapat>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
             <span class="gorsel-gizli">Pencereyi kapat</span>
           </button>
@@ -348,7 +348,7 @@
           </ul>
         </nav>
         <div>
-          <p class="alt-bant__baslik">Hesabınız</p>
+          <p class="alt-bant__baslik">Ayarlar ve yasal</p>
           <ul class="alt-bant__liste">
             <li><a href="index.html#rol">Rolü değiştir</a></li>
             <li><a href="gizlilik.html">Gizlilik ve aydınlatma</a></li>
@@ -364,8 +364,7 @@
         </div>
       </div>
       <div class="alt-bant__alt">
-        <p>© 2026 Patikarne · Konsept demo</p>
-        <p>Saf HTML, CSS ve JavaScript ile hazırlanmıştır.</p>
+        <p>© 2026 Patikarne</p>
       </div>
     </div>
   </footer>

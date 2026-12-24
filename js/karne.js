@@ -14,7 +14,6 @@ const karneDurum = document.getElementById("karne-durum");
 const karneEylemleri = document.getElementById("karne-eylemleri");
 const karneBos = document.getElementById("karne-bos");
 
-const CINSIYET_ADLARI = { disi: "Dişi", erkek: "Erkek" };
 
 
 /* ---------- 1. Karneyi çizme ---------- */
@@ -22,7 +21,7 @@ const CINSIYET_ADLARI = { disi: "Dişi", erkek: "Erkek" };
 function karneBilgileriniCiz(yuk) {
   const hayvan = yuk.hayvan;
   document.getElementById("karne-hayvan-adi").textContent = hayvan.ad;
-  const turAdi = hayvan.tur === "kedi" ? "Kedi" : "Köpek";
+  const turAdi = TUR_ADLARI[hayvan.tur];
   document.getElementById("karne-hayvan-ozet").textContent = [turAdi, hayvan.irk].filter(Boolean).join(" · ");
   document.getElementById("karne-damga").textContent = yuk.tarih ? tarihGoster(yuk.tarih) : "Paylaşım";
 
@@ -90,9 +89,12 @@ function yazdirDugmesi() {
 function hastaListesineEkle(yuk) {
   const hastalar = depoOku("hastalar", []);
   const mevcut = hastalar.find(function (hasta) {
-    return hasta.id === yuk.hayvan.id;
+    return hasta && hasta.id === yuk.hayvan.id;
   });
   const hasta = mevcut || { id: yuk.hayvan.id, kayitlar: [] };
+  if (!Array.isArray(hasta.kayitlar)) {
+    hasta.kayitlar = [];
+  }
 
   hasta.ad = yuk.hayvan.ad;
   hasta.tur = yuk.hayvan.tur;
@@ -183,7 +185,7 @@ function karneEylemleriniCiz(yuk) {
   const kutu = ogeOlustur("div", "eylem-kutusu");
   kutu.appendChild(ogeOlustur("h2", "eylem-kutusu__baslik", "Hasta listenize ekleyin"));
   kutu.appendChild(ogeOlustur("p", null, "Bu karne veteriner kliniğiyle paylaşılmak üzere hazırlandı. Kliniğinizin panelinde hasta olarak görünür; aşı tarihleri hatırlatma listesine girer."));
-  if (depoOku("rol", null) !== "veteriner") {
+  if (depoOku("rol", null, "string") !== "veteriner") {
     const not = ogeOlustur("p", "kucuk-metin ikincil-metin", "Klinik değilseniz karneyi görüntüleyip yazdırabilirsiniz. ");
     const rolLinki = ogeOlustur("a", null, "Rolü değiştir");
     rolLinki.href = "index.html#rol";

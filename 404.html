@@ -2,8 +2,6 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <!-- 404 sayfası her derinlikteki adreste gösterilebilir; bağlantılar site köküne göre çözülür -->
-  <base href="/patikarne/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sayfa bulunamadı — Patikarne</title>
   <meta name="robots" content="noindex">
@@ -43,7 +41,7 @@
       <nav id="ana-menu" class="ana-menu" aria-label="Ana menü">
         <ul class="ana-menu__liste">
           <li><a href="index.html">Ana sayfa</a></li>
-          <li><a href="index.html#rol" data-panel-linki>Panelim</a></li>
+          <li><a href="index.html#rol" data-panel-linki>Karnem</a></li>
           <li><a href="rehber.html">Rehber</a></li>
           <li><a href="iletisim.html">İletişim</a></li>
         </ul>
@@ -58,15 +56,19 @@
 
   <main id="icerik">
     <section class="bolum" aria-labelledby="sayfa-baslik">
-      <div class="kapsayici bulunamadi">
-        <p class="bulunamadi__kod" aria-hidden="true">404</p>
-        <h1 id="sayfa-baslik">Bu sayfa bulunamadı.</h1>
-        <p class="giris-metni">Aradığınız adres değişmiş ya da yanlış yazılmış olabilir. Kayıtlarınız güvende; aşağıdan devam edebilirsiniz.</p>
-        <div class="dugme-grubu">
-          <a class="dugme dugme--birincil" href="index.html">Ana sayfaya dön</a>
-          <a class="dugme dugme--ikincil" href="sahip.html">Sağlık karnem</a>
-          <a class="dugme dugme--ikincil" href="rehber.html">Rehber</a>
-        </div>
+      <!-- 404: sokak direğine asılmış bir kayıp ilanı gibi -->
+      <div class="kapsayici">
+        <article class="kayip-ilani">
+          <p class="kayip-ilani__ust" aria-hidden="true">Kayıp ilanı <span>Hata 404</span></p>
+          <img class="kayip-ilani__foto" src="img/fotograflar/kayip-404.webp" width="600" height="750" alt="Bergama'da Arnavut kaldırımlı bir sokakta etrafına bakınan kahverengi köpek">
+          <h1 id="sayfa-baslik">Bu sayfa kayboldu</h1>
+          <p class="kayip-ilani__metin">Son görüldüğü yer: bu adres. Adres değişmiş ya da yanlış yazılmış olabilir. Kayıtlarınız güvende; görenler aşağıdaki şeritlerden birini koparıp yola devam etsin.</p>
+          <ul class="kayip-ilani__seritler">
+            <li><a href="index.html">Ana sayfa</a></li>
+            <li><a href="sahip.html">Karnem</a></li>
+            <li><a href="rehber.html">Rehber</a></li>
+          </ul>
+        </article>
       </div>
     </section>
   </main>
@@ -87,7 +89,7 @@
           </ul>
         </nav>
         <div>
-          <p class="alt-bant__baslik">Hesabınız</p>
+          <p class="alt-bant__baslik">Ayarlar ve yasal</p>
           <ul class="alt-bant__liste">
             <li><a href="index.html#rol">Rolü değiştir</a></li>
             <li><a href="gizlilik.html">Gizlilik ve aydınlatma</a></li>
@@ -103,8 +105,7 @@
         </div>
       </div>
       <div class="alt-bant__alt">
-        <p>© 2026 Patikarne · Konsept demo</p>
-        <p>Saf HTML, CSS ve JavaScript ile hazırlanmıştır.</p>
+        <p>© 2026 Patikarne</p>
       </div>
     </div>
   </footer>
