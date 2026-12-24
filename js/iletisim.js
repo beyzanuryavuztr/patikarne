@@ -51,7 +51,8 @@ function formuGonder(olay) {
   const alanlar = iletisimFormu.elements;
 
   // Mesajı bu cihazdaki listeye ekle
-  const mesajlar = depoOku("iletisimMesajlari", []);
+  const kayitli = depoOku("iletisimMesajlari", []);
+  const mesajlar = Array.isArray(kayitli) ? kayitli : [];
   mesajlar.push({
     id: kimlikUret(),
     tarih: bugunMetni(),
@@ -61,7 +62,11 @@ function formuGonder(olay) {
     telefon: alanlar.telefon.value.trim(),
     mesaj: alanlar.mesaj.value.trim()
   });
-  depoYaz("iletisimMesajlari", mesajlar);
+  // Hafıza dolu veya kapalıysa başarı denmez; yazılan mesaj ve taslak yerinde kalır
+  if (!depoYaz("iletisimMesajlari", mesajlar)) {
+    bildirimGoster("Mesaj kaydedilemedi: tarayıcı hafızası dolu ya da kapalı.", "hata");
+    return;
+  }
   depoSil("iletisimTaslak");
 
   // Teşekkür paneli: kullanıcı girdisi textContent ile yazılır

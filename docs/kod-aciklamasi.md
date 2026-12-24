@@ -325,7 +325,7 @@ Dosyanın başında üç değişken localStorage'dan okunur: `hayvanlar`, `kayit
 - **`sekmeyiAc(sekmeAdi)`** Sekme düğmelerine `secili` class'ı ve `aria-pressed` verir; sekme panellerinden yalnızca `id`'si `sekme-<ad>` olanı görünür bırakır.
 - `dolu-panel` kapsayıcısındaki tek `click` dinleyicisi hem sekme düğmelerini (`[data-sekme]`) hem de "Kayıt ekle" gibi kısayol düğmelerini (`[data-sekmeye-git]`) yakalar. Boş durum kutularındaki dinamik düğmeler de bu sayede ek kod olmadan çalışır.
 - **`sekmeyiAdrestenAc()`** Ana sayfadaki karolar `sahip.html#karne`, `sahip.html#araclar` gibi bağlantılar verir. Fonksiyon adresin `#` kısmını okur; o adla bir sekme paneli varsa onu açar. Sayfa açılırken bir kez ve `hashchange` olayında çağrılır (sayfa zaten açıkken yalnızca `#` kısmı değişirse sayfa yenilenmez, bu olay yakalanır).
-- **Araçlar sekmesi.** Yürüyüş havası, mama takibi, bakıcı notu, kayıp ilanı ve yedek/veriler beş `<details class="arac">` kartında durur. Hepsinde aynı `name="sahip-araclari"` niteliği vardır: tarayıcı aynı adı taşıyan `<details>`'lerden yalnızca birini açık tutar (JavaScript gerekmez). Kapalı kartta yalnızca hareketli ikon, başlık ve tek satır açıklama görünür; böylece ekran kalabalıklaşmaz. Kartların içindeki formlar ve fonksiyonlar değişmedi.
+- **Araçlar sekmesi.** Yürüyüş havası, mama takibi, bakıcı notu, kayıp ilanı ve yedek/veriler beş `<details class="arac">` kartında durur. Hepsinde aynı `name="sahip-araclari"` niteliği vardır: tarayıcı aynı adı taşıyan `<details>`'lerden yalnızca birini açık tutar (JavaScript gerekmez). Kapalı kartta yalnızca hareketli ikon, başlık ve tek satır açıklama görünür (`<summary>` içinde ikon, `<h3>` ve açıklama yan yana; CSS Grid ile ikon solda, başlık ve açıklama alt alta); böylece ekran kalabalıklaşmaz. Kartların içindeki formlar ve fonksiyonlar değişmedi.
 
 #### Kayıt ekleme formu
 
@@ -610,7 +610,7 @@ Ders gereksinimlerinin üstüne, Patikarne'yi bir kliniğe satılabilecek hâle 
 
 - **`hatirlatmaKaydet`** WhatsApp hatırlatma düğmesine tıklanınca `hatirlatmaGecmisi` anahtarına kayıt ekler (en fazla son 500 kayıt tutulur).
 - **`geriDonusuIsaretle`** klinik bir hastaya kayıt gönderdiğinde, o hasta son 45 günde hatırlatılmışsa "geri döndü" olarak işaretler.
-- **`istatistikleriCiz`** dört kutu çizer: aşısı yaklaşan hasta sayısı (`hatirlatmaOgeleriniBul` listesinin uzunluğu), bu ay gönderilen hatırlatma, geri dönen hasta ve dönüş oranı. Kutulardaki sayılar `sayarakGoster` ile sıfırdan sayarak gelir. Hiç hatırlatma yokken ve örnek hastalar görünürken, kutuların nasıl görüneceği "Örnek rakamlar" notuyla gösterilir.
+- **`istatistikleriCiz`** dört kutu çizer: bekleyen uygulama sayısı (7 gün içinde gelen veya geciken aşı, parazit ve ilaç; `hatirlatmaOgeleriniBul` listesinin uzunluğu), bu ay gönderilen hatırlatma, geri dönen hasta ve dönüş oranı. Kutulardaki sayılar `sayarakGoster` ile sıfırdan sayarak gelir. Hiç hatırlatma yokken ve örnek hastalar görünürken, kutuların nasıl görüneceği "Örnek rakamlar" notuyla gösterilir.
 
 #### Takvim dosyası (.ics)
 

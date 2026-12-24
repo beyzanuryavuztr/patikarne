@@ -4852,10 +4852,13 @@ code {
   box-shadow: var(--golge);
 }
 
+/* Özet satırı: solda ikon, ortada başlık ve açıklama alt alta, sağda artı işareti */
 .arac__ozet {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--bosluk-4);
+  column-gap: var(--bosluk-4);
+  row-gap: 2px;
   padding: var(--bosluk-3) var(--bosluk-4);
   cursor: pointer;
   list-style: none;
@@ -4868,7 +4871,8 @@ code {
 /* Sağdaki artı işareti açılınca çarpıya döner */
 .arac__ozet::after {
   content: "+";
-  margin-left: auto;
+  grid-column: 3;
+  grid-row: 1 / span 2;
   font-size: 1.5rem;
   line-height: 1;
   color: var(--renk-metin-ikincil);
@@ -4886,6 +4890,7 @@ code {
 }
 
 .arac .hikon {
+  grid-row: span 2;
   width: 3.25rem;
   height: 3.25rem;
 }
@@ -4895,19 +4900,16 @@ code {
   height: 2.25rem;
 }
 
-.arac__metin {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
 .arac__baslik {
+  align-self: end;
   margin: 0;
   font-size: var(--boyut-govde);
   font-weight: 700;
 }
 
 .arac__aciklama {
+  grid-column: 2;
+  align-self: start;
   font-size: var(--boyut-kucuk);
   color: var(--renk-metin-ikincil);
 }

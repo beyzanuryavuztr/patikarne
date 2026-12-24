@@ -87,7 +87,7 @@ function kayipIlaniniCiz() {
   }) : null;
   const telefon = ilan ? telefonuDuzenle(ilan.tel) : "";
   if (!ilan || !hayvan || !telefon) {
-    durumGoster("İlan bilgisi bulunamadı", "Kayıp ilanını sahip panelindeki \"Paylaş\" sekmesinden hazırlayabilirsiniz.", "Sahip paneline git", "sahip.html");
+    durumGoster("İlan bilgisi bulunamadı", "Kayıp ilanını sahip panelindeki \"Araçlar\" sekmesinden hazırlayabilirsiniz.", "Sahip paneline git", "sahip.html#araclar");
     return;
   }
   document.getElementById("sayfa-baslik").textContent = "Kayıp ilanı · " + hayvan.ad;

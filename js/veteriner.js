@@ -3,7 +3,7 @@
    1. Veriler: örnek hastalar data/demo-hastalar.json dosyasından fetch ile gelir
       (tarihler bugüne göre hesaplanır); sahiplerden gelen karneler localStorage'dadır.
    2. Hatırlatma listesi: 7 gün içinde gelen ve geciken uygulamalar, WhatsApp mesajıyla.
-   2b. Bu ayın özeti: aşısı yaklaşan hasta, gönderilen hatırlatma, geri dönen hasta.
+   2b. Bu ayın özeti: bekleyen uygulama, gönderilen hatırlatma, geri dönen hasta.
    2c. Hatırlatmaları sırayla gönderme (toplu akış) ve düzenlenebilir mesaj şablonu.
    3. Hasta listesi: arama ve tür filtresi.
    4. Kayıt gönderme: muayenede yapılan işlem bir bağlantıya dönüştürülüp sahibe gönderilir.
@@ -233,7 +233,7 @@ function hatirlatmalariCiz(hastalar) {
 }
 
 
-/* ---------- 2b. Bu ayın özeti (bu hafta aşısı gelen → hatırlatma → geri dönüş) ----------
+/* ---------- 2b. Bu ayın özeti (bekleyen uygulama → hatırlatma → geri dönüş) ----------
    WhatsApp hatırlatmasına tıklanınca kayıt tutulur. Aynı hastaya sonraki 45 gün içinde
    kayıt gönderilirse hasta "geri döndü" sayılır. */
 
@@ -282,7 +282,7 @@ function istatistikleriCiz() {
     return h.tarih >= ayBasi;
   });
   const not = document.getElementById("istatistik-not");
-  const buHaftaGelen = hatirlatmaOgeleriniBul(tumHastalar()).length;
+  const bekleyenUygulama = hatirlatmaOgeleriniBul(tumHastalar()).length;
 
   let gonderilen = buAy.length;
   let donen = buAy.filter(function (h) {
@@ -300,7 +300,7 @@ function istatistikleriCiz() {
   const oran = gonderilen > 0 ? Math.round(donen / gonderilen * 100) : 0;
 
   document.getElementById("istatistikler").replaceChildren(
-    istatistikKutusu(String(buHaftaGelen), "hastanın aşısı yaklaşıyor", true),
+    istatistikKutusu(String(bekleyenUygulama), "uygulama bekliyor (7 gün içinde veya geciken)", true),
     istatistikKutusu(String(gonderilen), "hatırlatma gönderildi"),
     istatistikKutusu(String(donen), "hasta geri döndü"),
     istatistikKutusu("%" + oran, "dönüş oranı")
