@@ -27,7 +27,7 @@ function taslagiKaydet() {
 }
 
 function taslagiYukle() {
-  const taslak = depoOku("iletisimTaslak", null);
+  const taslak = depoOku("iletisimTaslak", null, "object");
   if (!taslak) {
     return;
   }
@@ -51,8 +51,7 @@ function formuGonder(olay) {
   const alanlar = iletisimFormu.elements;
 
   // Mesajı bu cihazdaki listeye ekle
-  const kayitli = depoOku("iletisimMesajlari", []);
-  const mesajlar = Array.isArray(kayitli) ? kayitli : [];
+  const mesajlar = depoOku("iletisimMesajlari", []);
   mesajlar.push({
     id: kimlikUret(),
     tarih: bugunMetni(),

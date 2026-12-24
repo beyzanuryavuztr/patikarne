@@ -56,7 +56,7 @@ async function besinleriYukle() {
   yukleniyorGoster(besinListesi, 3);
   besinSonucSayisi.textContent = "";
   try {
-    const yanit = await fetch("data/besinler.json");
+    const yanit = await fetch("data/besinler.json", zamanAsimi());
     if (!yanit.ok) {
       throw new Error("Sunucu yanıtı: " + yanit.status);
     }
@@ -189,7 +189,7 @@ async function irklariYukle() {
   yukleniyorGoster(irkListesi, 4);
   irkSonucSayisi.textContent = "";
   try {
-    const yanit = await fetch("data/irklar.json");
+    const yanit = await fetch("data/irklar.json", zamanAsimi());
     if (!yanit.ok) {
       throw new Error("Sunucu yanıtı: " + yanit.status);
     }
@@ -261,7 +261,7 @@ async function vikipediOzetiGetir(dil, baslik) {
 
   const guvenliDil = dil === "en" ? "en" : "tr";
   const adres = "https://" + guvenliDil + ".wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(baslik.replace(/ /g, "_"));
-  const yanit = await fetch(adres);
+  const yanit = await fetch(adres, zamanAsimi());
   if (!yanit.ok) {
     throw new Error("Vikipedi yanıtı: " + yanit.status);
   }
@@ -281,16 +281,28 @@ async function vikipediOzetiGetir(dil, baslik) {
   return ozet;
 }
 
+// Açılan son pencerenin numarası: pencere kapatılıp başka ırk açılırsa, önceki ırkın
+// geç gelen Vikipedi yanıtı yeni pencereye yazılmaz
+let irkIstegiNo = 0;
+
 async function irkPenceresiniAc(irk) {
+  const istekNo = ++irkIstegiNo;
   document.getElementById("irk-penceresi-baslik").textContent = irk.ad;
   document.getElementById("irk-penceresi-ozet").textContent = irkOzeti(irk);
   yukleniyorGoster(irkPenceresiIcerik, 2);
-  irkPenceresi.showModal();
+  if (!irkPenceresi.open) {
+    irkPenceresi.showModal();
+  }
 
   try {
     const ozet = await vikipediOzetiGetir(irk.wiki.dil, irk.wiki.baslik);
-    irkAyrintisiniGoster(irk, ozet);
+    if (istekNo === irkIstegiNo) {
+      irkAyrintisiniGoster(irk, ozet);
+    }
   } catch (hata) {
+    if (istekNo !== irkIstegiNo) {
+      return;
+    }
     hataKutusuGoster(irkPenceresiIcerik, "Vikipedi'ye şu anda ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.", function () {
       irkPenceresiniAc(irk);
     });

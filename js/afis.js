@@ -44,7 +44,7 @@ function durumGoster(baslik, aciklama, linkMetni, linkAdresi) {
 /* ---------- Klinik tezgâh afişi ---------- */
 
 function klinikAfisiniCiz() {
-  const klinik = depoOku("klinik", null);
+  const klinik = depoOku("klinik", null, "object");
   if (!klinik || !klinik.ad) {
     durumGoster("Klinik bilgisi bulunamadı", "Afiş için önce klinik panelinden klinik adınızı kaydedin.", "Klinik paneline git", "veteriner.html");
     return;
@@ -81,7 +81,7 @@ function klinikAfisiniCiz() {
 /* ---------- Kayıp ilanı ---------- */
 
 function kayipIlaniniCiz() {
-  const ilan = depoOku("kayipIlani", null);
+  const ilan = depoOku("kayipIlani", null, "object");
   const hayvan = ilan ? depoOku("hayvanlar", []).map(hayvanTemizle).filter(Boolean).find(function (h) {
     return h.id === ilan.hayvanId;
   }) : null;

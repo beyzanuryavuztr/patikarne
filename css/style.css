@@ -96,6 +96,9 @@
   --renk-hata: #b3261e;
   --renk-hata-acik: #fbe6e3;
   --renk-odak: var(--klinik-vurgu, #c4302a);
+  /* Birincil düğme ve logo: klinik rengi varsa o, yoksa mercan (koyu temada hep mercan) */
+  --renk-birincil: var(--klinik-vurgu, var(--renk-mercan));
+  --renk-birincil-metin: var(--klinik-vurgu-metin, var(--sabit-koyu));
   --renk-marka: #1f1a2e;             /* tanıtım sahnesi */
   --renk-alt-bant: #1f1a2e;          /* alt bant her iki temada da koyu */
   --renk-alt-bant-metin: #fbf1e2;
@@ -190,6 +193,8 @@
   --renk-hata: #ff8f80;
   --renk-hata-acik: #3a1d19;
   --renk-odak: #ff8a7a;
+  --renk-birincil: var(--renk-mercan);
+  --renk-birincil-metin: var(--sabit-koyu);
   --renk-marka: #110e18;
   --renk-alt-bant: #0f0c15;
   --golge: 4px 4px 0 #6e6285;
@@ -437,7 +442,7 @@ hr {
 
 /* Logo: karne kartı + aşı etiketi + sade pati izi */
 .marka__kutu {
-  fill: var(--klinik-vurgu, var(--renk-mercan));
+  fill: var(--renk-birincil);
   stroke: var(--renk-cerceve);
   stroke-width: 1.5;
 }
@@ -460,7 +465,8 @@ hr {
 }
 
 /* Menü düğmesi yalnızca telefonda görünür */
-.menu-dugmesi {
+.menu-dugmesi,
+.ikon-dugmesi {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -475,12 +481,14 @@ hr {
   transition: background-color var(--gecis), border-color var(--gecis);
 }
 
-.menu-dugmesi:hover {
+.menu-dugmesi:hover,
+.ikon-dugmesi:hover {
   background-color: var(--renk-yuzey-koyu);
   border-color: var(--renk-cizgi-belirgin);
 }
 
-.menu-dugmesi svg {
+.menu-dugmesi svg,
+.ikon-dugmesi svg {
   width: 22px;
   height: 22px;
 }
@@ -1750,7 +1758,6 @@ textarea.alan__girdi {
 }
 
 .pencere__kapat {
-  display: inline-flex;
   flex-shrink: 0;
 }
 
@@ -4274,13 +4281,13 @@ code {
 }
 
 .dugme--birincil {
-  background-color: var(--klinik-vurgu, var(--renk-mercan));
-  color: var(--klinik-vurgu-metin, var(--sabit-koyu));
+  background-color: var(--renk-birincil);
+  color: var(--renk-birincil-metin);
 }
 
 .dugme--birincil:hover {
-  background-color: var(--klinik-vurgu, var(--renk-mercan));
-  color: var(--klinik-vurgu-metin, var(--sabit-koyu));
+  background-color: var(--renk-birincil);
+  color: var(--renk-birincil-metin);
   box-shadow: 5px 5px 0 var(--renk-cerceve);
 }
 
@@ -4449,7 +4456,8 @@ code {
   }
 }
 
-.menu-dugmesi {
+.menu-dugmesi,
+.ikon-dugmesi {
   border: var(--cerceve);
   box-shadow: 2px 2px 0 var(--renk-cerceve);
 }

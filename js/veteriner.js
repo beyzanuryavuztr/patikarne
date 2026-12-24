@@ -91,7 +91,7 @@ async function ornekVerileriYukle() {
   yukleniyorGoster(hatirlatmaListesi, 3);
   yukleniyorGoster(hastaListesi, 2);
   try {
-    const yanit = await fetch("data/demo-hastalar.json");
+    const yanit = await fetch("data/demo-hastalar.json", zamanAsimi());
     if (!yanit.ok) {
       throw new Error("Sunucu yanıtı: " + yanit.status);
     }
@@ -933,7 +933,7 @@ karneAcFormu.addEventListener("submit", function (olay) {
 /* ---------- Başlat ---------- */
 
 // Klinik paneline doğrudan gelen kullanıcının rolü hatırlanır
-if (depoOku("rol", null) === null) {
+if (depoOku("rol", null, "string") === null) {
   depoYaz("rol", "veteriner");
   panelBaglantisiniAyarla();
 }

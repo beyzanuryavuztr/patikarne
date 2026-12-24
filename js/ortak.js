@@ -21,13 +21,26 @@ const CANLI_SITE = "https://beyzanuryavuztr.github.io/patikarne/";
 /* ---------- 1. localStorage yardımcıları ----------
    Her anahtarın başına "patikarne:" eklenir; değerler JSON olarak saklanır. */
 
-function depoOku(anahtar, varsayilanDeger) {
+// Bir değerin türünü adıyla verir: "dizi", "yok" (null) ya da typeof sonucu ("object", "string"…)
+function turAdi(deger) {
+  if (Array.isArray(deger)) {
+    return "dizi";
+  }
+  return deger === null ? "yok" : typeof deger;
+}
+
+// Kayıtlı değer beklenen türde değilse (ör. liste yerine metin) varsayılan döner; böylece
+// elle bozulmuş bir kayıt sayfayı çökertmez. Beklenen tür varsayılandan anlaşılır; varsayılanı
+// null olan anahtarlarda üçüncü parametreyle ("object" ya da "string") verilir.
+function depoOku(anahtar, varsayilanDeger, beklenenTur) {
   try {
     const hamDeger = localStorage.getItem(DEPO_ONEKI + anahtar);
     if (hamDeger === null) {
       return varsayilanDeger;
     }
-    return JSON.parse(hamDeger);
+    const deger = JSON.parse(hamDeger);
+    const tur = beklenenTur || turAdi(varsayilanDeger);
+    return turAdi(deger) === tur ? deger : varsayilanDeger;
   } catch (hata) {
     return varsayilanDeger;
   }
@@ -111,6 +124,14 @@ function kimlikUret() {
     return window.crypto.randomUUID();
   }
   return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+}
+
+
+// fetch(adres, zamanAsimi()) olarak kullanılır: 8 saniyede yanıt gelmezse istek iptal edilir;
+// böylece "yükleniyor" durumu sonsuza kadar sürmez, hata kutusu gösterilir.
+// AbortSignal.timeout'u tanımayan eski tarayıcılarda boş seçenek döner (zaman aşımı olmaz).
+function zamanAsimi() {
+  return typeof AbortSignal.timeout === "function" ? { signal: AbortSignal.timeout(8000) } : {};
 }
 
 
@@ -343,7 +364,7 @@ function temaDugmesiniKur() {
 
 // Rol seçilmişse "Panelim" bağlantısı doğrudan o panele gider
 function panelBaglantisiniAyarla() {
-  const rol = depoOku("rol", null);
+  const rol = depoOku("rol", null, "string");
   const baglantilar = document.querySelectorAll("[data-panel-linki]");
   baglantilar.forEach(function (baglanti) {
     if (rol === "sahip") {
@@ -521,13 +542,13 @@ function klinikRenginiUygula(renk) {
   }
   kok.style.setProperty("--klinik-vurgu", renk);
   // Düğme yazısı: beyaz yeterince okunuyorsa beyaz, değilse koyu
-  kok.style.setProperty("--klinik-vurgu-metin", kontrastOrani(renk, "#ffffff") >= 4.5 ? "#ffffff" : "#1a120d");
+  kok.style.setProperty("--klinik-vurgu-metin", kontrastOrani(renk, "#ffffff") >= 4.5 ? "#ffffff" : "#1f1a2e");
 }
 
 // Klinik kendi panelinde kendi rengini; sahip ise bağlı olduğu kliniğin rengini görür
 function kayitliKlinikRenginiUygula() {
-  const anahtar = depoOku("rol", null) === "veteriner" ? "klinik" : "benimKlinigim";
-  const klinik = depoOku(anahtar, null);
+  const anahtar = depoOku("rol", null, "string") === "veteriner" ? "klinik" : "benimKlinigim";
+  const klinik = depoOku(anahtar, null, "object");
   if (klinik && klinik.renk) {
     klinikRenginiUygula(klinik.renk);
   }
