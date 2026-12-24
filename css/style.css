@@ -10,7 +10,7 @@
    7. Form alanları
    8. Ortak bileşenler (rozet, çip, bildirim, iskelet, hata kutusu, boş durum)
    9. Karne motifi (etiket, damga, cetvelli tablo)
-   10. Sayfa bölümleri (ana sayfa, klinikler, rehber, paneller)
+   10. Sayfa bölümleri (ana sayfa, iletişim, rehber, paneller)
    11. Alt bant
    12. Medya sorguları (tablet 40em, masaüstü 64em)
    13. Hareket azaltma ve yazdırma
@@ -85,7 +85,6 @@
   --renk-karne: #ffd23f;             /* limon sarısı: aşı etiketi rengi */
   --renk-pembe: #ff8fb8;             /* pati ve kalp süsleri */
   --renk-pembe-acik: #ffe4ee;
-  --renk-nane: #3ec98e;              /* çimen yeşili: süs */
   --renk-nane-acik: #dcf7e9;
   --renk-bal-acik: #fff1bf;          /* limonun açığı: zemin */
   --renk-kedi: #ff9f45;              /* karnenin arkasından bakan kedinin kürkü */
@@ -114,7 +113,6 @@
   --sabit-hata: #b3261e;
   --sabit-bal: #ffd23f;
   --sabit-pembe: #ff5c8a;
-  --sabit-bildirim-hata-metin: #ffffff;
   --sabit-uyari-metin: #1f1a2e;
   --sabit-golge-rengi: rgba(31, 26, 46, 0.55);
 
@@ -148,7 +146,6 @@
   --bosluk-5: 2rem;
   --bosluk-6: 3rem;
   --bosluk-7: 4.5rem;
-  --bosluk-8: 6rem;
 
   /* Biçim: yuvarlak köşeler, kalın kenar ve sert gölgeli "çıkartmalar" */
   --kose-kucuk: 10px;
@@ -184,7 +181,6 @@
   --renk-karne: #ffd23f;
   --renk-pembe: #ff8fb8;
   --renk-pembe-acik: #3a2030;
-  --renk-nane: #2f9e70;
   --renk-nane-acik: #173027;
   --renk-bal-acik: #332a10;
   --renk-basari: #7fd3a8;
@@ -1372,7 +1368,7 @@ textarea.alan__girdi {
   color: var(--renk-metin-ikincil);
 }
 
-/* Klinikler sayfası */
+/* İç sayfa başlıkları ve tablolar (iletişim, rehber, gizlilik) */
 .sayfa-basi {
   padding-block: var(--bosluk-6) var(--bosluk-5);
   border-bottom: 1px solid var(--renk-cizgi);
@@ -1394,48 +1390,9 @@ textarea.alan__girdi {
   background-color: var(--renk-yuzey-koyu);
 }
 
-.kazanim-listesi {
-  list-style: none;
-  display: grid;
-  gap: 0;
-  counter-reset: kazanim;
-}
-
-.kazanim {
-  display: grid;
-  grid-template-columns: 2.25rem 1fr;
-  gap: var(--bosluk-1) var(--bosluk-3);
-  padding-block: var(--bosluk-4);
-  counter-increment: kazanim;
-}
 
 /* Numara, ana sayfadaki adımlar gibi yuvarlak bir rozette */
-.kazanim::before {
-  content: counter(kazanim);
-  grid-row: 1 / span 2;
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  background-color: var(--renk-yuzey);
-  box-shadow: inset 0 0 0 2px var(--renk-pastel);
-  font-family: var(--yazi-baslik);
-  font-weight: 900;
-  color: var(--renk-vurgu);
-}
 
-.kazanim h3 {
-  grid-column: 2;
-  margin: 0;
-  font-size: 1.125rem;
-}
-
-.kazanim p {
-  grid-column: 2;
-  margin: 0;
-  color: var(--renk-metin-ikincil);
-}
 
 .tablo-sarmal {
   overflow-x: auto;
@@ -1491,70 +1448,6 @@ textarea.alan__girdi {
   font-weight: 600;
 }
 
-.durum-sonra {
-  color: var(--renk-metin-ikincil);
-}
-
-.paket-izgara {
-  display: grid;
-  gap: var(--bosluk-4);
-}
-
-.paket {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bosluk-3);
-  padding: var(--bosluk-5) var(--bosluk-4);
-  border: 1px solid var(--renk-cizgi);
-  border-radius: var(--kose);
-  background-color: var(--renk-yuzey);
-}
-
-.paket--one-cikan {
-  border: 2px solid var(--renk-vurgu);
-  background: linear-gradient(var(--renk-vurgu-acik), var(--renk-yuzey) 10rem);
-}
-
-.paket h3 {
-  margin: 0;
-}
-
-.paket__fiyat {
-  margin: 0;
-  font-family: var(--yazi-baslik);
-  font-size: 1.75rem;
-  font-weight: 800;
-  color: var(--renk-baslik);
-}
-
-.paket__fiyat span {
-  font-family: var(--yazi-govde);
-  font-size: var(--boyut-kucuk);
-  color: var(--renk-metin-ikincil);
-}
-
-.paket ul {
-  list-style: none;
-  display: grid;
-  gap: var(--bosluk-2);
-  font-size: 0.9375rem;
-}
-
-.paket li {
-  display: flex;
-  align-items: baseline;
-  gap: var(--bosluk-2);
-}
-
-.paket li::before {
-  content: "";
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background-color: var(--renk-pembe);
-  transform: translateY(-0.1em);
-}
 
 .form-kutusu {
   padding: var(--bosluk-5) var(--bosluk-4);
@@ -3079,10 +2972,6 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   font: inherit;
 }
 
-.vet-kutu--vurgulu {
-  border-color: var(--renk-vurgu);
-  background: linear-gradient(var(--renk-vurgu-acik), var(--renk-yuzey) 9rem);
-}
 
 .davet-icerik {
   display: grid;
@@ -3315,68 +3204,6 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   color: var(--sabit-bal);
 }
 
-/* Kazanç hesaplayıcı (klinikler.html) */
-.hesap {
-  gap: var(--bosluk-4);
-}
-
-.hesap__satir {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--bosluk-3);
-}
-
-.hesap__deger {
-  font-family: var(--yazi-baslik);
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--renk-vurgu);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.hesap__kaydirici {
-  width: 100%;
-  height: 44px;
-  margin: 0;
-  accent-color: var(--renk-vurgu);
-  cursor: var(--imlec-tikla);
-}
-
-.hesap__sonuc {
-  padding: var(--bosluk-4);
-  border-radius: var(--kose);
-  background-color: var(--renk-marka);
-  color: var(--sabit-acik-metin);
-}
-
-.hesap__sonuc p {
-  margin: 0;
-}
-
-.hesap__etiket {
-  font-size: var(--boyut-kucuk);
-  font-weight: 600;
-  color: var(--sabit-soluk-metin);
-}
-
-.hesap__buyuk {
-  font-family: var(--yazi-baslik);
-  font-size: clamp(2.25rem, 1.6rem + 2.5vw, 3.25rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  color: var(--renk-karne);
-  font-variant-numeric: tabular-nums;
-}
-
-.hesap__alt {
-  color: var(--sabit-soluk-metin);
-}
-
-.hesap .dugme {
-  justify-self: start;
-}
 
 /* Klinik panelindeki "Bu ay" özet kutuları */
 .istatistikler {
@@ -3741,8 +3568,7 @@ code {
     white-space: nowrap;
   }
 
-  .rol-izgara,
-  .paket-izgara {
+  .rol-izgara {
     grid-template-columns: repeat(2, 1fr);
   }
 
@@ -4006,19 +3832,12 @@ code {
     gap: var(--bosluk-7);
   }
 
-  .yan-yana--ters {
-    grid-template-columns: 7fr 5fr;
-  }
 
   .sayfa-basi__izgara {
     grid-template-columns: 6fr 5fr;
     gap: var(--bosluk-7);
   }
 
-  .kazanim-listesi {
-    grid-template-columns: repeat(2, 1fr);
-    column-gap: var(--bosluk-6);
-  }
 
   .alt-bant__izgara {
     grid-template-columns: 1.6fr 1fr 1fr 1fr;
@@ -4145,8 +3964,6 @@ code {
     padding: 0;
   }
 }
-
-
 
 
 /* ---------- Ana sayfa hareketleri ----------
@@ -4344,8 +4161,7 @@ code {
 }
 
 /* Adım numaraları ve besin kartları üzerine gelince zıplar */
-.adim:hover::before,
-.kazanim:hover::before {
+.adim:hover::before {
   animation: zipla 500ms var(--yay);
 }
 
@@ -4482,9 +4298,7 @@ code {
 
 /* Ana kartlar: her ekranda yalnızca bir iki tane, çıkartma gibi */
 .rol-karti,
-.hayvan-paneli,
-.paket--one-cikan,
-.vet-kutu--vurgulu {
+.hayvan-paneli {
   border: var(--cerceve);
   background: var(--renk-yuzey);
   box-shadow: var(--golge);
@@ -4496,8 +4310,7 @@ code {
 .yaklasan,
 .hatirlatma,
 .hasta-karti,
-.istatistik,
-.paket {
+.istatistik {
   border: 1.5px solid var(--renk-cizgi);
   background-color: var(--renk-yuzey);
   box-shadow: none;
@@ -4517,11 +4330,6 @@ code {
   background: linear-gradient(var(--renk-bal-acik) 0 4.5rem, var(--renk-yuzey) 4.5rem);
 }
 
-.paket--one-cikan,
-.vet-kutu--vurgulu {
-  border-top: 8px solid var(--renk-cerceve);
-  background: linear-gradient(var(--renk-bal-acik), var(--renk-yuzey) 8rem);
-}
 
 @media (min-width: 64em) {
   .adim:not(:last-child)::after {
@@ -4530,14 +4338,12 @@ code {
   }
 }
 
-.rol-karti__liste li::before,
-.paket li::before {
+.rol-karti__liste li::before {
   background-color: var(--renk-mercan);
 }
 
-/* Adım ve kazanım numaraları: limon rozet */
-.adim::before,
-.kazanim::before {
+/* Adım numaraları: limon rozet */
+.adim::before {
   background-color: var(--renk-karne);
   color: var(--sabit-koyu);
   box-shadow: inset 0 0 0 2px var(--renk-cerceve);

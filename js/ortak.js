@@ -570,7 +570,7 @@ function servisCalisaniniKaydet() {
    Kartlar ve bölüm başlıkları ekrana girdiğinde çıkartma gibi hafif eğik gelip yerine oturur.
    Sınıf yalnızca JS çalışırsa eklenir; JS yoksa ya da "hareketi azalt" açıksa içerik normal görünür. */
 
-const BELIREN_OGELER = ".bolum-basligi, .yan-yana > header, .rol-karti, .adim, .bilgi-listesi li, .kazanim, .paket, .form-kutusu, .hesap-kutusu, .surum-tablosu";
+const BELIREN_OGELER = ".bolum-basligi, .yan-yana > header, .rol-karti, .adim, .bilgi-listesi li, .ozellik-izgara > li, .form-kutusu, .surum-tablosu";
 
 function belirmeAnimasyonunuKur() {
   const hareketAzMi = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
