@@ -64,7 +64,7 @@
 
 /* ---------- 2. Tasarım değişkenleri ----------
    Palet: "Çıkartma Albümü". Krem zemin, mürekkep laciverdi başlıklar, mercan vurgu;
-   limon sarısı, pembe, gök mavisi ve nane yalnızca süs ve vurgu için. Paleti değiştirmek için
+   limon sarısı, pembe, şeftali ve kum yalnızca süs ve vurgu için. Paleti değiştirmek için
    yalnızca bu bölümdeki değerleri değiştirmek yeterlidir.
    Klinik kendi rengini seçince JS yalnızca --klinik-vurgu ve --klinik-vurgu-metin
    değişkenlerini doldurur. Kontrast oranları açık zemine göre hesaplanmıştır. */
@@ -79,15 +79,15 @@
   --renk-baslik: #1f1a2e;            /* mürekkep, zeminde 16:1 */
   --renk-metin: #2e2a3d;             /* zeminde 13:1 */
   --renk-metin-ikincil: #5d5670;     /* zeminde 6,5:1 */
-  --renk-pastel: #9fdcff;            /* gök mavisi: yalnızca süs */
-  --renk-pastel-acik: #e2f4ff;
+  --renk-seftali: #ff9f7a;           /* şeftali: tartım şeridi ve süs */
+  --renk-seftali-acik: #ffe6da;
   --renk-vurgu: var(--klinik-vurgu, #c4302a);          /* koyu mercan, zeminde 5,1:1 */
   --renk-vurgu-metin: var(--klinik-vurgu-metin, #ffffff);
   --renk-vurgu-acik: #ffe3dc;
   --renk-karne: #ffd23f;             /* limon sarısı: aşı etiketi rengi */
   --renk-pembe: #ff8fb8;             /* pati ve kalp süsleri */
   --renk-pembe-acik: #ffe4ee;
-  --renk-nane-acik: #dcf7e9;
+  --renk-kum-acik: #f3e6cf;
   --renk-bal-acik: #fff1bf;          /* limonun açığı: zemin */
   --renk-kedi: #ff9f45;              /* karnenin arkasından bakan kedinin kürkü */
   --renk-kedi-acik: #fff0de;         /* kedinin patileri */
@@ -178,15 +178,15 @@
   --renk-baslik: #fff6e9;
   --renk-metin: #efe6d8;
   --renk-metin-ikincil: #bfb3a3;
-  --renk-pastel: #2f5f80;
-  --renk-pastel-acik: #1b2a38;
+  --renk-seftali: #c9714f;
+  --renk-seftali-acik: #3a261d;
   --renk-vurgu: #ff8a7a;
   --renk-vurgu-metin: #1f1a2e;
   --renk-vurgu-acik: #3d2220;
   --renk-karne: #ffd23f;
   --renk-pembe: #ff8fb8;
   --renk-pembe-acik: #3a2030;
-  --renk-nane-acik: #173027;
+  --renk-kum-acik: #2f291f;
   --renk-bal-acik: #332a10;
   --renk-basari: #7fd3a8;
   --renk-basari-acik: #12302a;
@@ -1842,13 +1842,20 @@ textarea.alan__girdi {
   row-gap: var(--bosluk-1);
   height: 100%;
   padding: var(--bosluk-4) var(--bosluk-5);
-  border: 1.5px solid var(--renk-cizgi);
+  border: 1.5px solid var(--renk-cerceve);
   border-radius: var(--kose-buyuk);
   background-color: var(--renk-yuzey);
+  box-shadow: 3px 3px 0 var(--renk-cerceve);
   color: var(--renk-metin);
   text-decoration: none;
-  transition: transform 0.25s var(--yay), border-color 0.2s ease, box-shadow 0.25s ease;
+  transform: rotate(var(--egim, 0deg));
+  transition: transform 0.25s var(--yay), box-shadow 0.25s ease;
 }
+
+/* Albüme elle yapıştırılmış gibi: karolar hafifçe farklı yönlere eğik */
+.ozellik-izgara li:nth-child(3n + 1) .ozellik { --egim: -0.8deg; }
+.ozellik-izgara li:nth-child(3n + 2) .ozellik { --egim: 0.6deg; }
+.ozellik-izgara li:nth-child(3n + 3) .ozellik { --egim: -0.4deg; }
 
 .ozellik .hikon {
   grid-row: span 2;
@@ -1863,8 +1870,8 @@ textarea.alan__girdi {
 
 /* Karolar sırayla dört yumuşak renk alır */
 .ozellik-izgara li:nth-child(4n + 2) .hikon { background-color: var(--renk-pembe-acik); }
-.ozellik-izgara li:nth-child(4n + 3) .hikon { background-color: var(--renk-pastel-acik); }
-.ozellik-izgara li:nth-child(4n + 4) .hikon { background-color: var(--renk-nane-acik); }
+.ozellik-izgara li:nth-child(4n + 3) .hikon { background-color: var(--renk-seftali-acik); }
+.ozellik-izgara li:nth-child(4n + 4) .hikon { background-color: var(--renk-kum-acik); }
 
 .ozellik__baslik {
   font-family: var(--yazi-baslik);
@@ -1879,8 +1886,7 @@ textarea.alan__girdi {
 
 .ozellik:hover,
 .ozellik:focus-visible {
-  transform: translate(-2px, -2px);
-  border-color: var(--renk-cerceve);
+  transform: translate(-2px, -3px) rotate(0deg);
   box-shadow: var(--golge);
 }
 
@@ -2364,7 +2370,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 }
 
 .kayit--tartim {
-  border-left-color: var(--renk-pastel);
+  border-left-color: var(--renk-seftali);
 }
 
 .kayit__tarih {
@@ -2685,8 +2691,8 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 }
 
 .arac-grubu .arac:nth-of-type(4n + 2) .hikon { background-color: var(--renk-pembe-acik); }
-.arac-grubu .arac:nth-of-type(4n + 3) .hikon { background-color: var(--renk-pastel-acik); }
-.arac-grubu .arac:nth-of-type(4n + 4) .hikon { background-color: var(--renk-nane-acik); }
+.arac-grubu .arac:nth-of-type(4n + 3) .hikon { background-color: var(--renk-seftali-acik); }
+.arac-grubu .arac:nth-of-type(4n + 4) .hikon { background-color: var(--renk-kum-acik); }
 /* --- Paylaşılan karne sayfası ---------- */
 
 .karne-bolumu .kapsayici {
