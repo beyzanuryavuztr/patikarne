@@ -12,6 +12,7 @@
    10. Sayfanın altında gezen kedi ve köpek
    11. Hareketli ikonlar (data-ikon)
    12. Uçan martı ve kutlama yağmuru
+   13. Her girişte değişen fotoğraf
    Sayfaya özel dosyalar (anasayfa.js, rehber.js ...) bu dosyadan SONRA yüklenir
    ve buradaki fonksiyonları kullanır. */
 
@@ -958,6 +959,65 @@ function kutla() {
 }
 
 
+/* ---------- 13. Her girişte değişen fotoğraf ----------
+   Ana sayfadaki ve iletişim sayfasındaki büyük fotoğraf (HTML'de data-degisen-foto)
+   her girişte listeden başka bir fotoğrafla değişir. Son gösterilen sıra localStorage'da
+   tutulur; böylece arka arkaya aynı fotoğraf gelmez. Ana sayfadaki örnek karne kartı da
+   fotoğraftaki hayvana göre (ad, tür, kediye/köpeğe özgü karma aşı) yeniden yazılır.
+   "konum": fotoğraf kutuya kırpıldığında hayvanın yüzünün görünür kalacağı nokta. */
+
+const DEGISEN_FOTOGRAFLAR = [
+  { dosya: "ana-kahraman", konum: "66% 50%", tur: "kedi", ad: "Duman", altBaslik: "Tekir kedi · 2 yaş",
+    alt: "İstanbul Balat'ta rengârenk evlerin önünde, park etmiş bir arabanın kaputunda oturan tekir-beyaz kedi" },
+  { dosya: "iletisim-kahraman", konum: "50% 50%", tur: "kopek", ad: "Paşa", altBaslik: "Kangal · 4 yaş",
+    alt: "Ankara'da yoncalı çimenlerin üzerinde uzanmış, kara maskeli iri bir Kangal köpeği" },
+  { dosya: "kahraman-istanbul-kedi", konum: "45% 35%", tur: "kedi", ad: "Tarçın", altBaslik: "Üç renkli kedi · 3 yaş",
+    alt: "İstanbul'da beyaz ahşap bir köşkün önündeki kırmızı bankta oturan, başını çevirip objektife bakan üç renkli kedi" },
+  { dosya: "kahraman-istanbul-tekir", konum: "56% 45%", tur: "kedi", ad: "Zeytin", altBaslik: "Tekir kedi · 5 yaş",
+    alt: "İstanbul'da yeşil bir bahçenin önünde, tuğla duvarın üstüne kıvrılıp gözlerini kısarak dinlenen tekir-beyaz kedi" },
+  { dosya: "kahraman-rumelifeneri-kopek", konum: "52% 60%", tur: "kopek", ad: "Fındık", altBaslik: "Melez köpek · 3 yaş",
+    alt: "İstanbul Rumelifeneri'nde deniz kıyısındaki bir tepede oturup objektife bakan kahverengi sokak köpeği" },
+  { dosya: "kahraman-ankara-kopek", konum: "62% 40%", tur: "kopek", ad: "Karamel", altBaslik: "Melez köpek · 4 yaş",
+    alt: "Ankara'da ODTÜ ormanında, güneşli toprağın üstünde tasmasıyla oturup yana bakan açık kahverengi köpek" }
+];
+
+function degisenFotografiSec() {
+  const resimler = document.querySelectorAll("img[data-degisen-foto]");
+  if (resimler.length === 0) {
+    return;
+  }
+  // Bir önceki sıra dışındaki sıralardan rastgele biri seçilir
+  const onceki = depoOku("sonFoto", -1, "number");
+  let sira;
+  if (onceki < 0 || onceki >= DEGISEN_FOTOGRAFLAR.length) {
+    sira = Math.floor(Math.random() * DEGISEN_FOTOGRAFLAR.length);
+  } else {
+    sira = Math.floor(Math.random() * (DEGISEN_FOTOGRAFLAR.length - 1));
+    if (sira >= onceki) {
+      sira += 1;
+    }
+  }
+  depoYaz("sonFoto", sira);
+
+  const foto = DEGISEN_FOTOGRAFLAR[sira];
+  const yol = "img/fotograflar/" + foto.dosya;
+  resimler.forEach(function (resim) {
+    resim.srcset = yol + "-800.webp 800w, " + yol + ".webp 1600w";
+    resim.src = yol + ".webp";
+    resim.alt = foto.alt;
+    resim.style.setProperty("--foto-konum", foto.konum);
+  });
+
+  // Ana sayfadaki örnek karne kartı fotoğraftaki hayvana uyar
+  const karneAdi = document.getElementById("ornek-karne-ad");
+  if (karneAdi) {
+    karneAdi.textContent = foto.ad;
+    document.getElementById("ornek-karne-tur").textContent = foto.altBaslik;
+    document.getElementById("ornek-karne-karma").textContent = foto.tur === "kedi" ? "Karma aşı (FVRCP)" : "Karma aşı (DHPPi/L)";
+  }
+}
+
+
 bildirimAlaniniHazirla();
 pencereleriKur();
 menuyuKur();
@@ -969,3 +1029,4 @@ belirmeAnimasyonunuKur();
 gezenHayvanlariEkle();
 ikonlariCiz();
 martiyiEkle();
+degisenFotografiSec();
