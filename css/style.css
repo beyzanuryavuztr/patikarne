@@ -5025,3 +5025,99 @@ code {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(5px); }
 }
+
+
+/* ---------- Araç kartları (sahip "Araçlar" sekmesi, klinik araçları) ----------
+   <details name="..."> kullanılır: aynı adı taşıyanlardan yalnızca biri açık kalır.
+   Kapalıyken yalnızca ikon, başlık ve tek satır açıklama görünür; ekran kalabalıklaşmaz. */
+
+.arac-grubu {
+  display: grid;
+  gap: var(--bosluk-3);
+}
+
+.arac {
+  border: 1.5px solid var(--renk-cizgi);
+  border-radius: var(--kose-buyuk);
+  background-color: var(--renk-yuzey);
+  transition: border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.arac:hover,
+.arac[open] {
+  border-color: var(--renk-cerceve);
+}
+
+.arac[open] {
+  box-shadow: var(--golge);
+}
+
+.arac__ozet {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-4);
+  padding: var(--bosluk-3) var(--bosluk-4);
+  cursor: pointer;
+  list-style: none;
+}
+
+.arac__ozet::-webkit-details-marker {
+  display: none;
+}
+
+/* Sağdaki artı işareti açılınca çarpıya döner */
+.arac__ozet::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--renk-metin-ikincil);
+  transition: transform 0.3s var(--yay);
+}
+
+.arac[open] > .arac__ozet::after {
+  transform: rotate(45deg);
+}
+
+.arac__ozet:focus-visible {
+  outline: 3px solid var(--renk-odak);
+  outline-offset: 2px;
+  border-radius: var(--kose-buyuk);
+}
+
+.arac .hikon {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.arac .hikon svg {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.arac__metin {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.arac__baslik {
+  margin: 0;
+  font-size: var(--boyut-govde);
+  font-weight: 700;
+}
+
+.arac__aciklama {
+  font-size: var(--boyut-kucuk);
+  color: var(--renk-metin-ikincil);
+}
+
+.arac__icerik {
+  display: grid;
+  gap: var(--bosluk-3);
+  padding: 0 var(--bosluk-4) var(--bosluk-4);
+}
+
+.arac-grubu .arac:nth-of-type(4n + 2) .hikon { background-color: var(--renk-pembe-acik); }
+.arac-grubu .arac:nth-of-type(4n + 3) .hikon { background-color: var(--renk-pastel-acik); }
+.arac-grubu .arac:nth-of-type(4n + 4) .hikon { background-color: var(--renk-nane-acik); }
