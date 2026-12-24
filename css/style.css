@@ -1046,7 +1046,6 @@ textarea.alan__girdi {
   margin: 0;
   font-size: var(--boyut-kucuk);
   color: var(--renk-metin-ikincil);
-  font-variant-numeric: tabular-nums;
 }
 
 

@@ -385,8 +385,11 @@ function hastaKartiOlustur(hasta) {
   const kart = ogeOlustur("article", "hasta-karti");
   const ust = ogeOlustur("div", "hasta-karti__ust");
   ust.appendChild(ogeOlustur("p", "irk-karti__tur", TUR_ADLARI[hasta.tur]));
-  const kaynakAdlari = { paylasim: "Paylaşılan karne", aktarim: "Aktarıldı", ornek: "Örnek" };
-  ust.appendChild(ogeOlustur("span", "rozet", kaynakAdlari[hasta.kaynak]));
+  // Örnek hastalar sayfanın üstündeki tek şeritte belirtilir; kartta yalnızca gerçek kaynak yazar
+  const kaynakAdlari = { paylasim: "Paylaşılan karne", aktarim: "Aktarıldı" };
+  if (kaynakAdlari[hasta.kaynak]) {
+    ust.appendChild(ogeOlustur("span", "rozet", kaynakAdlari[hasta.kaynak]));
+  }
   kart.appendChild(ust);
   kart.appendChild(ogeOlustur("h3", "hasta-karti__ad", hasta.ad));
   kart.appendChild(ogeOlustur("p", "hasta-karti__bilgi", [hasta.irk, hasta.sahipAd ? "Sahibi: " + hasta.sahipAd : ""].filter(Boolean).join(" · ")));
@@ -401,10 +404,10 @@ function hastaKartiOlustur(hasta) {
     kart.appendChild(ogeOlustur("p", "hasta-karti__son", "Son işlem: " + sonKayitlar[0].baslik + " · " + tarihGoster(sonKayitlar[0].tarih)));
   }
 
-  const dugme = ogeOlustur("button", "dugme dugme--sade hasta-karti__dugme", "Kayıt gönder");
+  const dugme = ogeOlustur("button", "dugme dugme--sade hasta-karti__dugme", "Sahibine kayıt gönder");
   dugme.type = "button";
   dugme.dataset.hastaId = hasta.id;
-  dugme.setAttribute("aria-label", hasta.ad + " için kayıt gönder");
+  dugme.setAttribute("aria-label", hasta.ad + " için sahibine kayıt gönder");
   kart.appendChild(dugme);
   return kart;
 }
@@ -527,7 +530,7 @@ function islemPenceresiniAc(hasta) {
   formHatalariniTemizle(islemFormu);
   islemFormu.hidden = false;
   document.getElementById("islem-sonuc").hidden = true;
-  document.getElementById("islem-penceresi-baslik").textContent = hasta.ad + " · kayıt gönder";
+  document.getElementById("islem-penceresi-baslik").textContent = hasta.ad + " · sahibine kayıt gönder";
   document.getElementById("islem-penceresi-ozet").textContent =
     "Kayıt bir bağlantıya dönüştürülür; " + (hasta.sahipAd || "sahibi") + " bağlantıyı açınca karnesine ekler.";
   const tarihAlani = document.getElementById("islem-tarih");
@@ -639,7 +642,7 @@ function renkBilgisiniGuncelle() {
   const oran = kontrastOrani(renkGirdisi.value, ACIK_ZEMIN);
   const yeterliMi = oran >= 4.5;
   document.getElementById("klinik-renk-bilgi").textContent =
-    "Kontrast " + oran.toFixed(1).replace(".", ",") + ":1 · " + (yeterliMi ? "metin için okunaklı" : "metin için yetersiz (en az 4,5:1)");
+    yeterliMi ? "Okunaklı ✓ Bu renk yazılarda rahat okunur." : "Bu renk açık zeminde zor okunur; daha koyu bir ton seçin.";
   return yeterliMi;
 }
 
