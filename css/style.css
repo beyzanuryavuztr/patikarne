@@ -199,9 +199,9 @@
   --renk-birincil-metin: var(--sabit-koyu);
   --renk-marka: #110e18;
   --renk-alt-bant: #0f0c15;
-  --golge: 4px 4px 0 #6e6285;
-  --renk-cerceve: #6e6285;          /* koyu zeminde siyah kenar kaybolur; soluk mor kenar görünür */
-  --golge-buyuk: 7px 7px 0 #6e6285;
+  --golge: 4px 4px 0 #8a7660;
+  --renk-cerceve: #8a7660;          /* koyu zeminde siyah kenar kaybolur; sıcak kum rengi kenar görünür (4,2:1) */
+  --golge-buyuk: 7px 7px 0 #8a7660;
   color-scheme: dark;
 }
 
@@ -288,15 +288,18 @@ ol {
   padding: 0;
 }
 
+/* Bağlantılar mürekkep rengindedir, altı mercan çizgilidir; kırmızı yalnızca hata ve silme içindir */
 a {
-  color: var(--renk-vurgu);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  color: var(--renk-baslik);
+  text-decoration-color: var(--renk-mercan);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
   transition: color var(--gecis), text-decoration-color var(--gecis);
 }
 
 a:hover {
   color: var(--renk-baslik);
+  text-decoration-color: currentColor;
 }
 
 /* Odak halkası: klavyeyle gezinirken her zaman görünür */
@@ -668,7 +671,11 @@ hr {
   min-height: 40px;
   padding: 0 0.75rem;
   background-color: transparent;
-  color: var(--renk-vurgu);
+  color: var(--renk-baslik);
+  text-decoration: underline;
+  text-decoration-color: var(--renk-mercan);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
 }
 
 .dugme--sade:hover {
@@ -726,7 +733,7 @@ hr {
 }
 
 .alan__zorunlu {
-  color: var(--renk-vurgu);
+  color: var(--renk-metin-ikincil);
   font-weight: 400;
 }
 
@@ -907,8 +914,8 @@ textarea.alan__girdi {
   display: flex;
   gap: var(--bosluk-3);
   padding: var(--bosluk-3) var(--bosluk-4);
-  border-left: 3px solid var(--renk-pastel);
-  background-color: var(--renk-pastel-acik);
+  border-left: 3px solid var(--renk-cerceve);
+  background-color: var(--renk-bal-acik);
   border-radius: 0 var(--kose-kucuk) var(--kose-kucuk) 0;
   color: var(--renk-metin);
   font-size: 0.9375rem;
@@ -1522,9 +1529,10 @@ textarea.alan__girdi {
 
 .basari-paneli {
   padding: var(--bosluk-5) var(--bosluk-4);
-  border: 1px solid var(--renk-basari);
+  border: var(--cerceve);
   border-radius: var(--kose);
-  background-color: var(--renk-basari-acik);
+  background-color: var(--renk-bal-acik);
+  box-shadow: var(--golge);
 }
 
 .basari-paneli h3 {
@@ -1938,7 +1946,7 @@ textarea.alan__girdi--kisa {
 
 .secim:has(input:checked) {
   border-color: var(--renk-baslik);
-  background-color: var(--renk-pastel-acik);
+  background-color: var(--renk-bal-acik);
 }
 
 .alan--hatali .secim {
@@ -1958,8 +1966,10 @@ textarea.alan__girdi--kisa {
 }
 
 .metin-dugmesi {
-  color: var(--renk-vurgu);
+  color: var(--renk-baslik);
   text-decoration: underline;
+  text-decoration-color: var(--renk-mercan);
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
   cursor: var(--imlec-tikla);
 }
@@ -2051,7 +2061,8 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 }
 
 .hayvan-paneli__foto,
-.hayvan-paneli__monogram {
+.hayvan-paneli__yuz {
+  display: block;
   width: 100%;
   height: 100%;
   border-radius: 50%;
@@ -2062,15 +2073,21 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   background-color: var(--renk-yuzey-koyu);
 }
 
-.hayvan-paneli__monogram {
-  display: grid;
-  place-items: center;
+/* Fotoğrafsız hayvanın çizilmiş yüzü */
+.hayvan-paneli__yuz {
   background-color: var(--renk-pembe-acik);
-  color: var(--renk-vurgu);
-  font-family: var(--yazi-baslik);
-  font-size: 2.5rem;
-  font-weight: 900;
+  stroke: var(--renk-cerceve);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
+
+.yuz__bas,
+.yuz__agiz { fill: var(--renk-bal-acik); }
+.yuz__kulak { fill: var(--renk-karne); }
+.yuz__goz { fill: var(--renk-cerceve); stroke: none; }
+.yuz__burun { fill: var(--renk-mercan); }
+.yuz__cizgi { fill: none; stroke-width: 2; }
 
 .hayvan-paneli__ad {
   margin: 0;
@@ -2121,16 +2138,17 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   scrollbar-width: none;
 }
 
+/* Telefonda beş sekme de taşmadan sığar; geniş ekranda iç boşluk büyür */
 .sekme {
-  flex: 1 0 auto;
+  flex: 1 1 auto;
   min-height: 44px;
-  padding: 0 1rem;
+  padding: 0 clamp(0.4rem, 2vw, 1rem);
   border: 0;
   border-radius: var(--kose-kucuk);
   background-color: transparent;
   color: var(--renk-metin-ikincil);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: clamp(0.8125rem, 4vw, 0.9375rem);
   font-weight: 600;
   white-space: nowrap;
   cursor: var(--imlec-tikla);
@@ -2144,7 +2162,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
 .sekme.secili {
   background-color: var(--renk-yuzey);
   color: var(--renk-baslik);
-  box-shadow: 0 1px 2px rgba(31, 26, 46, 0.12);
+  box-shadow: inset 0 0 0 1.5px var(--renk-cerceve), 2px 2px 0 var(--renk-cerceve);
 }
 
 .sekme-paneli__ust {
@@ -2230,16 +2248,76 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   font-size: var(--boyut-kucuk);
 }
 
-.yaklasan__eylemler {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem var(--bosluk-3);
+/* "Takvime ekle" açılır kutusu: iki seçenek tek düğmenin altında */
+.takvim-secici {
+  position: relative;
+  justify-self: start;
 }
 
-.yaklasan__eylemler .metin-dugmesi {
+.takvim-secici__dugme {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border: 1.5px solid var(--renk-cerceve);
+  border-radius: 999px;
   font-weight: 600;
-  font-size: var(--boyut-kucuk);
+  list-style: none;
+  cursor: var(--imlec-tikla);
+}
+
+.takvim-secici__dugme::-webkit-details-marker {
+  display: none;
+}
+
+.takvim-secici__dugme::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--gecis);
+}
+
+.takvim-secici[open] .takvim-secici__dugme {
+  background-color: var(--renk-bal-acik);
+}
+
+.takvim-secici[open] .takvim-secici__dugme::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.takvim-secici__liste {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  display: grid;
+  min-width: 13rem;
+  padding: 0.35rem;
+  border: var(--cerceve);
+  border-radius: var(--kose-kucuk);
+  background-color: var(--renk-yuzey);
+  box-shadow: var(--golge);
+}
+
+.takvim-secici__liste a,
+.takvim-secici__liste .metin-dugmesi {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+
+.takvim-secici__liste a:hover,
+.takvim-secici__liste .metin-dugmesi:hover {
+  background-color: var(--renk-bal-acik);
 }
 
 .yaklasan__uyari {
@@ -2457,9 +2535,9 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   gap: var(--bosluk-2);
   margin-top: var(--bosluk-4);
   padding: var(--bosluk-4);
-  border: 1px solid var(--renk-basari);
+  border: 1.5px solid var(--renk-cerceve);
   border-radius: var(--kose);
-  background-color: var(--renk-basari-acik);
+  background-color: var(--renk-bal-acik);
 }
 
 .paylas-sonuc .alan__girdi {
@@ -3139,9 +3217,10 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   gap: var(--bosluk-2);
   margin: calc(var(--bosluk-2) * -1) 0 var(--bosluk-2);
   padding: 0.35rem 0.9rem;
+  border: 1.5px solid var(--renk-cerceve);
   border-radius: 999px;
-  background-color: var(--renk-vurgu);
-  color: var(--renk-vurgu-metin);
+  background-color: var(--renk-yuzey);
+  color: var(--renk-baslik);
   font-size: var(--boyut-kucuk);
   font-weight: 600;
 }
@@ -4412,9 +4491,13 @@ code {
     grid-row: 1;
   }
 
-  .yaklasan__eylemler {
-    flex-direction: column;
-    align-items: flex-end;
+  .takvim-secici {
+    justify-self: end;
+  }
+
+  .takvim-secici__liste {
+    right: 0;
+    left: auto;
   }
 
   /* Tablette karne yeniden gerçek tabloya döner */

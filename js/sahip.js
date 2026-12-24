@@ -113,6 +113,9 @@ function ekraniGuncelle() {
   document.getElementById("bos-panel").hidden = hayvanVarMi;
   document.getElementById("dolu-panel").hidden = !hayvanVarMi;
   document.getElementById("hayvan-secici").hidden = !hayvanVarMi;
+  if (!hayvanVarMi) {
+    document.getElementById("sayfa-baslik").textContent = "Karnem";
+  }
   document.getElementById("ornekleri-kaldir").hidden = !hayvanlar.some(function (hayvan) {
     return hayvan.demo;
   });
@@ -154,10 +157,43 @@ function hayvanCipleriniCiz() {
   kapsayici.replaceChildren(...cipler);
 }
 
+// Fotoğrafı olmayan hayvan için önden çizilmiş kedi / köpek yüzü (64×64 ızgara)
+const YUZ_SEKILLERI = {
+  kedi: [
+    ["path", { class: "yuz__kulak", d: "M12 30 14 6 30 18Z" }],
+    ["path", { class: "yuz__kulak", d: "M52 30 50 6 34 18Z" }],
+    ["circle", { class: "yuz__bas", cx: 32, cy: 36, r: 22 }],
+    ["circle", { class: "yuz__goz", cx: 24, cy: 34, r: 3 }],
+    ["circle", { class: "yuz__goz", cx: 40, cy: 34, r: 3 }],
+    ["path", { class: "yuz__burun", d: "M29 41h6l-3 3.5Z" }],
+    ["path", { class: "yuz__cizgi", d: "M32 44.5c-1.5 3-5 3-6 1M32 44.5c1.5 3 5 3 6 1M8 40l12 2M8 47l12-2M56 40l-12 2M56 47l-12-2" }]
+  ],
+  kopek: [
+    ["circle", { class: "yuz__bas", cx: 32, cy: 34, r: 21 }],
+    ["ellipse", { class: "yuz__kulak", cx: 12, cy: 30, rx: 7, ry: 14, transform: "rotate(18 12 30)" }],
+    ["ellipse", { class: "yuz__kulak", cx: 52, cy: 30, rx: 7, ry: 14, transform: "rotate(-18 52 30)" }],
+    ["ellipse", { class: "yuz__agiz", cx: 32, cy: 44, rx: 11, ry: 8 }],
+    ["circle", { class: "yuz__goz", cx: 24, cy: 31, r: 3 }],
+    ["circle", { class: "yuz__goz", cx: 40, cy: 31, r: 3 }],
+    ["ellipse", { class: "yuz__burun", cx: 32, cy: 40, rx: 4, ry: 3 }],
+    ["path", { class: "yuz__cizgi", d: "M32 43v3c-2 2.5-5 2-6 0M32 46c2 2.5 5 2 6 0" }]
+  ]
+};
+
+// Türkçe ses uyumuyla iyelik eki: Maya'nın, Pamuk'un, Bilge'nin, Gümüş'ün
+function iyelikli(ad) {
+  const unluler = ad.toLocaleLowerCase("tr").match(/[aeıioöuü]/g);
+  const sonUnlu = unluler ? unluler[unluler.length - 1] : "e";
+  const ek = { a: "ın", ı: "ın", e: "in", i: "in", o: "un", u: "un", ö: "ün", ü: "ün" }[sonUnlu];
+  const unluyleBitiyorMu = /[aeıioöuü]$/i.test(ad);
+  return ad + "'" + (unluyleBitiyorMu ? "n" : "") + ek;
+}
+
 function hayvanKartiniCiz() {
   const hayvan = seciliHayvan();
+  document.getElementById("sayfa-baslik").textContent = iyelikli(hayvan.ad) + " karnesi";
 
-  // Fotoğraf varsa fotoğraf, yoksa adın baş harfi
+  // Fotoğraf varsa fotoğraf, yoksa türüne göre çizilmiş yüz
   const gorselAlani = document.getElementById("hayvan-gorseli");
   if (hayvan.foto) {
     const resim = ogeOlustur("img", "hayvan-paneli__foto");
@@ -165,9 +201,9 @@ function hayvanKartiniCiz() {
     resim.alt = hayvan.ad + " adlı " + (hayvan.tur === "kedi" ? "kedinin" : "köpeğin") + " fotoğrafı";
     gorselAlani.replaceChildren(resim);
   } else {
-    const monogram = ogeOlustur("span", "hayvan-paneli__monogram", hayvan.ad.charAt(0).toLocaleUpperCase("tr"));
-    monogram.setAttribute("aria-hidden", "true");
-    gorselAlani.replaceChildren(monogram);
+    const yuz = svgOgesi("svg", { class: "hayvan-paneli__yuz", viewBox: "0 0 64 64", "aria-hidden": "true", focusable: "false" });
+    sekilleriEkle(yuz, YUZ_SEKILLERI[hayvan.tur] || YUZ_SEKILLERI.kedi);
+    gorselAlani.replaceChildren(yuz);
   }
 
   document.getElementById("hayvan-adi").textContent = hayvan.ad;
@@ -190,12 +226,6 @@ function hayvanKartiniCiz() {
       tanimlar.push(ogeOlustur("dd", null, satir[1]));
     }
   });
-  if (hayvan.demo) {
-    tanimlar.push(ogeOlustur("dt", null, "Kaynak"));
-    const dd = ogeOlustur("dd");
-    dd.appendChild(ogeOlustur("span", "rozet", "Örnek veri"));
-    tanimlar.push(dd);
-  }
   document.getElementById("hayvan-bilgileri").replaceChildren(...tanimlar);
 }
 
@@ -217,8 +247,11 @@ function yaklasanOgesiOlustur(hayvan, kayit) {
   oge.appendChild(govde);
 
   if (gunFarki(kayit.sonrakiTarih) >= 0) {
-    const eylemler = ogeOlustur("div", "yaklasan__eylemler");
-    const takvimLinki = ogeOlustur("a", "ok-linki", "Google Takvim");
+    // İki takvim seçeneği tek "Takvime ekle" açılır kutusunda durur
+    const eylemler = ogeOlustur("details", "takvim-secici yaklasan__eylemler");
+    eylemler.appendChild(ogeOlustur("summary", "takvim-secici__dugme", "Takvime ekle"));
+    const secenekler = ogeOlustur("div", "takvim-secici__liste");
+    const takvimLinki = ogeOlustur("a", null, "Google Takvim");
     takvimLinki.href = googleTakvimLinki(
       hayvan.ad + " — " + kayit.baslik,
       kayit.sonrakiTarih,
@@ -229,14 +262,19 @@ function yaklasanOgesiOlustur(hayvan, kayit) {
     takvimLinki.setAttribute("aria-label", kayit.baslik + " tarihini Google Takvim'e ekle (yeni sekmede açılır)");
 
     // iPhone / Outlook: .ics dosyası indirilir, telefon takvime eklemeyi önerir
-    const icsDugmesi = ogeOlustur("button", "metin-dugmesi metin-dugmesi--dugme", "iPhone takvimi (.ics)");
+    const icsDugmesi = ogeOlustur("button", "metin-dugmesi metin-dugmesi--dugme", "iPhone / Outlook (.ics)");
     icsDugmesi.type = "button";
     icsDugmesi.setAttribute("aria-label", kayit.baslik + " tarihini takvim dosyası olarak indir");
     icsDugmesi.addEventListener("click", function () {
       const dosyaAdi = aramaMetni(hayvan.ad + "-" + kayit.baslik).replace(/[^a-z0-9]+/g, "-") + ".ics";
       dosyaIndir(dosyaAdi, icsMetni(hayvan.ad + " — " + kayit.baslik, kayit.sonrakiTarih, "Patikarne hatırlatması. Kesin bilgi için veterinerinize danışın."), "text/calendar;charset=utf-8");
     });
-    eylemler.append(takvimLinki, icsDugmesi);
+    // Bir seçenek seçilince kutu kapanır
+    secenekler.addEventListener("click", function () {
+      eylemler.open = false;
+    });
+    secenekler.append(takvimLinki, icsDugmesi);
+    eylemler.appendChild(secenekler);
     oge.appendChild(eylemler);
   } else {
     oge.appendChild(ogeOlustur("p", "yaklasan__uyari", "Tarih geçti; veterinerinizle görüşün."));
@@ -350,7 +388,16 @@ function sekmeyiAc(sekmeAdi) {
   }
 }
 
-// Sekme düğmeleri ve sayfadaki "Kayıt ekle" gibi kısayol düğmeleri
+// Açık "Takvime ekle" kutusu, dışarıya tıklanınca kapanır
+document.addEventListener("click", function (olay) {
+  document.querySelectorAll(".takvim-secici[open]").forEach(function (kutu) {
+    if (!kutu.contains(olay.target)) {
+      kutu.open = false;
+    }
+  });
+});
+
+// Sekme düğmeleri ve sayfadaki "+ Kayıt ekle" gibi kısayol düğmeleri
 document.getElementById("dolu-panel").addEventListener("click", function (olay) {
   const sekmeDugmesi = olay.target.closest("[data-sekme]");
   const kisayol = olay.target.closest("[data-sekmeye-git]");
@@ -881,7 +928,7 @@ function kiloGrafiginiCiz() {
   });
 
   if (tartimlar.length < 2) {
-    alan.replaceChildren(ogeOlustur("p", "ikincil-metin", "Grafik için en az iki tartım kaydı gerekir. \"Kayıt ekle\" bölümünden türü \"Tartım\" seçerek ekleyin."));
+    alan.replaceChildren(ogeOlustur("p", "ikincil-metin", "Grafik için en az iki tartım kaydı gerekir. \"Ekle\" sekmesinden türü \"Tartım\" seçerek ekleyin."));
     return;
   }
 
@@ -1318,7 +1365,7 @@ function klinigimiCiz() {
   if (!klinik) {
     return;
   }
-  rozet.textContent = klinik.ad + " iş birliğiyle";
+  rozet.textContent = "Kliniğiniz: " + klinik.ad;
 
   const parcalar = [ogeOlustur("p", "klinigim__ad", klinik.ad)];
   const dugmeler = ogeOlustur("div", "dugme-grubu");

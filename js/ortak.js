@@ -4,7 +4,7 @@
    2. Öğe oluşturma ve metin araçları
    3. Tarih araçları
    4. Bildirim, yükleniyor ve hata kutuları
-   5. Menü, tema düğmesi ve "Panelim" bağlantısı
+   5. Menü, tema düğmesi ve panel bağlantısı
    6. Form doğrulama (bütün formlar ortak kullanır)
    7. Klinik rengi (white-label) ve kontrast hesabı
    8. Uygulama olarak kurulum (PWA, service worker)
@@ -365,7 +365,7 @@ function pencereleriKur() {
 }
 
 
-/* ---------- 5. Menü, tema düğmesi ve "Panelim" bağlantısı ---------- */
+/* ---------- 5. Menü, tema düğmesi ve panel bağlantısı ---------- */
 
 function menuyuKur() {
   const menuDugmesi = document.querySelector(".menu-dugmesi");
@@ -423,15 +423,17 @@ function temaDugmesiniKur() {
   dugmeyiGuncelle();
 }
 
-// Rol seçilmişse "Panelim" bağlantısı doğrudan o panele gider
+// Rol seçilmişse menüdeki panel bağlantısı doğrudan o panele gider ve adını alır:
+// hayvan sahibi için "Karnem", klinik için "Klinik paneli". Rol yoksa ana sayfadaki seçime gider.
 function panelBaglantisiniAyarla() {
   const rol = depoOku("rol", null, "string");
-  const baglantilar = document.querySelectorAll("[data-panel-linki]");
-  baglantilar.forEach(function (baglanti) {
+  document.querySelectorAll("[data-panel-linki]").forEach(function (baglanti) {
     if (rol === "sahip") {
       baglanti.href = "sahip.html";
+      baglanti.textContent = "Karnem";
     } else if (rol === "veteriner") {
       baglanti.href = "veteriner.html";
+      baglanti.textContent = "Klinik paneli";
     }
   });
 }
