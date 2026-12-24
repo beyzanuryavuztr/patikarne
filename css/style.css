@@ -61,8 +61,8 @@
 
 
 /* ---------- 2. Tasarım değişkenleri ----------
-   Palet: "Lavanta Pati". Lila-beyaz zemin, koyu mürdüm başlıklar, lavanta vurgu;
-   pastel pembe ve bal sarısı yalnızca süs ve vurgu için. Paleti değiştirmek için
+   Palet: "Çıkartma Albümü". Krem zemin, mürekkep laciverdi başlıklar, mercan vurgu;
+   limon sarısı, pembe, gök mavisi ve nane yalnızca süs ve vurgu için. Paleti değiştirmek için
    yalnızca bu bölümdeki değerleri değiştirmek yeterlidir.
    Klinik kendi rengini seçince JS yalnızca --klinik-vurgu ve --klinik-vurgu-metin
    değişkenlerini doldurur. Kontrast oranları açık zemine göre hesaplanmıştır. */
@@ -2037,7 +2037,7 @@ label.dugme:has(+ input[type="file"]:focus-visible) {
   padding: var(--bosluk-4);
   border: 1px solid var(--renk-cizgi);
   border-radius: var(--kose-buyuk);
-  /* Üstte yumuşak lavanta şerit; fotoğraf şeridin kenarına oturur */
+  /* Üstte yumuşak renkli şerit; fotoğraf şeridin kenarına oturur */
   background: linear-gradient(var(--renk-pastel-acik) 0 4.5rem, var(--renk-yuzey) 4.5rem);
 }
 
@@ -3647,11 +3647,11 @@ code {
    Mobil öncelikli: temel kurallar telefon içindir.
    40em (640px) ve üstü: tablet. 64em (1024px) ve üstü: masaüstü. */
 
-/* Pati imleci: yalnızca fareyle kullanılan cihazlarda. Lavanta pati normal imleç,
+/* Pati imleci: yalnızca fareyle kullanılan cihazlarda. Mercan pati normal imleç,
    pembe pati tıklanabilir öğeler; yazı alanlarında sıradan yazı imleci kalır. */
 @media (hover: hover) and (pointer: fine) {
   :root {
-    --imlec: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='-2 -2 28 28'%3E%3Cg fill='%236a4fc9' stroke='%23ffffff' stroke-width='1.6' transform='rotate(-15 12 12)'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.4'/%3E%3Cellipse cx='5.2' cy='10.4' rx='2.1' ry='2.5'/%3E%3Cellipse cx='9.4' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='14.6' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='18.8' cy='10.4' rx='2.1' ry='2.5'/%3E%3C/g%3E%3C/svg%3E") 12 4, auto;
+    --imlec: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='-2 -2 28 28'%3E%3Cg fill='%23ff6b5b' stroke='%231f1a2e' stroke-width='1.6' transform='rotate(-15 12 12)'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.4'/%3E%3Cellipse cx='5.2' cy='10.4' rx='2.1' ry='2.5'/%3E%3Cellipse cx='9.4' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='14.6' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='18.8' cy='10.4' rx='2.1' ry='2.5'/%3E%3C/g%3E%3C/svg%3E") 12 4, auto;
     --imlec-tikla: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='-2 -2 28 28'%3E%3Cg fill='%23d2558f' stroke='%23ffffff' stroke-width='1.6' transform='rotate(-15 12 12)'%3E%3Cellipse cx='12' cy='16.2' rx='5.2' ry='4.4'/%3E%3Cellipse cx='5.2' cy='10.4' rx='2.1' ry='2.5'/%3E%3Cellipse cx='9.4' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='14.6' cy='6' rx='2.2' ry='2.7'/%3E%3Cellipse cx='18.8' cy='10.4' rx='2.1' ry='2.5'/%3E%3C/g%3E%3C/svg%3E") 12 4, pointer;
   }
 

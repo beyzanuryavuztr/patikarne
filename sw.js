@@ -5,7 +5,7 @@
    kullanıcıya gecikmeden ulaşır. Dış servislere (Vikipedi, Open-Meteo) dokunulmaz.
    Not: Bu dosya sayfadan ayrı bir ortamda çalışır; DOM'a erişemez. */
 
-const ONBELLEK_ADI = "patikarne-v4";
+const ONBELLEK_ADI = "patikarne-v5";
 
 // Kurulumda hazır tutulacak dosyalar (site çevrimdışıyken de açılabilsin)
 const HAZIR_DOSYALAR = [

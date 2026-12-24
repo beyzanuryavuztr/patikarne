@@ -19,7 +19,7 @@ Kod alıntıları `bu biçimde` gösterilir ve en fazla birkaç satırdır.
 
 ## 2. Büyük resim
 
-Patikarne, evcil hayvan sahipleri ile veteriner kliniklerini buluşturan bir dijital sağlık karnesidir. Site altı HTML sayfasından oluşur: tanıtım ve rol seçimi için `index.html`, hayvan sahibi paneli `sahip.html`, klinik paneli `veteriner.html`, tehlikeli besinler ve ırklar için `rehber.html`, kliniklere tanıtım ve demo talep formu için `klinikler.html`, paylaşılan karnenin açıldığı `karne.html`.
+Patikarne, evcil hayvan sahipleri ile veteriner kliniklerini buluşturan bir dijital sağlık karnesidir. Sitenin tek cümlelik amacı: *kedinin, köpeğinin sağlık karnesi cebinde; aşı gününü kaçırma, veterinerinle tek bağlantıyla paylaş.* Site dokuz HTML sayfasından oluşur. Ana altı sayfa: tanıtım ve rol seçimi için `index.html`, hayvan sahibi paneli `sahip.html`, klinik paneli `veteriner.html`, tehlikeli besinler ve ırklar için `rehber.html`, doğrulamalı iletişim formu için `iletisim.html`, paylaşılan karnenin açıldığı `karne.html`. Yardımcı üç sayfa: yazdırılabilir afişler `afis.html`, gizlilik ve kullanım koşulları `gizlilik.html`, yanlış adresler için `404.html`.
 
 Sitenin bir sunucusu ve veritabanı yoktur. GitHub Pages yalnızca dosyaları tarayıcıya gönderir; bütün işlem kullanıcının tarayıcısında JavaScript ile yapılır. Kullanıcının verileri (hayvanlar, aşı kayıtları, klinik ayarları, tema tercihi) tarayıcının `localStorage` adlı küçük kalıcı hafızasında, başına `patikarne:` eklenmiş anahtarlarla ve JSON metni olarak saklanır. Bu yüzden sayfa yenilense ya da tarayıcı kapatılıp açılsa da veriler durur; ama başka bir cihazda görünmez.
 
@@ -161,9 +161,9 @@ Bütün formlar bu fonksiyonları ortak kullanır. Kural şu: bir alanın hata m
 
 #### Klinik rengi ve kontrast
 
-- **`goreliParlaklik(hexRenk)`** "#6a4fc9" gibi bir rengin WCAG'e göre göreli parlaklığını (0 siyah, 1 beyaz) hesaplar. Kırmızı, yeşil ve mavi kanallar onaltılık sistemden sayıya çevrilir (`parseInt(..., 16) / 255`), WCAG'in gama düzeltmesi uygulanır ve gözün renklere duyarlılığına göre ağırlıklandırılır (yeşil en ağır: 0.7152).
+- **`goreliParlaklik(hexRenk)`** "#c4302a" gibi bir rengin WCAG'e göre göreli parlaklığını (0 siyah, 1 beyaz) hesaplar. Kırmızı, yeşil ve mavi kanallar onaltılık sistemden sayıya çevrilir (`parseInt(..., 16) / 255`), WCAG'in gama düzeltmesi uygulanır ve gözün renklere duyarlılığına göre ağırlıklandırılır (yeşil en ağır: 0.7152).
 - **`kontrastOrani(renk1, renk2)`** `(parlak + 0.05) / (koyu + 0.05)` formülüyle iki renk arasındaki kontrast oranını verir (1 ile 21 arası).
-- **`klinikRenginiUygula(renk)`** Renk geçerli bir altı haneli hex kodu değilse klinik değişkenlerini kaldırır. Geçerliyse `<html>` elemanına satır içi stil olarak `--klinik-vurgu` değişkenini verir. Düğme yazısının rengini de hesaplar: rengin beyazla kontrastı 4.5:1 veya üstüyse beyaz, değilse koyu kahverengi (`#1a120d`). CSS'te `--renk-vurgu: var(--klinik-vurgu, #6a4fc9)` yazdığı için klinik rengi varsa o, yoksa varsayılan petrol mavisi kullanılır. Koyu temada `:root.tema-koyu` kuralı `--renk-vurgu`'yu doğrudan açık maviye ayarladığı için klinik rengi koyu temada etkisiz kalır (koyu bir renk koyu zeminde okunmaz).
+- **`klinikRenginiUygula(renk)`** Renk geçerli bir altı haneli hex kodu değilse klinik değişkenlerini kaldırır. Geçerliyse `<html>` elemanına satır içi stil olarak `--klinik-vurgu` değişkenini verir. Düğme yazısının rengini de hesaplar: rengin beyazla kontrastı 4.5:1 veya üstüyse beyaz, değilse koyu kahverengi (`#1a120d`). CSS'te `--renk-vurgu: var(--klinik-vurgu, #c4302a)` yazdığı için klinik rengi varsa o, yoksa varsayılan petrol mavisi kullanılır. Koyu temada `:root.tema-koyu` kuralı `--renk-vurgu`'yu doğrudan açık maviye ayarladığı için klinik rengi koyu temada etkisiz kalır (koyu bir renk koyu zeminde okunmaz).
 - **`kayitliKlinikRenginiUygula()`** Kayıtlı klinik ayarında renk varsa sayfa açılırken uygular.
 
 ### 4.3 `js/kopru.js`
@@ -234,24 +234,24 @@ Bu bölüm iki paneli bağlayan köprüdür. Akış: JSON → sıkıştırma →
 - **`rolSecimDugmeleriniKur()`** `data-rol-sec` niteliği olan iki düğmeye `click` dinleyicisi ekler. Tıklanınca `dugme.dataset.rolSec` ile seçilen rolü okur, `depoYaz("rol", ...)` ile kaydeder ve `window.location.href` ile ilgili panele gider.
 - **`devamSeridiniGoster()`** Daha önce rol seçilmişse gizli olan "Son seçiminiz: ..." şeridinin metnini ve bağlantısını doldurup `hidden = false` ile görünür yapar. Metin `textContent` ile yazılır.
 
-### 4.5 `js/klinikler.js`
+### 4.5 `js/iletisim.js`
 
-**Amacı.** "Klinikler için" sayfasındaki demo talep formunu çalıştırmak: gönderimde JavaScript ile doğrulama, hata mesajlarının alanın altında gösterilmesi, yarım kalan formun taslak olarak saklanması ve başarılı gönderimde teşekkür paneli. Ödevdeki form gereksinimlerinin ana karşılığı bu dosya ve `klinikler.html`'deki `demo-formu`dur.
+**Amacı.** İletişim sayfasındaki formu çalıştırmak: gönderimde JavaScript ile doğrulama, hata mesajlarının alanın altında gösterilmesi, yarım kalan mesajın taslak olarak saklanması ve başarılı gönderimde teşekkür paneli. Ödevdeki form gereksinimlerinin ana karşılığı bu dosya ve `iletisim.html`'deki `iletisim-formu`dur.
 
 `TASLAK_ALANLARI` taslağa kaydedilecek alanların `name` değerleridir; onay kutusu bilinçli olarak taslağa girmez (her seferinde yeniden onaylanmalı).
 
 - **`mesajSayaciniGuncelle()`** Mesaj kutusunun altındaki "0 / 600" sayacını günceller. Üst sınır HTML'deki `maxlength`'ten okunur (`mesajAlani.maxLength`).
-- **`taslagiKaydet()`** Formdaki metin alanlarının değerlerini bir nesneye toplayıp `depoYaz("demoTaslak", ...)` ile kaydeder. `demoFormu.elements[alanAdi]` alanı `name` ile bulur.
+- **`taslagiKaydet()`** Formdaki alanların değerlerini bir nesneye toplayıp `depoYaz("iletisimTaslak", ...)` ile kaydeder. `iletisimFormu.elements[alanAdi]` alanı `name` ile bulur.
 - **`taslagiYukle()`** Sayfa açılınca kayıtlı taslak varsa alanlara geri yazar. Değerin metin olup olmadığını kontrol eder (elle bozulmuş kayıt formu bozmasın).
 - **`formuGonder(olay)`** Formun `submit` olayında çalışır:
   1. `olay.preventDefault()` ile tarayıcının formu gönderip sayfayı yenilemesini engeller.
-  2. `formuDogrula(demoFormu)` çağrılır. Hatalı alan varsa odak ilk hatalı alana taşınır, ekranın altında "Lütfen işaretli alanları düzeltin." bildirimi çıkar ve fonksiyon biter. Hata mesajları zaten `alaniDogrula` tarafından her alanın altına yazılmıştır.
-  3. Geçerliyse talep `demoTalepleri` listesine eklenir ve taslak silinir.
-  4. Teşekkür metni kullanıcının adı ve klinik adıyla **`textContent`** ile yazılır. Bu önemli: kullanıcı ad alanına `<img src=x onerror=...>` yazsa bile ekranda yalnızca düz metin olarak görünür, çalışmaz.
+  2. `formuDogrula(iletisimFormu)` çağrılır. Hatalı alan varsa odak ilk hatalı alana taşınır, ekranın altında "Lütfen işaretli alanları düzeltin." bildirimi çıkar ve fonksiyon biter. Hata mesajları zaten `alaniDogrula` tarafından her alanın altına yazılmıştır.
+  3. Geçerliyse mesaj `iletisimMesajlari` listesine eklenir ve taslak silinir.
+  4. Teşekkür metni kullanıcının adıyla **`textContent`** ile yazılır. Bu önemli: kullanıcı ad alanına `<img src=x onerror=...>` yazsa bile ekranda yalnızca düz metin olarak görünür, çalışmaz.
   5. Form sıfırlanır ve gizlenir; teşekkür paneli görünür olur ve `focus()` ile odak ona taşınır (panelde `tabindex="-1"` olduğu için odaklanabilir). Ekran okuyucu kullanıcıları da sonucu hemen duyar.
-- **`yeniTalepBaslat()`** "Yeni talep oluştur" düğmesinde paneli gizler, formu gösterir ve odağı ad alanına verir.
+- **`yeniMesajBaslat()`** "Yeni mesaj yaz" düğmesinde paneli gizler, formu gösterir ve odağı ad alanına verir.
 
-Dosyanın sonunda dinleyiciler eklenir: `submit` → `formuGonder`; formun `input` olayı (her tuşta) → mesaj alanıysa sayacı güncelle ve her durumda taslağı kaydet; "Yeni talep" düğmesine `click`. Ardından `canliDogrulamayiKur(demoFormu)`, `taslagiYukle()` ve `mesajSayaciniGuncelle()` çağrılır.
+Dosyanın sonunda dinleyiciler eklenir: `submit` → `formuGonder`; formun `input` olayı (her tuşta) → mesaj alanıysa sayacı güncelle ve her durumda taslağı kaydet; "Yeni mesaj" düğmesine `click`. Ardından `canliDogrulamayiKur(iletisimFormu)`, `taslagiYukle()` ve `mesajSayaciniGuncelle()` çağrılır.
 
 ### 4.6 `js/rehber.js`
 
@@ -324,6 +324,8 @@ Dosyanın başında üç değişken localStorage'dan okunur: `hayvanlar`, `kayit
 
 - **`sekmeyiAc(sekmeAdi)`** Sekme düğmelerine `secili` class'ı ve `aria-pressed` verir; sekme panellerinden yalnızca `id`'si `sekme-<ad>` olanı görünür bırakır.
 - `dolu-panel` kapsayıcısındaki tek `click` dinleyicisi hem sekme düğmelerini (`[data-sekme]`) hem de "Kayıt ekle" gibi kısayol düğmelerini (`[data-sekmeye-git]`) yakalar. Boş durum kutularındaki dinamik düğmeler de bu sayede ek kod olmadan çalışır.
+- **`sekmeyiAdrestenAc()`** Ana sayfadaki karolar `sahip.html#karne`, `sahip.html#araclar` gibi bağlantılar verir. Fonksiyon adresin `#` kısmını okur; o adla bir sekme paneli varsa onu açar. Sayfa açılırken bir kez ve `hashchange` olayında çağrılır (sayfa zaten açıkken yalnızca `#` kısmı değişirse sayfa yenilenmez, bu olay yakalanır).
+- **Araçlar sekmesi.** Yürüyüş havası, mama takibi, bakıcı notu, kayıp ilanı ve yedek/veriler beş `<details class="arac">` kartında durur. Hepsinde aynı `name="sahip-araclari"` niteliği vardır: tarayıcı aynı adı taşıyan `<details>`'lerden yalnızca birini açık tutar (JavaScript gerekmez). Kapalı kartta yalnızca hareketli ikon, başlık ve tek satır açıklama görünür; böylece ekran kalabalıklaşmaz. Kartların içindeki formlar ve fonksiyonlar değişmedi.
 
 #### Kayıt ekleme formu
 
@@ -436,7 +438,7 @@ Dinleyiciler: hasta arama kutusuna `input`, tür çiplerine `click` (olay temsil
 
 #### Klinik ayarları
 
-`ACIK_ZEMIN = "#fbf8ff"` (açık temanın zemin rengi) ve `VARSAYILAN_RENK = "#6a4fc9"` (Patikarne lavantası).
+`ACIK_ZEMIN = "#fff6e9"` (açık temanın zemin rengi) ve `VARSAYILAN_RENK = "#c4302a"` (Patikarne koyu mercanı).
 
 - **`renkBilgisiniGuncelle()`** Seçilen rengin açık zeminle kontrastını hesaplar ve "Kontrast 7,3:1 · metin için okunaklı" ya da "metin için yetersiz (en az 4,5:1)" yazar. Yeterliyse `true` döner.
 - **`klinikFormunuDoldur()`** Kayıtlı ayarları forma yazar; klinik adı yoksa uyarı kutusunu gösterir.
@@ -494,6 +496,10 @@ Dosyanın sonunda: rol seçilmemişse "veteriner" kaydedilir, üstteki tarih Tü
 
 **Panel hareketleri.** Kilo grafiğinin çizgisine `pathLength="1"` verilir; böylece çizginin uzunluğu her zaman 1 sayılır ve `stroke-dashoffset` 1'den 0'a inerken çizgi soldan sağa kendini çizer. Klinik istatistikleri `sayarakGoster()` ile `requestAnimationFrame` kullanılarak 0'dan gerçek değere sayılır. Başarı bildirimlerinin başına kalp şeklinde (`--sekil-kalp`) küçük, zıplayan bir süs eklenir.
 
+**Gezen kedi ve köpek (`ortak.js` → `gezenHayvanlariEkle`, `hayvanCiz`).** Her sayfanın alt bandının üst kenarında bir köpek soldan sağa, bir kedi sağdan sola yürür. Çizimler `HAYVAN_SEKILLERI` listesinden `createElementNS` ile üretilir (gövde, bacaklar, kuyruk, kulak). `.bacak` sınıflı parçalar `@keyframes adim-at` ile ileri geri döner; `transform-box: fill-box` dönme noktasını bacağın kendi üst ucuna koyar. Hayvana tıklanınca `sevildi` sınıfı eklenir ve başının üstünde bir kalp uçar. Sınıf önce kaldırılıp `offsetWidth` okunur: tarayıcı sınıfın kalktığını fark eder, ikinci tıklamada animasyon baştan başlar. Hareketi azalt açıksa hayvanlar hiç eklenmez.
+
+**Hareketli ikonlar (`ortak.js` → `ikonlariCiz`, CSS "Hareketli ikonlar").** HTML'de yalnızca `<span class="hikon" data-ikon="siringa"></span>` yazılır; çizim `IKON_SEKILLERI` listesinden üretilir. Böylece aynı ikon ana sayfa karolarında, sahip panelinin Araçlar sekmesinde ve klinik araçlarında tek yerden kullanılır. Her ikonun bir parçası `hareket` sınıfı taşır: şırıngada piston iner, takvimde yaprak çevrilir, kâğıt uçak süzülür, kalp atar, pati sallanır, güneşin ışınları döner, mama taneleri kaba düşer. CSS'te bu parçaların animasyonu vardır ama `animation-iteration-count: 0`'dır, yani durur. İkon ekrana ilk girdiğinde `IntersectionObserver` ona `oynat` sınıfını verir ve hareket iki kez oynar. Kartın üzerine gelinince (`.hikon-tetik:hover`) ya da kart açıkken (`[open]`) tekrar sayısı `infinite` olur. Her animasyon ikonun duran hâliyle başlayıp bittiği için hareket azaltılınca ikon düzgün görünür.
+
 **Hareketi azalt.** Kullanıcı işletim sisteminde "hareketi azalt" seçeneğini açtıysa `@media (prefers-reduced-motion: reduce)` bütün animasyonları kapatır; JS tarafında da belirme ve sayma hiç başlatılmaz.
 
 **3. Temel ayarlar.** `box-sizing: border-box` (genişliğe kenarlık ve iç boşluk dahil edilir, hesap kolaylaşır). `body` Flexbox sütunudur ve `main { flex: 1; }` ile alt bant kısa sayfalarda da en alta yaslanır. Bağlantılarda renk geçişi (`transition`) ve `:hover` vardır. `:focus-visible` klavyeyle gezinirken her zaman görünen bir odak halkası çizer; fareyle tıklayınca çıkmaz. `[hidden] { display: none !important; }` kuralı önemlidir: bir elemana CSS'te `display: flex` verilmişse tarayıcının `hidden` niteliği etkisiz kalırdı; bu kural `hidden`'ın her zaman çalışmasını garanti eder.
@@ -543,17 +549,17 @@ Altı sayfanın hepsi aynı iskelete sahiptir. Bu ortak yapı, sitenin tutarlı 
 
 **`<body>` içinde:**
 - `<a class="atla-linki" href="#icerik">İçeriğe geç</a>`: klavye kullanıcısının menüyü atlayıp doğrudan içeriğe geçmesi.
-- `<header class="ust-bant">`: logo (satır içi SVG, `aria-hidden="true"` çünkü yanında "Patikarne" yazısı var), menü düğmesi ve `<nav id="ana-menu" aria-label="Ana menü">`. Menü düğmesinde `aria-expanded="false"` ve `aria-controls="ana-menu"` vardır; ekran okuyucu düğmenin neyi açtığını ve açık olup olmadığını söyler. Menüde dört bağlantı vardır: Ana sayfa, Panelim, Rehber, Klinikler için. Bulunulan sayfanın bağlantısında `aria-current="page"` vardır; CSS bunu vurgular. Menüde ayrıca tema düğmesi (`aria-pressed`) bulunur.
+- `<header class="ust-bant">`: logo (satır içi SVG, `aria-hidden="true"` çünkü yanında "Patikarne" yazısı var), menü düğmesi ve `<nav id="ana-menu" aria-label="Ana menü">`. Menü düğmesinde `aria-expanded="false"` ve `aria-controls="ana-menu"` vardır; ekran okuyucu düğmenin neyi açtığını ve açık olup olmadığını söyler. Menüde dört bağlantı vardır: Ana sayfa, Panelim, Rehber, İletişim. Bulunulan sayfanın bağlantısında `aria-current="page"` vardır; CSS bunu vurgular. Menüde ayrıca tema düğmesi (`aria-pressed`) bulunur.
 - `<main id="icerik">`: sayfanın ana içeriği. İçinde `<section aria-labelledby="...">` bölümleri; her bölüm başlığının id'sine bağlıdır, böylece ekran okuyucu bölümü adıyla tanıtır.
 - `<footer class="alt-bant">`: uyarı metni, alt menü (`<nav aria-label="Alt menü">`), kaynaklar (Vikipedi, Lucide ikonları).
 - HTML'de hiçbir yerde `onclick` gibi satır içi olay yoktur; bütün olaylar JavaScript dosyalarında `addEventListener` ile eklenir.
 
 **Sayfalara özel noktalar:**
-- **`index.html`**: kahraman bölümü, örnek karne kartı (`<article>` ve `<table>` ile, `<th scope="col">` başlıklarıyla), rol kartları (`data-rol-sec` düğmeleri), `<ol>` ile numaralı "Nasıl çalışır" adımları, klinik tanıtımı, gizlilik. Kahraman fotoğrafında `srcset` ve `sizes` vardır: telefon 800 piksellik küçük dosyayı, büyük ekran 1600 piksellik dosyayı indirir. Bütün `<img>`'lerde `width` ve `height` yazılıdır; tarayıcı fotoğraf yüklenmeden yerini ayırır ve sayfa zıplamaz. Ekranın altındaki fotoğraflarda `loading="lazy"` vardır. Bütün `alt` metinleri fotoğrafı gerçekten anlatır ("Muayene masasında bekleyen tekel köpeği; arkada stetoskoplu veteriner hekim").
-- **`klinikler.html`**: tanıtım, `<table>` ile sürüm karşılaştırması (`<caption>`, `<th scope="row">`), paketler ve `demo-formu`. Form `novalidate` niteliğine sahiptir. Alanlarda `required`, `minlength="3"`, `maxlength`, `type="email"`, `type="tel"`, `autocomplete`, `inputmode` vardır. Her alanın altında `aria-live="polite"` hata paragrafı vardır ve alan `aria-describedby` ile ona bağlıdır; ekran okuyucu hata mesajını okur. Şehir alanında `<datalist>` ile öneriler, aydınlatma metni için `<details>`/`<summary>` (tıklayınca açılan metin) vardır. Başarı paneli `hidden` ve `tabindex="-1"` ile başlar.
+- **`index.html`**: kahraman bölümü, örnek karne kartı (`<article>` ve `<table>` ile, `<th scope="col">` başlıklarıyla), "Patikarne'de neler var?" bölümünde altı özellik karosu (her biri hareketli ikonlu bir bağlantı, `sahip.html#karne` gibi doğrudan ilgili sekmeye gider), `<ol>` ile numaralı "Nasıl çalışır" adımları, rol kartları (`data-rol-sec` düğmeleri), gizlilik. Kahraman fotoğrafında `srcset` ve `sizes` vardır: telefon 800 piksellik küçük dosyayı, büyük ekran 1600 piksellik dosyayı indirir. Bütün `<img>`'lerde `width` ve `height` yazılıdır; tarayıcı fotoğraf yüklenmeden yerini ayırır ve sayfa zıplamaz. Ekranın altındaki fotoğraflarda `loading="lazy"` vardır. Bütün `alt` metinleri fotoğrafı gerçekten anlatır ("Muayene masasında bekleyen tekel köpeği; arkada stetoskoplu veteriner hekim").
+- **`iletisim.html`**: kısa giriş, "Ne için yazabilirsiniz?" listesi ve `iletisim-formu`. Form `novalidate` niteliğine sahiptir. Alanlarda `required`, `minlength="3"` / `minlength="20"`, `maxlength`, `type="email"`, `type="tel"`, zorunlu `<select>` (konu), `autocomplete`, `inputmode` vardır. Her alanın altında `aria-live="polite"` hata paragrafı vardır ve alan `aria-describedby` ile ona bağlıdır; ekran okuyucu hata mesajını okur. Aydınlatma metni için `<details>`/`<summary>` (tıklayınca açılan metin) vardır. Başarı paneli `hidden` ve `tabindex="-1"` ile başlar.
 - **`rehber.html`**: sayfa içi menü (`<nav aria-label="Bu sayfada">`), besin ve ırk arama kutuları (`type="search"`), filtre çip grupları (`data-filtre`, `role="group"`), sonuç sayısı paragrafları (`aria-live="polite"`), başlangıçta `aria-busy="true"` olan liste kapsayıcıları ve `<dialog id="irk-penceresi">`.
 - **`sahip.html`**: hayvan seçici, boş karşılama (`hidden`), dolu panel: solda `<aside class="hayvan-paneli">`, sağda sekmeler ve beş sekme paneli. Kayıt formunda `<select>`, `<datalist>`, `type="date"`, `type="number"` (`min`, `max`, `step`), `data-max-mesaji` gibi özel mesajlar vardır. Hayvan penceresi bir `<dialog>` içinde `<form>`'dur; tür seçimi `<fieldset>`/`<legend>` içinde radyo düğmeleridir, mikroçip alanında `pattern="\d{15}"` vardır. Dosya seçiciler `.gorsel-gizli` ile gizlenmiş, onları açan `<label for="...">` düğme gibi görünür.
-- **`veteriner.html`**: hatırlatma listesi, hasta listesi (arama ve tür filtresi), `<ol>` randevu listesi, karne açma formu (`pattern` ile `#veri=` kontrolü), klinik ayarları formu (`type="color"` renk seçici) ve `<dialog id="islem-penceresi">`.
+- **`veteriner.html`**: aylık özet, hatırlatma listesi, hasta listesi (arama ve tür filtresi), `<ol>` randevu listesi, karne açma formu (`pattern` ile `#veri=` kontrolü), "Klinik araçları" başlığı altında üç `<details class="arac" name="klinik-araclari">` kartı (müşteri daveti, CSV aktarımı, `type="color"` renk seçicili klinik ayarları) ve `<dialog id="islem-penceresi">`. Klinik adı kayıtlı değilse `klinikFormunuDoldur` ayarlar kartını açık getirir.
 - **`karne.html`**: durum kutusu (`aria-live`), `<article id="karne-icerik">` (başlık, tanım listesi, tablo, `<footer>`), eylem alanı (`yazdirmada-gizle`), boş durum ve gizlilik notu (`<aside>`).
 
 ### 4.12 `data/*.json` dosyaları
@@ -604,11 +610,7 @@ Ders gereksinimlerinin üstüne, Patikarne'yi bir kliniğe satılabilecek hâle 
 
 - **`hatirlatmaKaydet`** WhatsApp hatırlatma düğmesine tıklanınca `hatirlatmaGecmisi` anahtarına kayıt ekler (en fazla son 500 kayıt tutulur).
 - **`geriDonusuIsaretle`** klinik bir hastaya kayıt gönderdiğinde, o hasta son 45 günde hatırlatılmışsa "geri döndü" olarak işaretler.
-- **`istatistikleriCiz`** bu ayın kayıtlarından dört kutu çizer: gönderilen hatırlatma, geri dönen hasta, dönüş oranı ve tahmini ek gelir (geri dönen × klinik ayarlarındaki ortalama işlem ücreti, varsayılan 750 ₺). Hiç hatırlatma yokken ve örnek hastalar görünürken, kutuların nasıl görüneceği "Örnek rakamlar" notuyla gösterilir.
-
-#### Klinikler sayfası: kazanç hesaplayıcı
-
-- **`klinikler.js` → `kazanciHesapla`** dört kaydırıcıdan (`<input type="range">`) değer okur: aylık randevu, ortalama ücret, tarihini kaçıran oranı, hatırlatmayla geri kazanılan pay. Formül: geri gelen hasta = randevu × kaçırma oranı × geri kazanım payı; aylık gelir = geri gelen × ücret. Sonuç `<output>` öğelerine yazılır. Formun `input` olayı her kaydırmada hesabı yeniler.
+- **`istatistikleriCiz`** dört kutu çizer: aşısı yaklaşan hasta sayısı (`hatirlatmaOgeleriniBul` listesinin uzunluğu), bu ay gönderilen hatırlatma, geri dönen hasta ve dönüş oranı. Kutulardaki sayılar `sayarakGoster` ile sıfırdan sayarak gelir. Hiç hatırlatma yokken ve örnek hastalar görünürken, kutuların nasıl görüneceği "Örnek rakamlar" notuyla gösterilir.
 
 #### Takvim dosyası (.ics)
 
@@ -686,7 +688,7 @@ Tarayıcının sayfadan ayrı çalıştırdığı bir betik. Sitemin isteklerini
 QR kodunu kendim çizmedim; anahtarsız `api.qrserver.com` hizmetinin döndürdüğü görseli `<img>` ile gösteriyorum. Bu servis QR'a dönüştürülecek metni gördüğü için QR'a yalnızca zaten herkese açık bilgileri koyuyorum: kliniğin davet bağlantısı veya kayıp ilanında yazılı olan telefon. Hasta karnesini asla QR'a koymuyorum.
 
 **Klinik başka bir rengi seçerse site nasıl değişiyor?**
-CSS'te vurgu rengi `--renk-vurgu: var(--klinik-vurgu, #6a4fc9)` diye tanımlı. JavaScript `document.documentElement.style.setProperty("--klinik-vurgu", renk)` ile yalnızca bu değişkeni dolduruyor; değişkeni kullanan bütün düğme ve bağlantılar kendiliğinden yeni rengi alıyor. Koyu temada bu değişken kullanılmıyor.
+CSS'te vurgu rengi `--renk-vurgu: var(--klinik-vurgu, #c4302a)` diye tanımlı. JavaScript `document.documentElement.style.setProperty("--klinik-vurgu", renk)` ile yalnızca bu değişkeni dolduruyor; değişkeni kullanan bütün düğme ve bağlantılar kendiliğinden yeni rengi alıyor. Koyu temada bu değişken kullanılmıyor.
 
 **.ics dosyasında satırları neden 75 baytta bölüyorsun?**
 Takvim standardı (RFC 5545) 75 bayttan uzun satırların bölünmesini ve devam satırının bir boşlukla başlamasını istiyor. Türkçe harfler 2 bayt tuttuğu için karakter değil bayt sayıyorum (`TextEncoder`), yoksa bir harf ortadan bölünüp bozulurdu.
@@ -706,11 +708,11 @@ Her alan için `metin.split("{hayvan}").join(hasta.ad)` yapıyorum. `split` metn
 
 | Ödev gereksinimi | Nerede ve nasıl karşılanıyor |
 |---|---|
-| En az 3 sayfa ve ortak menü | 6 sayfa: `index.html`, `sahip.html`, `veteriner.html`, `rehber.html`, `klinikler.html`, `karne.html`. Hepsinde aynı `<header class="ust-bant">` ve `<nav id="ana-menu">`; bulunulan sayfa `aria-current="page"` ile işaretli. |
+| En az 3 sayfa ve ortak menü | 9 sayfa: `index.html`, `sahip.html`, `veteriner.html`, `rehber.html`, `iletisim.html`, `karne.html`, `afis.html`, `gizlilik.html`, `404.html`. Hepsinde aynı `<header class="ust-bant">` ve `<nav id="ana-menu">`; bulunulan sayfa `aria-current="page"` ile işaretli. |
 | Semantik etiketler | Her sayfada `header`, `nav`, `main`, `section`, `footer`. `article`: rol kartları, örnek karne, `irkKartiOlustur`, `kayitOgesiOlustur`, `hastaKartiOlustur`, `karne-icerik`. Ayrıca `aside`, `dialog`, `details`, `fieldset`, `dl`, `table`, `progress`. |
-| meta viewport | Altı sayfanın `<head>`'inde `<meta name="viewport" content="width=device-width, initial-scale=1">`. |
-| Doğrulama nitelikli form | `klinikler.html` `demo-formu`: `required`, `type="email"` (`eposta`), `minlength` (`ad-soyad`, `klinik-adi`, `sehir`, `mesaj`), `maxlength`. Diğer formlarda ayrıca `min`, `max`, `step`, `pattern`. |
-| Anlamlı alt metni | `index.html`, `klinikler.html`, `sahip.html` fotoğrafları; JS'de `hayvanKartiniCiz`, `irkAyrintisiniGoster`, `fotoOnizlemesiniGuncelle` içinde üretilen `alt`'lar. Süs SVG'leri `aria-hidden="true"`. |
+| meta viewport | Dokuz sayfanın `<head>`'inde `<meta name="viewport" content="width=device-width, initial-scale=1">`. |
+| Doğrulama nitelikli form | `iletisim.html` `iletisim-formu`: `required`, `type="email"` (`eposta`), `minlength` (`ad-soyad`, `mesaj`), `maxlength`, zorunlu `<select>` (`konu`). Diğer formlarda ayrıca `min`, `max`, `step`, `pattern`. |
+| Anlamlı alt metni | `index.html`, `iletisim.html`, `sahip.html` fotoğrafları; JS'de `hayvanKartiniCiz`, `irkAyrintisiniGoster`, `fotoOnizlemesiniGuncelle` içinde üretilen `alt`'lar. Süs SVG'leri `aria-hidden="true"`. |
 | Tek harici CSS dosyası | `css/style.css`; bütün sayfalarda tek `<link rel="stylesheet">`. |
 | Flexbox | `.ust-bant__ic`, `.dugme-grubu`, `.cip-grubu`, `.ana-menu__liste`, `body`, `.sekmeler`, `.rol-karti__govde`, `.besin-satiri__ozet`, `.satir-form`. |
 | Grid | `.form`, `.form-izgara`, `.rol-izgara`, `.besin-listesi`, `.irk-listesi`, `.panel-izgara`, `.vet-izgara`, `.kayit`, `.yaklasan`, `.alt-bant__izgara`, `.kahraman__izgara`. |
@@ -720,14 +722,14 @@ Her alan için `metin.split("{hayvan}").join(hasta.ad)` yapıyorum. `split` metn
 | transition / animation | `--gecis` ile `.dugme`, `a`, `.ana-menu`, `.cip`, `.rol-karti` geçişleri; `@keyframes bildirim-gir`, `iskelet-parilti`, `pencere-gir`. |
 | :hover ve :focus | `.dugme--birincil:hover`, `.rol-karti:hover`, `.cip:hover`, `.kilo-grafigi__nokta:hover`; `.alan__girdi:focus`, `.atla-linki:focus`, `:focus-visible`, `.basari-paneli:focus`. |
 | Harici JS, satır içi olay yok | `js/` klasöründe 10 dosya; HTML'de hiçbir `onclick` vb. yok. Bütün olaylar `addEventListener` ile. |
-| addEventListener ile en az 3 farklı olay | 13 farklı olay: `click` (ör. `menuyuKur`), `input` (`besin-arama`), `submit` (`formuGonder`), `change` (`tipeGoreFormuAyarla`), `keydown` (Escape, `menuyuKur`), `focusout` (`canliDogrulamayiKur`), `focus` (`paylas-baglanti`), `reset` (`kayit-formu`), `resize` (`kiloGrafiginiCiz`), `hashchange` (`karneSayfasiniHazirla`), `close` (`sira-penceresi`), `error` (`qrOlustur`), `beforeinstallprompt` (`ortak.js`). |
-| Dizi/JSON'dan createElement ile dinamik eleman | `ortak.js` `ogeOlustur`; `rehber.js` `besinSatiriOlustur`, `besinGrubuOlustur`, `irkKartiOlustur`; `sahip.js` `kayitOgesiOlustur`, `yaklasanOgesiOlustur`, `tipeGoreFormuAyarla` (`option`), `kiloGrafiginiCiz` (`createElementNS`); `veteriner.js` `hastaKartiOlustur`, `hatirlatmaOgesiOlustur`; `karne.js` `karneSatirlariniCiz`. |
+| addEventListener ile en az 3 farklı olay | 13 farklı olay: `click` (ör. `menuyuKur`), `input` (`besin-arama`), `submit` (`formuGonder`), `change` (`tipeGoreFormuAyarla`), `keydown` (Escape, `menuyuKur`), `focusout` (`canliDogrulamayiKur`), `focus` (`paylas-baglanti`), `reset` (`kayit-formu`), `resize` (`kiloGrafiginiCiz`), `hashchange` (`karneSayfasiniHazirla`, `sekmeyiAdrestenAc`), `close` (`sira-penceresi`), `error` (`qrOlustur`), `beforeinstallprompt` (`ortak.js`). |
+| Dizi/JSON'dan createElement ile dinamik eleman | `ortak.js` `ogeOlustur`; `rehber.js` `besinSatiriOlustur`, `besinGrubuOlustur`, `irkKartiOlustur`; `sahip.js` `kayitOgesiOlustur`, `yaklasanOgesiOlustur`, `tipeGoreFormuAyarla` (`option`), `kiloGrafiginiCiz` (`createElementNS`); `veteriner.js` `hastaKartiOlustur`, `hatirlatmaOgesiOlustur`; `karne.js` `karneSatirlariniCiz`; `ortak.js` `ikonlariCiz` ve `hayvanCiz` (şekil listelerinden `createElementNS`). |
 | Arama veya filtreleme | `rehber.js` `besinEslesiyorMu`, `irkEslesiyorMu`, `cipGrubunuKur`; `sahip.js` `kayitEslesiyorMu`; `veteriner.js` `hastaEslesiyorMu`; ortak sadeleştirme `aramaMetni`. |
 | classList ile görünüm değişimi | `menuyuAyarla` (`acik`), `temaDugmesiniKur` ve `kayitliTemayiUygula` (`tema-koyu`), `cipSeciminiGuncelle` ve `sekmeyiAc` (`secili`), `alaniDogrula` (`alan--hatali`), `bildirimGoster` (`bildirim--hata`), `mamaDurumunuCiz` (`mama-cubugu--az`). |
 | fetch + async/await | Proje verisi: `besinleriYukle`, `irklariYukle`, `irkOnerileriniYukle`, `veteriner.js` `ornekVerileriYukle`. Anahtarsız dış API: `vikipediOzetiGetir` (Vikipedi), `havaVerisiniGetir` (Open-Meteo), şehir formunun `submit` dinleyicisi (Open-Meteo geocoding). |
 | Yükleniyor ve hata durumları ekranda | `ortak.js` `yukleniyorGoster` (iskelet + `aria-busy`), `hataKutusuGoster` ("Tekrar dene" düğmesi, `file://` açıklaması); `karneSayfasiniHazirla` içindeki "Bu bağlantı açılamadı" kutusu. |
-| localStorage | `ortak.js` `depoOku`, `depoYaz`, `depoSil`; `tema.js` `kayitliTemayiUygula`. Anahtarlar: tema, rol, hayvanlar, kayitlar, seciliHayvan, konum, sahipBilgisi, klinik, hastalar, klinikKayitlari, ornekHastalarGizli, hatirlatmaGecmisi, benimKlinigim, bakiciNotu, kayipIlani, demoTaslak, demoTalepleri. |
-| Gönderimde JS doğrulama, preventDefault, alan yanında hata, başarı geri bildirimi | `klinikler.js` `formuGonder` (`preventDefault`, `formuDogrula`, ilk hatalı alana odak, `basari-paneli`); hata mesajı `ortak.js` `alaniDogrula` ile `<alan id>-hata` paragrafına. Aynı kalıp `kayitFormunuGonder` ve diğer formlarda. |
+| localStorage | `ortak.js` `depoOku`, `depoYaz`, `depoSil`; `tema.js` `kayitliTemayiUygula`. Anahtarlar: tema, rol, hayvanlar, kayitlar, seciliHayvan, konum, sahipBilgisi, klinik, hastalar, klinikKayitlari, ornekHastalarGizli, hatirlatmaGecmisi, benimKlinigim, bakiciNotu, kayipIlani, iletisimTaslak, iletisimMesajlari. |
+| Gönderimde JS doğrulama, preventDefault, alan yanında hata, başarı geri bildirimi | `iletisim.js` `formuGonder` (`preventDefault`, `formuDogrula`, ilk hatalı alana odak, `basari-paneli`); hata mesajı `ortak.js` `alaniDogrula` ile `<alan id>-hata` paragrafına. Aynı kalıp `kayitFormunuGonder` ve diğer formlarda. |
 | Kullanıcı girdisi textContent ile, innerHTML yok | Bütün metinler `ogeOlustur` ve `textContent` ile; ek metin `createTextNode` ile. Projede `innerHTML`, `insertAdjacentHTML` ve `outerHTML` hiç kullanılmıyor. |
 | API anahtarı yok | Vikipedi REST, Open-Meteo forecast ve geocoding anahtarsız; Google Takvim ve wa.me yalnızca bağlantı. Kodda hiçbir anahtar yok. |
 | GitHub deposu ve anlamlı commit'ler | `github.com/beyzanuryavuztr/patikarne`; commit'ler küçük parçalar hâlinde, her biri yapılan işi Türkçe anlatan mesajlarla (ör. "Köprü: sıkıştırılmış paylaşım bağlantısı, bağlantı çözme ve WhatsApp yardımcıları"). |
